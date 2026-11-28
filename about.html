@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<!-- <!DOCTYPE html>: Khai báo đây là trang HTML5, để trình duyệt hiển thị đúng chuẩn -->
+<html lang="vi">
+<!-- <html>: Thẻ bao ngoài cùng của cả trang -->
+<!-- lang="vi": Khai báo ngôn ngữ trang là tiếng Việt -->
+
+<head>
+    <!-- <head>: Chứa thông tin về trang (không hiện trực tiếp lên màn hình) -->
+
+    <meta charset="UTF-8">
+    <!-- <meta>: Thông tin mô tả trang cho trình duyệt -->
+    <!-- charset="UTF-8": Hiển thị tiếng Việt có dấu không bị lỗi font -->
+
+    <title>Mạng xã hội</title>
+    <!-- <title>: Tiêu đề hiển thị trên tab trình duyệt -->
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/sang.css">
+    <!-- <link>: Gắn file CSS vào trang -->
+    <!-- rel="stylesheet": Cho biết file liên kết là file định dạng giao diện -->
+    <!-- href="...": Đường dẫn tới file CSS -->
+</head>
+
+<body>
+    <!-- <body>: Toàn bộ nội dung hiện trên màn hình nằm trong thẻ này -->
+
+    <nav>
+        <!-- <nav>: Khối chứa thanh menu điều hướng -->
+        <a href="index.html">Trang chủ</a> |
+        <a href="reels.html">Reels</a> |
+        <a href="profile.html">Trang cá nhân</a> |
+        <a href="about.html"><b>Thông tin web</b></a>
+        <!-- <a>: Tạo link bấm được -->
+        <!-- href="...": Đường dẫn trang sẽ mở khi bấm vào -->
+        <!-- <b>: In đậm chữ, ở đây làm nổi bật trang đang mở -->
+    </nav>
+
+    <hr size="2" color="gray">
+    <!-- <hr>: Đường kẻ ngang phân cách nội dung -->
+    <!-- size="2": Độ dày đường kẻ là 2 pixel -->
+    <!-- color="gray": Màu đường kẻ là xám -->
+
+    <h1 align="center">THÔNG TIN DỰ ÁN MẠNG XÃ HỘI!</h1>
+    <!-- <h1>: Tiêu đề lớn nhất của trang -->
+    <!-- align="center": Căn giữa tiêu đề -->
+
+    <hr size="1" color="silver">
+    <!-- Đường kẻ mỏng hơn, màu bạc (silver) -->
+
+    <h2>1. Giới thiệu chủ đề</h2>
+    <!-- <h2>: Tiêu đề cấp hai, nhỏ hơn h1 -->
+    <p><font size="5">Lấy cảm hứng từ các nền tảng mạng xã hội quen thuộc, website này được xây dựng như một không gian mở để mọi người cùng lưu giữ những khoảnh khắc đáng nhớ qua từng bức ảnh và thước phim kỷ niệm. Không chỉ là nơi thư giãn, giải trí trong những phút rảnh rỗi, đây còn là điểm hẹn kết nối bạn bè, nơi cảm xúc và sự đồng điệu được sẻ chia giản dị qua từng lượt thả tim hay dòng bình luận. Đồng thời, trang web cũng là sản phẩm thực tế được tạo nên từ việc vận dụng những kiến thức và kỹ năng lập trình đã học.</font>
+    </p>
+    <!-- <p>: Một đoạn văn bản -->
+
+    <h2>2. Tóm tắt nội dung các mục trên Web</h2>
+    <ul>
+        <!-- <ul>: Danh sách không đánh số, mỗi mục có dấu chấm đầu dòng -->
+        <li><b>Trang chủ:</b> Nơi hiển thị các bài đăng ảnh, video kèm dòng trạng thái và bình luận tương tác của các thành viên.</li><br>
+        <!-- <li>: Một mục trong danh sách -->
+        <!-- <br>: Xuống dòng, tạo khoảng cách giữa các mục -->
+
+        <li><b>Reels:</b> Khu vực tổng hợp các video được nhúng từ Youtube.</li><br>
+        <li><b>Trang cá nhân:</b> Hồ sơ chi tiết của từng thành viên.</li><br>
+        <li><b>Thông tin web:</b> Trang giới thiệu tổng quan về dự án</li>
+    </ul>
+
+    <h2>3. Thông tin nhóm</h2>
+
+    <table border="1" cellpadding="10" cellspacing="0" width="90%" align="center">
+        <!-- <table>: Bảng, dùng để chia nội dung thành các ô -->
+        <!-- border="1": Kẻ viền quanh bảng và các ô, dày 1 pixel -->
+        <!-- cellpadding="10": Khoảng cách từ chữ trong ô tới viền là 10 pixel -->
+        <!-- cellspacing="0": Không có khoảng hở giữa các ô, viền liền nét -->
+        <!-- width="90%": Bảng rộng 90% chiều ngang trang -->
+        <!-- align="center": Căn giữa bảng trên trang -->
+
+        <tr>
+            <!-- <tr>: Một hàng trong bảng -->
+
+            <td width="50%" valign="top">
+                <!-- <td>: Một ô trong hàng -->
+                <!-- width="50%": Ô chiếm 50% chiều rộng bảng, hai ô chia đều -->
+                <!-- valign="top": Nội dung bám sát mép trên của ô -->
+
+                <p><b>Tên nhóm:</b> Nhóm 5</p>
+                <p><b>Lớp:</b> 12A2 - Trường THPT Lê Thành Phương</p>
+                <p><b>Môn học / Dự án:</b> Tin học - Thiết kế Web tĩnh HTML</p>
+            </td>
+
+            <td width="50%" valign="top">
+                <p><b>Các Thành Viên:</b></p>
+                <ul>
+                    <li><a href="profile.html#1">Mai Công Vinh</a></li>
+                    <!-- href="profile.html#1": Mở trang cá nhân và cuộn tới thành viên có id là 1 -->
+                    <li><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a></li>
+                    <li><a href="profile.html#3">Nguyễn Phúc Thiện</a></li>
+                    <li><a href="profile.html#4">Nguyễn Văn Pháp</a></li>
+                    <li><a href="profile.html#5">Nguyễn Tuấn Anh</a></li>
+                    <li><a href="profile.html#6">Nguyễn Anh Khoa</a></li>
+                </ul>
+            </td>
+        </tr>
+    </table>
+
+    <br>
+    <!-- <br>: Xuống dòng, tạo khoảng trống trước chân trang -->
+
+    <hr size="2" color="gray">
+
+    <footer align="center">
+        <!-- <footer>: Phần chân trang của trang -->
+        <!-- align="center": Căn giữa nội dung chân trang -->
+        <p><small>Dự án Web Tĩnh HTML Thuần - Nhóm 5</small></p>
+        <!-- <small>: Chữ nhỏ hơn bình thường -->
+    </footer>
+
+</body>
+</html>

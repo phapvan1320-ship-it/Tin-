@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<!-- lang="vi": Khai báo ngôn ngữ trang web là tiếng Việt -->
+<html lang="vi">
+<head>
+    <!-- charset="UTF-8": Hiển thị tiếng Việt có dấu không bị lỗi font -->
+    <meta charset="UTF-8">
+    <title>Mạng xã hội</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/sang.css">
+</head>
+
+<!-- class="trang-chu": Gắn tên trang để CSS chỉ áp dụng cho bảng tin này -->
+<body class="trang-chu">
+
+    <!-- id="top": Điểm neo đầu trang để bấm nút quay về đầu trang -->
+    <a id="top"></a>
+
+    <!-- THANH MENU ĐIỀU HƯỚNG -->
+    <nav>
+        <!-- b: In đậm mục hiện tại (Trang chủ) -->
+        <a href="index.html"><b>Trang chủ</b></a> |
+        <a href="reels.html">Reels</a> |
+        <a href="profile.html">Trang cá nhân</a> |
+        <a href="about.html">Thông tin web</a>
+    </nav>
+
+    <hr>
+
+    <!-- TIÊU ĐỀ TRANG -->
+    <h1>BẢNG TIN</h1>
+
+    <!-- =================================================================== -->
+    <!-- BÀI ĐĂNG 1 (ẢNH)                                                    -->
+    <!-- Mỗi bài là một table gồm 3 hàng: đầu bài, nội dung, tương tác       -->
+    <!-- Muốn thêm bài mới: copy nguyên khối <table>...</table> rồi sửa nội dung -->
+    <!-- =================================================================== -->    <!-- =================================================================== -->
+    <!-- =================================================================== -->
+    <table>
+        <tr>
+            <td>
+                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
+                <b><a href="profile.html#3">Nguyễn Phúc Thiện</a></b>
+                <br>
+                <small>Đăng lúc: 1 ngày trước</small>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <p>Nội dung mô tả bài viết của thành viên 2...</p>
+                <!-- video: Thẻ video, controls: hiện thanh điều khiển play/pause -->
+                <video class="media" src="video/video4.mp4" controls></video>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <details>
+                    <summary>
+                        👍 Thích <b>12</b> &nbsp;&nbsp;|&nbsp;&nbsp;
+                        💬 Bình luận (2) &nbsp;&nbsp;|&nbsp;&nbsp;
+                        ➦ Chia sẻ <b>3</b>
+                    </summary>
+                    <hr>
+                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> Bình luận 1...</small></p>
+                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> Bình luận 2...</small></p>
+                </details>
+            </td>
+        </tr>
+    </table>
+    
+    <table>
+        <!-- Hàng 1: Avatar + tên (link sang hồ sơ) + thời gian -->
+        <tr>
+            <td>
+                <!-- class="avatar": Ảnh nhỏ 36x36, căn thẳng hàng với chữ -->
+                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
+                <b><a href="profile.html#3">Nguyễn Phúc Thiện</a></b>
+                <br>
+                <small>Đăng lúc: 1 ngày trước</small>
+            </td>
+        </tr>
+
+        <!-- Hàng 2: Mô tả + ảnh bài đăng -->
+        <tr>
+            <td>
+                <p>Đứng nhìn thiên hạ có đôi, còn mình đứng đợi một người chưa quen.</p>
+                <!-- class="media": Ảnh/video rộng 450px, căn giữa -->
+                <img class="media" src="img/1.jpg" alt="Ảnh bài đăng 1">
+            </td>
+        </tr>
+
+        <!-- Hàng 3: Tương tác, bấm để mở/đóng bình luận -->
+        <tr>
+            <td>
+                <!-- details: Khối đóng/mở được -->
+                <!-- summary: Dòng luôn hiện, bấm vào để mở phần bên dưới -->
+                <details>
+                    <summary>
+                        👍 Thích <b>999M</b> &nbsp;&nbsp;|&nbsp;&nbsp;
+                        💬 Bình luận (2) &nbsp;&nbsp;|&nbsp;&nbsp;
+                        ➦ Chia sẻ <b>36M</b>
+                    </summary>
+                    <hr>
+                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> Bình luận 1...</small></p>
+                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> Bình luận 2...</small></p>
+                </details>
+            </td>
+        </tr>
+    </table>
+
+    <!-- =================================================================== -->
+    <!-- BÀI ĐĂNG 2 (VIDEO)                                                  -->
+    <!-- =================================================================== -->
+    <table>
+        <tr>
+            <td>
+                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
+                <b><a href="profile.html#3">Nguyễn Phúc Thiện</a></b>
+                <br>
+                <small>Đăng lúc: 1 ngày trước</small>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <p>Nội dung mô tả bài viết của thành viên 2...</p>
+                <!-- video: Thẻ video, controls: hiện thanh điều khiển play/pause -->
+                <video class="media" src="video/video1.mp4" controls></video>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <details>
+                    <summary>
+                        👍 Thích <b>12</b> &nbsp;&nbsp;|&nbsp;&nbsp;
+                        💬 Bình luận (2) &nbsp;&nbsp;|&nbsp;&nbsp;
+                        ➦ Chia sẻ <b>3</b>
+                    </summary>
+                    <hr>
+                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> Bình luận 1...</small></p>
+                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> Bình luận 2...</small></p>
+                </details>
+            </td>
+        </tr>
+    </table>
+    
+        <!-- =================================================================== -->
+    <table>
+        <!-- Hàng 1: Avatar + tên (link sang hồ sơ) + thời gian -->
+        <tr>
+            <td>
+                <!-- class="avatar": Ảnh nhỏ 36x36, căn thẳng hàng với chữ -->
+                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
+                <b><a href="profile.html#3">Nguyễn Phúc Thiện</a></b>
+                <br>
+                <small>Đăng lúc: 1 ngày trước</small>
+            </td>
+        </tr>
+
+        <!-- Hàng 2: Mô tả + ảnh bài đăng -->
+        <tr>
+            <td>
+                <p>Nội dung mô tả bài viết của thành viên 1...</p>
+                <!-- class="media": Ảnh/video rộng 450px, căn giữa -->
+                <img class="media" src="img/2.jpg" alt="Ảnh bài đăng 1">
+            </td>
+        </tr>
+
+        <!-- Hàng 3: Tương tác, bấm để mở/đóng bình luận -->
+        <tr>
+            <td>
+                <!-- details: Khối đóng/mở được -->
+                <!-- summary: Dòng luôn hiện, bấm vào để mở phần bên dưới -->
+                <details>
+                    <summary>
+                        👍 Thích <b>12</b> &nbsp;&nbsp;|&nbsp;&nbsp;
+                        💬 Bình luận (2) &nbsp;&nbsp;|&nbsp;&nbsp;
+                        ➦ Chia sẻ <b>3</b>
+                    </summary>
+                    <hr>
+                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> Bình luận 1...</small></p>
+                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> Bình luận 2...</small></p>
+                </details>
+            </td>
+        </tr>
+    </table>
+
+    <!-- =================================================================== -->  <!-- =================================================================== -->
+    <table>
+        <tr>
+            <td>
+                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
+                <b><a href="profile.html#3">Nguyễn Phúc Thiện</a></b>
+                <br>
+                <small>Đăng lúc: 1 ngày trước</small>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <p>Nội dung mô tả bài viết của thành viên 2...</p>
+                <!-- video: Thẻ video, controls: hiện thanh điều khiển play/pause -->
+                <video class="media" src="video/video3.mp4" controls></video>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <details>
+                    <summary>
+                        👍 Thích <b>12</b> &nbsp;&nbsp;|&nbsp;&nbsp;
+                        💬 Bình luận (2) &nbsp;&nbsp;|&nbsp;&nbsp;
+                        ➦ Chia sẻ <b>3</b>
+                    </summary>
+                    <hr>
+                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> Bình luận 1...</small></p>
+                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> Bình luận 2...</small></p>
+                </details>
+            </td>
+        </tr>
+    </table>
+        <!-- =================================================================== -->  <!-- =================================================================== -->
+    <table>
+        <!-- Hàng 1: Avatar + tên (link sang hồ sơ) + thời gian -->
+        <tr>
+            <td>
+                <!-- class="avatar": Ảnh nhỏ 36x36, căn thẳng hàng với chữ -->
+                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
+                <b><a href="profile.html#3">Nguyễn Phúc Thiện</a></b>
+                <br>
+                <small>Đăng lúc: 1 ngày trước</small>
+            </td>
+        </tr>
+
+        <!-- Hàng 2: Mô tả + ảnh bài đăng -->
+        <tr>
+            <td>
+                <p>Nội dung mô tả bài viết của thành viên 1...</p>
+                <!-- class="media": Ảnh/video rộng 450px, căn giữa -->
+                <img class="media" src="img/3.jpg" alt="Ảnh bài đăng 1">
+            </td>
+        </tr>
+
+        <!-- Hàng 3: Tương tác, bấm để mở/đóng bình luận -->
+        <tr>
+            <td>
+                <!-- details: Khối đóng/mở được -->
+                <!-- summary: Dòng luôn hiện, bấm vào để mở phần bên dưới -->
+                <details>
+                    <summary>
+                        👍 Thích <b>12</b> &nbsp;&nbsp;|&nbsp;&nbsp;
+                        💬 Bình luận (2) &nbsp;&nbsp;|&nbsp;&nbsp;
+                        ➦ Chia sẻ <b>3</b>
+                    </summary>
+                    <hr>
+                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> Bình luận 1...</small></p>
+                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> Bình luận 2...</small></p>
+                </details>
+            </td>
+        </tr>
+    </table>
+
+    <!-- =================================================================== -->     
+    <table>
+        <!-- Hàng 1: Avatar + tên (link sang hồ sơ) + thời gian -->
+        <tr>
+            <td>
+                <!-- class="avatar": Ảnh nhỏ 36x36, căn thẳng hàng với chữ -->
+                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
+                <b><a href="profile.html#3">Nguyễn Phúc Thiện</a></b>
+                <br>
+                <small>Đăng lúc: 1 ngày trước</small>
+            </td>
+        </tr>
+
+        <!-- Hàng 2: Mô tả + ảnh bài đăng -->
+        <tr>
+            <td>
+                <p>Khó xử quá, bên trái hay bên phải đây?.</p>
+                <!-- class="media": Ảnh/video rộng 450px, căn giữa -->
+                <div style="display: flex; justify-content: center; gap: 10px;">
+    <img class="media" src="img/4.1.jpg" alt="Ảnh bài đăng 1">
+    <img class="media" src="img/4.2.jpg" alt="Ảnh bài đăng 2">
+</div>
+            </td>
+        </tr>
+
+        <!-- Hàng 3: Tương tác, bấm để mở/đóng bình luận -->
+        <tr>
+            <td>
+                <!-- details: Khối đóng/mở được -->
+                <!-- summary: Dòng luôn hiện, bấm vào để mở phần bên dưới -->
+                <details>
+                    <summary>
+                        👍 Thích <b>12</b> &nbsp;&nbsp;|&nbsp;&nbsp;
+                        💬 Bình luận (2) &nbsp;&nbsp;|&nbsp;&nbsp;
+                        ➦ Chia sẻ <b>3</b>
+                    </summary>
+                    <hr>
+                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> Bình luận 1...</small></p>
+                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> Bình luận 2...</small></p>
+                </details>
+            </td>
+        </tr>
+    </table>
+
+    <!-- =================================================================== -->     <!-- =================================================================== -->
+    <table>
+        <!-- Hàng 1: Avatar + tên (link sang hồ sơ) + thời gian -->
+        <tr>
+            <td>
+                <!-- class="avatar": Ảnh nhỏ 36x36, căn thẳng hàng với chữ -->
+                <img class="avatar" src="img/avt1.jpg" alt="Avatar 3">
+                <b><a href="profile.html#1">Mai Công Vinh</a></b>
+                <br>
+                <small>Đăng lúc: 1 ngày trước</small>
+            </td>
+        </tr>
+
+        <!-- Hàng 2: Mô tả + ảnh bài đăng -->
+        <tr>
+            <td>
+                <p>Nội dung mô tả bài viết của thành viên 1...</p>
+                <!-- class="media": Ảnh/video rộng 450px, căn giữa -->
+                <img class="media" src="img/10.1.jpg" alt="Ảnh bài đăng 1">
+            </td>
+        </tr>
+
+        <!-- Hàng 3: Tương tác, bấm để mở/đóng bình luận -->
+        <tr>
+            <td>
+                <!-- details: Khối đóng/mở được -->
+                <!-- summary: Dòng luôn hiện, bấm vào để mở phần bên dưới -->
+                <details>
+                    <summary>
+                        👍 Thích <b>12</b> &nbsp;&nbsp;|&nbsp;&nbsp;
+                        💬 Bình luận (2) &nbsp;&nbsp;|&nbsp;&nbsp;
+                        ➦ Chia sẻ <b>3</b>
+                    </summary>
+                    <hr>
+                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> Bình luận 1...</small></p>
+                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> Bình luận 2...</small></p>
+                </details>
+            </td>
+        </tr>
+    </table>
+
+    <!-- =================================================================== -->      <!-- =================================================================== -->
+    <table>
+        <!-- Hàng 1: Avatar + tên (link sang hồ sơ) + thời gian -->
+        <tr>
+            <td>
+                <!-- class="avatar": Ảnh nhỏ 36x36, căn thẳng hàng với chữ -->
+                <img class="avatar" src="img/avt4.jpg" alt="Avatar 3">
+                <b><a href="profile.html#4">Nguyễn Văn Pháp</a></b>
+                <br>
+                <small>Đăng lúc: 1 ngày trước</small>
+            </td>
+        </tr>
+
+        <!-- Hàng 2: Mô tả + ảnh bài đăng -->
+        <tr>
+            <td>
+                <p>Nội dung mô tả bài viết của thành viên 1...</p>
+                <!-- class="media": Ảnh/video rộng 450px, căn giữa -->
+                <div style="display: flex; justify-content: center; gap: 10px;">
+    <img class="media" src="img/10.1.1.jpg" alt="Ảnh bài đăng 1">
+    <img class="media" src="img/10.1.2.jpg" alt="Ảnh bài đăng 2">
+                </div>
+            </td>
+        </tr>
+
+        <!-- Hàng 3: Tương tác, bấm để mở/đóng bình luận -->
+        <tr>
+            <td>
+                <!-- details: Khối đóng/mở được -->
+                <!-- summary: Dòng luôn hiện, bấm vào để mở phần bên dưới -->
+                <details>
+                    <summary>
+                        👍 Thích <b>12</b> &nbsp;&nbsp;|&nbsp;&nbsp;
+                        💬 Bình luận (2) &nbsp;&nbsp;|&nbsp;&nbsp;
+                        ➦ Chia sẻ <b>3</b>
+                    </summary>
+                    <hr>
+                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> Bình luận 1...</small></p>
+                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> Bình luận 2...</small></p>
+                </details>
+            </td>
+        </tr>
+    </table>
+
+    <!-- =================================================================== -->    <!-- =================================================================== -->
+    <table>
+        <tr>
+            <td>
+                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
+                <b><a href="profile.html#3">Nguyễn Phúc Thiện</a></b>
+                <br>
+                <small>Đăng lúc: 1 ngày trước</small>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <p>Nội dung mô tả bài viết của thành viên 2...</p>
+                <!-- video: Thẻ video, controls: hiện thanh điều khiển play/pause -->
+                <video class="media" src="video/video2.mp4" controls></video>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <details>
+                    <summary>
+                        👍 Thích <b>12</b> &nbsp;&nbsp;|&nbsp;&nbsp;
+                        💬 Bình luận (2) &nbsp;&nbsp;|&nbsp;&nbsp;
+                        ➦ Chia sẻ <b>3</b>
+                    </summary>
+                    <hr>
+                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> Bình luận 1...</small></p>
+                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> Bình luận 2...</small></p>
+                </details>
+            </td>
+        </tr>
+    </table>
+    <!-- =================================================================== -->
+    <table>
+        <!-- Hàng 1: Avatar + tên (link sang hồ sơ) + thời gian -->
+        <tr>
+            <td>
+                <!-- class="avatar": Ảnh nhỏ 36x36, căn thẳng hàng với chữ -->
+                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
+                <b><a href="profile.html#3">Nguyễn Phúc Thiện</a></b>
+                <br>
+                <small>Đăng lúc: 2 năm trước</small>
+            </td>
+        </tr>
+
+        <!-- Hàng 2: Mô tả + ảnh bài đăng -->
+        <tr>
+            <td>
+                <p>20/10/2024</p>
+                <!-- class="media": Ảnh/video rộng 450px, căn giữa -->
+                <img class="media" src="img/10.2.jpg" alt="Ảnh bài đăng 1">
+            </td>
+        </tr>
+
+        <!-- Hàng 3: Tương tác, bấm để mở/đóng bình luận -->
+        <tr>
+            <td>
+                <!-- details: Khối đóng/mở được -->
+                <!-- summary: Dòng luôn hiện, bấm vào để mở phần bên dưới -->
+                <details>
+                    <summary>
+                        👍 Thích <b>45</b> &nbsp;&nbsp;|&nbsp;&nbsp;
+                        💬 Bình luận (45) &nbsp;&nbsp;|&nbsp;&nbsp;
+                        ➦ Chia sẻ <b>45</b>
+                    </summary>
+                    <hr>
+                    <p><small><b><a href="profile.html#1">Mai Công Vinh</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#4">Nguyễn Văn Pháp</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#5">Nguyễn Tuấn Anh</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#6">Nguyễn Anh Khoa</a>:</b> ❤️</small></p>
+                    <p><small><span style="color: #1877f2;">Xem thêm</span></small></p>
+                </details>
+            </td>
+        </tr>
+    </table>
+
+    <!-- =================================================================== -->    <!-- =================================================================== -->
+    <table>
+        <!-- Hàng 1: Avatar + tên (link sang hồ sơ) + thời gian -->
+        <tr>
+            <td>
+                <!-- class="avatar": Ảnh nhỏ 36x36, căn thẳng hàng với chữ -->
+                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
+                <b><a href="profile.html#3">Nguyễn Phúc Thiện</a></b>
+                <br>
+                <small>Đăng lúc: 2 năm trước</small>
+            </td>
+        </tr>
+
+        <!-- Hàng 2: Mô tả + ảnh bài đăng -->
+        <tr>
+            <td>
+                <p>12/2024</p>
+                <!-- class="media": Ảnh/video rộng 450px, căn giữa -->
+                <img class="media" src="img/10.3.jpg" alt="Ảnh bài đăng 1">
+            </td>
+        </tr>
+
+        <!-- Hàng 3: Tương tác, bấm để mở/đóng bình luận -->
+        <tr>
+            <td>
+                <!-- details: Khối đóng/mở được -->
+                <!-- summary: Dòng luôn hiện, bấm vào để mở phần bên dưới -->
+                <details>
+                    <summary>
+                        👍 Thích <b>45</b> &nbsp;&nbsp;|&nbsp;&nbsp;
+                        💬 Bình luận (45) &nbsp;&nbsp;|&nbsp;&nbsp;
+                        ➦ Chia sẻ <b>45</b>
+                    </summary>
+                    <hr>
+                    <p><small><b><a href="profile.html#1">Mai Công Vinh</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#4">Nguyễn Văn Pháp</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#5">Nguyễn Tuấn Anh</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#6">Nguyễn Anh Khoa</a>:</b> ❤️</small></p>
+                    <p><small><span style="color: #1877f2;">Xem thêm</span></small></p>
+                </details>
+            </td>
+        </tr>
+    </table>
+
+    <!-- =================================================================== -->    <!-- =================================================================== -->
+    <table>
+        <!-- Hàng 1: Avatar + tên (link sang hồ sơ) + thời gian -->
+        <tr>
+            <td>
+                <!-- class="avatar": Ảnh nhỏ 36x36, căn thẳng hàng với chữ -->
+                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
+                <b><a href="profile.html#3">Nguyễn Phúc Thiện</a></b>
+                <br>
+                <small>Đăng lúc: 2 năm trước</small>
+            </td>
+        </tr>
+
+        <!-- Hàng 2: Mô tả + ảnh bài đăng -->
+        <tr>
+            <td>
+                <!-- class="media": Ảnh/video rộng 450px, căn giữa -->
+                <img class="media" src="img/10.4.jpg" alt="Ảnh bài đăng 1">
+            </td>
+        </tr>
+
+        <!-- Hàng 3: Tương tác, bấm để mở/đóng bình luận -->
+        <tr>
+            <td>
+                <!-- details: Khối đóng/mở được -->
+                <!-- summary: Dòng luôn hiện, bấm vào để mở phần bên dưới -->
+                <details>
+                    <summary>
+                        👍 Thích <b>45</b> &nbsp;&nbsp;|&nbsp;&nbsp;
+                        💬 Bình luận (45) &nbsp;&nbsp;|&nbsp;&nbsp;
+                        ➦ Chia sẻ <b>45</b>
+                    </summary>
+                    <hr>
+                    <p><small><b><a href="profile.html#1">Mai Công Vinh</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#4">Nguyễn Văn Pháp</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#5">Nguyễn Tuấn Anh</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#6">Nguyễn Anh Khoa</a>:</b> ❤️</small></p>
+                    <p><small><span style="color: #1877f2;">Xem thêm</span></small></p>
+                </details>
+            </td>
+        </tr>
+    </table>
+
+    <!-- =================================================================== -->    <!-- =================================================================== -->
+    <table>
+        <!-- Hàng 1: Avatar + tên (link sang hồ sơ) + thời gian -->
+        <tr>
+            <td>
+                <!-- class="avatar": Ảnh nhỏ 36x36, căn thẳng hàng với chữ -->
+                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
+                <b><a href="profile.html#3">Nguyễn Phúc Thiện</a></b>
+                <br>
+                <small>Đăng lúc: 2 năm trước</small>
+            </td>
+        </tr>
+
+        <!-- Hàng 2: Mô tả + ảnh bài đăng -->
+        <tr>
+            <td>
+                <p>09/01/2025</p>
+                <!-- class="media": Ảnh/video rộng 450px, căn giữa -->
+                <img class="media" src="img/10.5.jpg" alt="Ảnh bài đăng 1">
+            </td>
+        </tr>
+
+        <!-- Hàng 3: Tương tác, bấm để mở/đóng bình luận -->
+        <tr>
+            <td>
+                <!-- details: Khối đóng/mở được -->
+                <!-- summary: Dòng luôn hiện, bấm vào để mở phần bên dưới -->
+                <details>
+                    <summary>
+                        👍 Thích <b>45</b> &nbsp;&nbsp;|&nbsp;&nbsp;
+                        💬 Bình luận (45) &nbsp;&nbsp;|&nbsp;&nbsp;
+                        ➦ Chia sẻ <b>45</b>
+                    </summary>
+                    <hr>
+                    <p><small><b><a href="profile.html#1">Mai Công Vinh</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#4">Nguyễn Văn Pháp</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#5">Nguyễn Tuấn Anh</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#6">Nguyễn Anh Khoa</a>:</b> ❤️</small></p>
+                    <p><small><span style="color: #1877f2;">Xem thêm</span></small></p>
+                </details>
+            </td>
+        </tr>
+    </table>
+
+    <!-- =================================================================== -->    <!-- =================================================================== -->
+    <table>
+        <!-- Hàng 1: Avatar + tên (link sang hồ sơ) + thời gian -->
+        <tr>
+            <td>
+                <!-- class="avatar": Ảnh nhỏ 36x36, căn thẳng hàng với chữ -->
+                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
+                <b><a href="profile.html#3">Nguyễn Phúc Thiện</a></b>
+                <br>
+                <small>Đăng lúc: 2 năm trước</small>
+            </td>
+        </tr>
+
+        <!-- Hàng 2: Mô tả + ảnh bài đăng -->
+        <tr>
+            <td>
+                <p>5/2025</p>
+                <!-- class="media": Ảnh/video rộng 450px, căn giữa -->
+                <img class="media" src="img/10.6.jpg" alt="Ảnh bài đăng 1">
+            </td>
+        </tr>
+
+        <!-- Hàng 3: Tương tác, bấm để mở/đóng bình luận -->
+        <tr>
+            <td>
+                <!-- details: Khối đóng/mở được -->
+                <!-- summary: Dòng luôn hiện, bấm vào để mở phần bên dưới -->
+                <details>
+                    <summary>
+                        👍 Thích <b>45</b> &nbsp;&nbsp;|&nbsp;&nbsp;
+                        💬 Bình luận (45) &nbsp;&nbsp;|&nbsp;&nbsp;
+                        ➦ Chia sẻ <b>45</b>
+                    </summary>
+                    <hr>
+                    <p><small><b><a href="profile.html#1">Mai Công Vinh</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#4">Nguyễn Văn Pháp</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#5">Nguyễn Tuấn Anh</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#6">Nguyễn Anh Khoa</a>:</b> ❤️</small></p>
+                    <p><small><span style="color: #1877f2;">Xem thêm</span></small></p>
+                </details>
+            </td>
+        </tr>
+    </table>
+
+    <!-- =================================================================== -->    <!-- =================================================================== -->
+    <table>
+        <!-- Hàng 1: Avatar + tên (link sang hồ sơ) + thời gian -->
+        <tr>
+            <td>
+                <!-- class="avatar": Ảnh nhỏ 36x36, căn thẳng hàng với chữ -->
+                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
+                <b><a href="profile.html#3">Nguyễn Phúc Thiện</a></b>
+                <br>
+                <small>Đăng lúc: 1 năm trước</small>
+            </td>
+        </tr>
+
+        <!-- Hàng 2: Mô tả + ảnh bài đăng -->
+        <tr>
+            <td>
+                <p>20/10/2025</p>
+                <!-- class="media": Ảnh/video rộng 450px, căn giữa -->
+                <img class="media" src="img/11.1.jpg" alt="Ảnh bài đăng 1">
+            </td>
+        </tr>
+
+        <!-- Hàng 3: Tương tác, bấm để mở/đóng bình luận -->
+        <tr>
+            <td>
+                <!-- details: Khối đóng/mở được -->
+                <!-- summary: Dòng luôn hiện, bấm vào để mở phần bên dưới -->
+                <details>
+                    <summary>
+                        👍 Thích <b>44</b> &nbsp;&nbsp;|&nbsp;&nbsp;
+                        💬 Bình luận (44) &nbsp;&nbsp;|&nbsp;&nbsp;
+                        ➦ Chia sẻ <b>44</b>
+                    </summary>
+                    <hr>
+                    <p><small><b><a href="profile.html#1">Mai Công Vinh</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#4">Nguyễn Văn Pháp</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#5">Nguyễn Tuấn Anh</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#6">Nguyễn Anh Khoa</a>:</b> ❤️</small></p>
+                    <p><small><span style="color: #1877f2;">Xem thêm</span></small></p>
+                </details>
+            </td>
+        </tr>
+    </table>
+
+    <!-- =================================================================== -->     <!-- =================================================================== -->
+    <table>
+        <!-- Hàng 1: Avatar + tên (link sang hồ sơ) + thời gian -->
+        <tr>
+            <td>
+                <!-- class="avatar": Ảnh nhỏ 36x36, căn thẳng hàng với chữ -->
+                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
+                <b><a href="profile.html#3">Nguyễn Phúc Thiện</a></b>
+                <br>
+                <small>Đăng lúc: 1 năm trước</small>
+            </td>
+        </tr>
+
+        <!-- Hàng 2: Mô tả + ảnh bài đăng -->
+        <tr>
+            <td>
+                <!-- class="media": Ảnh/video rộng 450px, căn giữa -->
+                <img class="media" src="img/11.2.jpg" alt="Ảnh bài đăng 1">
+            </td>
+        </tr>
+
+        <!-- Hàng 3: Tương tác, bấm để mở/đóng bình luận -->
+        <tr>
+            <td>
+                <!-- details: Khối đóng/mở được -->
+                <!-- summary: Dòng luôn hiện, bấm vào để mở phần bên dưới -->
+                <details>
+                    <summary>
+                        👍 Thích <b>44</b> &nbsp;&nbsp;|&nbsp;&nbsp;
+                        💬 Bình luận (44) &nbsp;&nbsp;|&nbsp;&nbsp;
+                        ➦ Chia sẻ <b>44</b>
+                    </summary>
+                    <hr>
+                    <p><small><b><a href="profile.html#1">Mai Công Vinh</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#4">Nguyễn Văn Pháp</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#5">Nguyễn Tuấn Anh</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#6">Nguyễn Anh Khoa</a>:</b> ❤️</small></p>
+                    <p><small><span style="color: #1877f2;">Xem thêm</span></small></p>
+                </details>
+            </td>
+        </tr>
+    </table>
+
+    <!-- =================================================================== -->    <!-- =================================================================== -->
+    <table>
+        <!-- Hàng 1: Avatar + tên (link sang hồ sơ) + thời gian -->
+        <tr>
+            <td>
+                <!-- class="avatar": Ảnh nhỏ 36x36, căn thẳng hàng với chữ -->
+                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
+                <b><a href="profile.html#3">Nguyễn Phúc Thiện</a></b>
+                <br>
+                <small>Đăng lúc: 1 năm trước</small>
+            </td>
+        </tr>
+
+        <!-- Hàng 2: Mô tả + ảnh bài đăng -->
+        <tr>
+            <td>
+                <p>22/5/2026</p>
+                <!-- class="media": Ảnh/video rộng 450px, căn giữa -->
+                <img class="media" src="img/11.3.jpg" alt="Ảnh bài đăng 1">
+            </td>
+        </tr>
+
+        <!-- Hàng 3: Tương tác, bấm để mở/đóng bình luận -->
+        <tr>
+            <td>
+                <!-- details: Khối đóng/mở được -->
+                <!-- summary: Dòng luôn hiện, bấm vào để mở phần bên dưới -->
+                <details>
+                    <summary>
+                        👍 Thích <b>43</b> &nbsp;&nbsp;|&nbsp;&nbsp;
+                        💬 Bình luận (43) &nbsp;&nbsp;|&nbsp;&nbsp;
+                        ➦ Chia sẻ <b>43</b>
+                    </summary>
+                    <hr>
+                    <p><small><b><a href="profile.html#1">Mai Công Vinh</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#4">Nguyễn Văn Pháp</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#5">Nguyễn Tuấn Anh</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#6">Nguyễn Anh Khoa</a>:</b> ❤️</small></p>
+                    <p><small><span style="color: #1877f2;">Xem thêm</span></small></p>
+                </details>
+            </td>
+        </tr>
+    </table>
+
+    <!-- =================================================================== -->    <!-- =================================================================== -->
+    <table>
+        <!-- Hàng 1: Avatar + tên (link sang hồ sơ) + thời gian -->
+        <tr>
+            <td>
+                <!-- class="avatar": Ảnh nhỏ 36x36, căn thẳng hàng với chữ -->
+                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
+                <b><a href="profile.html#3">Nguyễn Phúc Thiện</a></b>
+                <br>
+                <small>Đăng lúc: 1 năm trước</small>
+            </td>
+        </tr>
+
+        <!-- Hàng 2: Mô tả + ảnh bài đăng -->
+        <tr>
+            <td>
+                <p>22/5/2026</p>
+                <!-- class="media": Ảnh/video rộng 450px, căn giữa -->
+                <img class="media" src="img/11.4.jpg" alt="Ảnh bài đăng 1">
+            </td>
+        </tr>
+
+        <!-- Hàng 3: Tương tác, bấm để mở/đóng bình luận -->
+        <tr>
+            <td>
+                <!-- details: Khối đóng/mở được -->
+                <!-- summary: Dòng luôn hiện, bấm vào để mở phần bên dưới -->
+                <details>
+                    <summary>
+                        👍 Thích <b>43</b> &nbsp;&nbsp;|&nbsp;&nbsp;
+                        💬 Bình luận (43) &nbsp;&nbsp;|&nbsp;&nbsp;
+                        ➦ Chia sẻ <b>43</b>
+                    </summary>
+                    <hr>
+                    <p><small><b><a href="profile.html#1">Mai Công Vinh</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#4">Nguyễn Văn Pháp</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#5">Nguyễn Tuấn Anh</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#6">Nguyễn Anh Khoa</a>:</b> ❤️</small></p>
+                    <p><small><span style="color: #1877f2;">Xem thêm</span></small></p>
+                </details>
+            </td>
+        </tr>
+    </table>
+
+    <!-- =================================================================== -->    <!-- =================================================================== -->
+    <table>
+        <!-- Hàng 1: Avatar + tên (link sang hồ sơ) + thời gian -->
+        <tr>
+            <td>
+                <!-- class="avatar": Ảnh nhỏ 36x36, căn thẳng hàng với chữ -->
+                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
+                <b><a href="profile.html#3">Nguyễn Phúc Thiện</a></b>
+                <br>
+                <small>Đăng lúc: 2 tuần trước</small>
+            </td>
+        </tr>
+
+        <!-- Hàng 2: Mô tả + ảnh bài đăng -->
+        <tr>
+            <td>
+                <p>16/11/2026</p>
+                <!-- class="media": Ảnh/video rộng 450px, căn giữa -->
+                <img class="media" src="img/12.jpg" alt="Ảnh bài đăng 1">
+            </td>
+        </tr>
+
+        <!-- Hàng 3: Tương tác, bấm để mở/đóng bình luận -->
+        <tr>
+            <td>
+                <!-- details: Khối đóng/mở được -->
+                <!-- summary: Dòng luôn hiện, bấm vào để mở phần bên dưới -->
+                <details>
+                    <summary>
+                        👍 Thích <b>43</b> &nbsp;&nbsp;|&nbsp;&nbsp;
+                        💬 Bình luận (43) &nbsp;&nbsp;|&nbsp;&nbsp;
+                        ➦ Chia sẻ <b>43</b>
+                    </summary>
+                    <hr>
+                    <p><small><b><a href="profile.html#1">Mai Công Vinh</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#4">Nguyễn Văn Pháp</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#5">Nguyễn Tuấn Anh</a>:</b> ❤️</small></p>
+                    <p><small><b><a href="profile.html#6">Nguyễn Anh Khoa</a>:</b> ❤️</small></p>
+                    <p><small><span style="color: #1877f2;">Xem thêm</span></small></p>
+                </details>
+            </td>
+        </tr>
+    </table>
+
+    <!-- =================================================================== -->        
+
+    <!-- Link nhanh quay về đầu trang -->
+    <p class="len-dau"><a href="#top">▲ Lên đầu trang</a></p>
+
+    <hr>
+
+    <!-- CHÂN TRANG ĐỒNG BỘ VỚI CÁC TAB KHÁC -->
+    <footer align="center">
+        <p><small>Dự án Web Tĩnh HTML Thuần - Nhóm 5</small></p>
+    </footer>
+
+</body>
+</html>
