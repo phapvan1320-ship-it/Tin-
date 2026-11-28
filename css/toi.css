@@ -1,0 +1,13 @@
+/* ===== CHỦ ĐỀ TỐI ===== */
+body {
+    /* Nền tím đến cam đậm, đứng yên khi cuộn */
+    background: linear-gradient(160deg, #2e1a47 0%, #7b2d8e 35%, #e0457b 70%, #ff8a5b 100%) fixed;
+    /* Màu chữ trắng, đọc rõ trên nền tối */
+    color: white;
+}
+
+/* Link trên nền tối dùng màu vàng nhạt để nhìn rõ */
+a,
+a:visited {
+    color: #ffe9a8;
+}

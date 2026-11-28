@@ -1,0 +1,84 @@
+nav {
+    font-size: 32px;
+    text-align: center;
+    width: 100%;
+}
+
+a{
+    text-decoration: none;
+}
+
+/* ===== TRANG REELS ===== */
+
+.trang-reels table {
+    margin: 0 auto;
+}
+
+.trang-reels iframe {
+    /* calc(100vh - 14px): cao bằng cửa sổ, trừ phần đệm và viền để không bị tràn */
+    height: calc(100vh - 14px);
+    /* aspect-ratio: tự tính chiều rộng theo tỉ lệ 9:16 */
+    aspect-ratio: 9 / 16;
+    border: 0;
+}
+
+/* ===== TRANG CHỦ (BẢNG TIN) ===== */
+
+.trang-chu h1 {
+    /* text-align: căn giữa tiêu đề. margin: cách trên dưới 30px */
+    text-align: center;
+    margin: 30px 0;
+}
+
+.trang-chu table {
+    /* width: rộng 75% trang. margin: căn giữa, cách bài kế tiếp 40px */
+    width: 75%;
+    margin: 0 auto 40px;
+    background: white;
+    border: 1px solid gray;
+    border-spacing: 0;
+}
+
+.trang-chu td {
+    /* padding: đệm 10px giữa chữ và viền. vertical-align: bám mép trên */
+    padding: 10px;
+    border: 1px solid gray;
+    vertical-align: top;
+}
+
+.trang-chu .avatar {
+    /* width/height: avatar 36x36. vertical-align: căn giữa theo dòng chữ */
+    width: 36px;
+    height: 36px;
+    vertical-align: middle;
+}
+
+.trang-chu .media {
+    /* display: block + margin auto: đưa ảnh/video vào giữa ô */
+    display: block;
+    margin: 0 auto;
+    border: 1px solid;
+}
+
+/* Ảnh: khóa chiều cao 400px, chiều rộng tự theo tỉ lệ ảnh */
+.trang-chu img.media {
+    height: 400px;
+    width: auto;
+}
+
+/* Video ngang: khóa chiều rộng 450px, chiều cao tự theo tỉ lệ video */
+.trang-chu video.media {
+    width: 450px;
+    height: auto;
+}
+
+.trang-chu details hr {
+    /* height: đường kẻ mỏng 1px. background: màu bạc nhạt */
+    height: 1px;
+    background: lightgray;
+}
+
+.trang-chu .len-dau {
+    /* text-align: căn giữa link quay về đầu trang */
+    text-align: center;
+}
