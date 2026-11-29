@@ -1,332 +1,242 @@
 <!DOCTYPE html>
-<!-- <!DOCTYPE html>: Khai báo đây là trang HTML5 -->
 <html lang="vi">
-<!-- <html>: Thẻ bao ngoài cùng của cả trang -->
-<!-- lang="vi": Khai báo ngôn ngữ trang là tiếng Việt -->
 
 <head>
-    <!-- <head>: Chứa thông tin về trang, không hiện trực tiếp trên màn hình -->
+    <script>try{var d=document.documentElement,s=localStorage;d.setAttribute("data-theme",s.getItem("site-theme")||"light");d.setAttribute("data-size",s.getItem("site-size")||"md");}catch(e){}</script>
 
     <meta charset="UTF-8">
-    <!-- <meta>: Thông tin mô tả trang cho trình duyệt -->
-    <!-- charset="UTF-8": Hiển thị tiếng Việt có dấu không bị lỗi font -->
-
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Mạng xã hội</title>
-    <!-- <title>: Tiêu đề hiển thị trên tab trình duyệt -->
-
     <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/sang.css">
-    <!-- <link>: Gắn file CSS vào trang -->
-    <!-- rel="stylesheet": File liên kết là file định dạng giao diện -->
-    <!-- href="...": Đường dẫn tới file CSS -->
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/bot.css">
 </head>
 
-<body>
-    <!-- <body>: Toàn bộ nội dung hiện trên màn hình nằm trong thẻ này -->
-
+<body class="page-profile">
+    
     <a id="top"></a>
-    <!-- <a>: Tạo link bấm được -->
-    <!-- id="top": Đặt tên cho điểm neo đầu trang, để nút "Lên đầu trang" quay về đây -->
-
-    <nav>
-        <!-- <nav>: Khối chứa thanh menu điều hướng -->
-        <a href="index.html">Trang chủ</a> |
-        <a href="reels.html">Reels</a> |
-        <a href="profile.html"><b>Trang cá nhân</b></a> |
-        <a href="about.html">Thông tin web</a>
-        <!-- href="...": Đường dẫn trang sẽ mở khi bấm vào -->
-        <!-- <b>: In đậm chữ, ở đây làm nổi bật trang đang mở -->
-    </nav>
-
-    <hr size="2" color="gray">
-    <!-- <hr>: Đường kẻ ngang phân cách nội dung -->
-    <!-- size="2": Độ dày đường kẻ là 2 pixel -->
-    <!-- color="gray": Màu đường kẻ là xám -->
-
-    <h1 align="center">HỒ SƠ THÀNH VIÊN NHÓM 5</h1>
-    <!-- <h1>: Tiêu đề lớn nhất của trang -->
-    <!-- align="center": Căn giữa tiêu đề -->
-
-    <p align="center">
-        <!-- <p>: Một đoạn văn bản -->
-        <!-- align="center": Căn giữa đoạn văn -->
+        
+    <header class="site-header">
+        <nav class="site-nav">
+            <a href="index.html">Trang chủ</a>
+            <a href="reels.html">Reels</a>
+            <a href="profile.html" aria-current="page"><b>Trang cá nhân</b></a>
+            <a href="about.html">Thông tin web</a>
+        </nav>
+    </header>
+            
+    <h1 class="text-center">HỒ SƠ THÀNH VIÊN NHÓM 5</h1>
+        
+    <p class="text-center">
         <b>Chuyển tới nhanh:</b>
-        <a href="#1">Mai Công Vinh</a> |
-        <a href="#2">Nguyễn Tô Trọng Khanh</a> |
-        <a href="#3">Nguyễn Phúc Thiện</a> |
-        <a href="#4">Nguyễn Văn Pháp</a> |
-        <a href="#5">Nguyễn Tuấn Anh</a> |
-        <a href="#6">Nguyễn Anh Khoa</a>
-        <!-- href="#1": Bấm vào sẽ cuộn xuống điểm neo có id="1" trên trang -->
+        <a href="#member-1">Mai Công Vinh</a> |
+        <a href="#member-2">Nguyễn Tô Trọng Khanh</a> |
+        <a href="#member-3">Nguyễn Phúc Thiện</a> |
+        <a href="#member-4">Nguyễn Văn Pháp</a> |
+        <a href="#member-5">Nguyễn Tuấn Anh</a> |
+        <a href="#member-6">Nguyễn Anh Khoa</a>
     </p>
 
-    <hr size="1" color="silver">
+    <hr class="divider-soft">
     <br>
 
-    <!-- =================================================================== -->
-    <!-- THÀNH VIÊN 1: MAI CÔNG VINH                                         -->
-    <!-- id="1": Neo liên kết từ menu chuyển nhanh và từ trang Thông tin web -->
-    <!-- =================================================================== -->
-    <a id="1"></a>
-    <!--
-      table: Tạo khung thẻ hồ sơ cá nhân
-      border="1": Kẻ viền khung dày 1px
-      cellpadding="10": Khoảng đệm từ chữ tới viền khung
-      cellspacing="0": Viền liền nét, không có khe hở
-      width="85%": Khung rộng 85% màn hình
-      align="center": Căn giữa khung trên trang
-    -->
-    <table border="1" cellpadding="10" cellspacing="0" width="85%" align="center">
-        <!-- HÀNG TRÊN: Cột trái là ảnh đại diện, cột phải là thông tin cơ bản -->
+    <!-- Thành viên 1 -->
+    <a id="member-1"></a>
+    <table class="member-card">
         <tr>
-            <!-- width="150": Ô rộng 150px, vừa khít ảnh đại diện -->
-            <!-- align="center": Căn giữa ảnh trong ô -->
-            <td width="150" align="center">
-                <!-- width="130" height="130": Kích thước ảnh 130x130px -->
-                <!-- border="1": Viền ảnh dày 1px -->
-                <img src="img/avt1.jpg" alt="Ảnh đại diện Mai Công Vinh" width="130" height="130" border="1">
+            <td class="avatar-cell">
+                <img class="profile-avatar" src="img/avt1.jpg" alt="Ảnh đại diện Mai Công Vinh">
             </td>
-            <!-- valign="top": Căn nội dung bám sát mép trên của ô -->
-            <td valign="top">
+            <td>
                 <h2>Mai Công Vinh</h2>
-                <p><b>Biệt danh:</b> ...</p>
-                <p><b>Voice:</b> <audio src="sound/voice1.mp3" controls style="vertical-align: middle;"></audio></p>
-                <p><b>Giới thiệu bản thân:</b> ...</p>
+                <p><b>Biệt danh:</b> Zero</p>
+                <p><b>Voice:</b> <audio src="sound/voice1.mp3" controls></audio></p>
+                <p><b>Giới thiệu bản thân:</b> Học sinh 12A2</p>
             </td>
         </tr>
-        <!-- HÀNG DƯỚI: colspan="2" gộp 2 cột thành 1 ô rộng cả hàng -->
         <tr>
-            <td colspan="2" valign="top">
+            <td colspan="2">
                 <p><b>Sở thích:</b></p>
                 <ul>
-                    <li>...
-                        <!-- Danh sách lồng bên dưới để ghi chi tiết (bài hát, tựa game, món ăn...) -->
-                        <ul>
-                            <li><i>Chi tiết / Bài tủ:</i> ...</li>
-                        </ul>
-                    </li>
-                    <li>...
-                        <ul>
-                            <li><i>Chi tiết:</i> ...</li>
-                        </ul>
-                    </li>
+                    <li>Nghe nhạc English</li>
                 </ul>
-                <p><b>Lượng fan:</b> &infin; | <b>Fan cứng của:</b> ...</p>
-                <p><b>Đóng góp chính:</b> Thuyết trình </p>
-                <!-- align="right": Đẩy link căn sang phải -->
-                <p align="right"><small><a href="#top">▲ Lên đầu trang</a></small></p>
+           
+                <p><b>Lượng fan:</b> &infin; | <b>Fan cứng của:</b> Mr Beast</p>
+                <p><b>Đóng góp chính:</b> Thuyết trình</p>
+                <p class="text-right"><small><a href="#top">▲ Lên đầu trang</a></small></p>
             </td>
         </tr>
     </table>
     <br>
 
-    <!-- =================================================================== -->
-    <!-- THÀNH VIÊN 2: NGUYỄN TÔ TRỌNG KHANH                                 -->
-    <!-- id="2": Neo liên kết từ menu chuyển nhanh và từ trang Thông tin web -->
-    <!-- =================================================================== -->
-    <a id="2"></a>
-    <table border="1" cellpadding="10" cellspacing="0" width="85%" align="center">
+    <!-- Thành viên 2 -->
+    <a id="member-2"></a>
+    <table class="member-card">
         <tr>
-            <td width="150" align="center">
-                <img src="img/avt2.jpg" alt="Ảnh đại diện Nguyễn Tô Trọng Khanh" width="130" height="130" border="1">
+            <td class="avatar-cell">
+                <img class="profile-avatar" src="img/avt2.jpg" alt="Ảnh đại diện Nguyễn Tô Trọng Khanh">
             </td>
-            <td valign="top">
+            <td>
                 <h2>Nguyễn Tô Trọng Khanh</h2>
-                <p><b>Biệt danh:</b> ...</p>
-                <p><b>Voice:</b> <audio src="sound/voice1.mp3" controls style="vertical-align: middle;"></audio></p>
-                <p><b>Giới thiệu bản thân:</b> ...</p>
+                <p><b>Biệt danh:</b> Không có</p>
+                <p><b>Voice:</b> <audio src="sound/voice1.mp3" controls></audio></p>
+                <p><b>Giới thiệu bản thân:</b> Không có</p>
             </td>
         </tr>
         <tr>
-            <td colspan="2" valign="top">
+            <td colspan="2">
                 <p><b>Sở thích:</b></p>
                 <ul>
-                    <li>...
-                        <ul>
-                            <li><i>Chi tiết / Bài tủ:</i> ...</li>
-                        </ul>
-                    </li>
-                    <li>...
-                        <ul>
-                            <li><i>Chi tiết:</i> ...</li>
-                        </ul>
-                    </li>
+                    <li>Ngắm gái</li>
                 </ul>
-                <p><b>Lượng fan:</b> ... | <b>Fan cứng của:</b> ...</p>
+                <p><b>Lượng fan:</b> 36 | <b>Fan cứng của:</b> Linh Tây</p>
                 <p><b>Đóng góp chính:</b> Nội dung Reels</p>
-                <p align="right"><small><a href="#top">▲ Lên đầu trang</a></small></p>
+                <p class="text-right"><small><a href="#top">▲ Lên đầu trang</a></small></p>
             </td>
         </tr>
     </table>
     <br>
 
-    <!-- =================================================================== -->
-    <!-- THÀNH VIÊN 3: NGUYỄN PHÚC THIỆN                                     -->
-    <!-- id="3": Neo liên kết từ menu chuyển nhanh và từ trang Thông tin web -->
-    <!-- =================================================================== -->
-    <a id="3"></a>
-    <table border="1" cellpadding="10" cellspacing="0" width="85%" align="center">
+    <!-- Thành viên 3 -->
+    <a id="member-3"></a>
+    <table class="member-card">
         <tr>
-            <td width="150" align="center">
-                <img src="img/avt3.jpg" alt="Ảnh đại diện Nguyễn Phúc Thiện" width="130" height="130" border="1">
+            <td class="avatar-cell">
+                <img class="profile-avatar" src="img/avt3.jpg" alt="Ảnh đại diện Nguyễn Phúc Thiện">
             </td>
-            <td valign="top">
+            <td>
                 <h2>Nguyễn Phúc Thiện</h2>
-                <p><b>Biệt danh:</b> ...</p>
-                <p><b>Voice:</b> <audio src="sound/voice1.mp3" controls style="vertical-align: middle;"></audio></p>
-                <p><b>Giới thiệu bản thân:</b> ...</p>
+                <p><b>Biệt danh:</b> Không có</p>
+                <p><b>Voice:</b> <audio src="sound/voice1.mp3" controls></audio></p>
+                <p><b>Giới thiệu bản thân:</b> Trưởng Ban CLB Nghệ Thuật - Truyền Thông</p>
             </td>
         </tr>
         <tr>
-            <td colspan="2" valign="top">
+            <td colspan="2">
                 <p><b>Sở thích:</b></p>
                 <ul>
-                    <li>...
-                        <ul>
-                            <li><i>Chi tiết / Bài tủ:</i> ...</li>
-                        </ul>
-                    </li>
-                    <li>...
-                        <ul>
-                            <li><i>Chi tiết:</i> ...</li>
-                        </ul>
-                    </li>
+                    <li>Nghe nhạc</li>
+                    <li>Chụp ảnh</li>
+                    <li>Lịch sử</li>
                 </ul>
-                <p><b>Lượng fan:</b> 8000000000 | <b>Fan cứng của:</b> ...</p>
+                <p><b>Lượng fan:</b> 8000000000 | <b>Fan cứng của:</b> SƠN TÙNG MTP</p>
                 <p><b>Đóng góp chính:</b> Ảnh, Video</p>
-                <p align="right"><small><a href="#top">▲ Lên đầu trang</a></small></p>
+                <p class="text-right"><small><a href="#top">▲ Lên đầu trang</a></small></p>
             </td>
         </tr>
     </table>
     <br>
 
-    <!-- =================================================================== -->
-    <!-- THÀNH VIÊN 4: NGUYỄN VĂN PHÁP                                       -->
-    <!-- id="4": Neo liên kết từ menu chuyển nhanh và từ trang Thông tin web -->
-    <!-- =================================================================== -->
-    <a id="4"></a>
-    <table border="1" cellpadding="10" cellspacing="0" width="85%" align="center">
+    <!-- Thành viên 4 -->
+    <a id="member-4"></a>
+    <table class="member-card">
         <tr>
-            <td width="150" align="center">
-                <img src="img/avt4.jpg" alt="Ảnh đại diện Nguyễn Văn Pháp" width="130" height="130" border="1">
+            <td class="avatar-cell">
+                <img class="profile-avatar" src="img/avt4.jpg" alt="Ảnh đại diện Nguyễn Văn Pháp">
             </td>
-            <td valign="top">
+            <td>
                 <h2>Nguyễn Văn Pháp</h2>
-                <p><b>Biệt danh:</b> ...</p>
-                <p><b>Voice:</b> <audio src="sound/voice1.mp3" controls style="vertical-align: middle;"></audio></p>
-                <p><b>Giới thiệu bản thân:</b> ...</p>
+                <p><b>Biệt danh:</b> !</p>
+                <p><b>Voice:</b> <audio src="sound/voice1.mp3" controls></audio></p>
+                <p><b>Giới thiệu bản thân:</b> Không có</p>
             </td>
         </tr>
         <tr>
-            <td colspan="2" valign="top">
+            <td colspan="2">
                 <p><b>Sở thích:</b></p>
                 <ul>
-                    <li>...
+                    <li>Âm thanh
                         <ul>
-                            <li><i>Chi tiết / Bài tủ:</i> ...</li>
-                        </ul>
-                    </li>
-                    <li>...
-                        <ul>
-                            <li><i>Chi tiết:</i> ...</li>
+                            <li>Hồng Nhan</li><li>Bạc Phận</li><li>Sóng Gió</li>
+                            <li><audio src="sound/song_gio.m4a" controls></audio></li>
                         </ul>
                     </li>
                 </ul>
                 <p><b>Lượng fan:</b> -&infin; | <b>Fan cứng của:</b> Đom Đóm</p>
                 <p><b>Đóng góp chính:</b> Viết mã nguồn</p>
-                <p align="right"><small><a href="#top">▲ Lên đầu trang</a></small></p>
+                <p class="text-right"><small><a href="#top">▲ Lên đầu trang</a></small></p>
             </td>
         </tr>
     </table>
     <br>
 
-    <!-- =================================================================== -->
-    <!-- THÀNH VIÊN 5: NGUYỄN TUẤN ANH                                       -->
-    <!-- id="5": Neo liên kết từ menu chuyển nhanh và từ trang Thông tin web -->
-    <!-- =================================================================== -->
-    <a id="5"></a>
-    <table border="1" cellpadding="10" cellspacing="0" width="85%" align="center">
+    <!-- Thành viên 5 -->
+    <a id="member-5"></a>
+    <table class="member-card">
         <tr>
-            <td width="150" align="center">
-                <img src="img/avt5.jpg" alt="Ảnh đại diện Nguyễn Tuấn Anh" width="130" height="130" border="1">
+            <td class="avatar-cell">
+                <img class="profile-avatar" src="img/avt5.jpg" alt="Ảnh đại diện Nguyễn Tuấn Anh">
             </td>
-            <td valign="top">
+            <td>
                 <h2>Nguyễn Tuấn Anh</h2>
-                <p><b>Biệt danh:</b> ...</p>
-                <p><b>Voice:</b> <audio src="sound/voice1.mp3" controls style="vertical-align: middle;"></audio></p>
-                <p><b>Giới thiệu bản thân:</b> ...</p>
+                <p><b>Biệt danh:</b> Gumball Master</p>
+                <p><b>Voice:</b> <audio src="sound/voice1.mp3" controls></audio></p>
+                <p><b>Giới thiệu bản thân: Không có</b> Học sinh 12A2</p>
             </td>
         </tr>
         <tr>
-            <td colspan="2" valign="top">
+            <td colspan="2">
                 <p><b>Sở thích:</b></p>
                 <ul>
-                    <li>...
+                    <li>Chơi game
                         <ul>
-                            <li><i>Chi tiết / Bài tủ:</i> ...</li>
+                            <li>Liên Quân</li><li>Roblox</li><li>Minecraft</li>
                         </ul>
                     </li>
-                    <li>...
+                    <li>Nghe nhạc
                         <ul>
-                            <li><i>Chi tiết:</i> ...</li>
+                            <li><i>Đậm tình miền Trung</li>
                         </ul>
                     </li>
+                    <li>Ngủ</li>
                 </ul>
-                <p><b>Lượng fan:</b> ... | <b>Fan cứng của:</b> ...</p>
-                <p><b>Đóng góp chính:</b> ...</p>
-                <p align="right"><small><a href="#top">▲ Lên đầu trang</a></small></p>
-            </td>
-        </tr>
-    </table>
-    <br>
-
-    <!-- =================================================================== -->
-    <!-- THÀNH VIÊN 6: NGUYỄN ANH KHOA                                       -->
-    <!-- id="6": Neo liên kết từ menu chuyển nhanh và từ trang Thông tin web -->
-    <!-- =================================================================== -->
-    <a id="6"></a>
-    <table border="1" cellpadding="10" cellspacing="0" width="85%" align="center">
-        <tr>
-            <td width="150" align="center">
-                <img src="img/avt6.jpg" alt="Ảnh đại diện Nguyễn Anh Khoa" width="130" height="130" border="1">
-            </td>
-            <td valign="top">
-                <h2>Nguyễn Anh Khoa</h2>
-                <p><b>Biệt danh:</b> ...</p>
-                <p><b>Voice:</b> <audio src="sound/voice1.mp3" controls style="vertical-align: middle;"></audio></p>
-                <p><b>Giới thiệu bản thân:</b> ...</p>
-            </td>
-        </tr>
-        <tr>
-            <td colspan="2" valign="top">
-                <p><b>Sở thích:</b></p>
-                <ul>
-                    <li>...
-                        <ul>
-                            <li><i>Chi tiết / Bài tủ:</i> ...</li>
-                        </ul>
-                    </li>
-                    <li>...
-                        <ul>
-                            <li><i>Chi tiết:</i> ...</li>
-                        </ul>
-                    </li>
-                </ul>
-                <p><b>Lượng fan:</b> ... | <b>Fan cứng của:</b> ...</p>
+                <p><b>Lượng fan:</b> +&infin; | <b>Fan cứng của:</b> Lộc Zutaki</p>
                 <p><b>Đóng góp chính:</b> Nội dung Reels</p>
-                <p align="right"><small><a href="#top">▲ Lên đầu trang</a></small></p>
+                <p class="text-right"><small><a href="#top">▲ Lên đầu trang</a></small></p>
+            </td>
+        </tr>
+    </table>
+    <br>
+
+    <!-- Thành viên 6 -->
+    <a id="member-6"></a>
+    <table class="member-card">
+        <tr>
+            <td class="avatar-cell">
+                <img class="profile-avatar" src="img/avt6.png" alt="Ảnh đại diện Nguyễn Anh Khoa">
+            </td>
+            <td>
+                <h2>Nguyễn Anh Khoa</h2>
+                <p><b>Biệt danh:</b> Không có</p>
+                <p><b>Voice:</b> <audio src="sound/voice1.mp3" controls></audio></p>
+                <p><b>Giới thiệu bản thân:</b> Không có</p>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="2">
+                <p><b>Sở thích:</b></p>
+                <ul>
+                    <li>Em</li>
+                </ul>
+                <p><b>Lượng fan:</b> 1 | <b>Fan cứng của:</b> Không có</p>
+                <p><b>Đóng góp chính:</b> Nội dung Reels</p>
+                <p class="text-right"><small><a href="#top">▲ Lên đầu trang</a></small></p>
             </td>
         </tr>
     </table>
 
     <br>
-    <hr size="2" color="gray">
+    <hr>
 
-    <footer align="center">
-        <!-- <footer>: Phần chân trang của trang -->
-        <!-- align="center": Căn giữa nội dung chân trang -->
-        <p><small>Dự án Web Tĩnh HTML Thuần - Nhóm 5</small></p>
+    <footer class="text-center">
+        <p><small>Dự án web mô phỏng mạng xã hội</small></p>
     </footer>
 
+<script src="js/theme.js"></script>
+<script src="js/config.js"></script>
+<script src="js/knowledge.js"></script>
+<script src="js/source-reader.js"></script>
+<script src="js/ai-client.js"></script>
+<script src="js/bot.js"></script>
 </body>
 </html>
