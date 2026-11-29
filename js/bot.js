@@ -44,7 +44,9 @@
             </div>
             <div id="bot-modes">
                 <button type="button" id="bot-select-toggle" aria-pressed="false">Bật chế độ chọn</button>
-                <button type="button" id="bot-explain" hidden>Giải thích</button>
+                <button type="button" id="bot-small-toggle" aria-pressed="false" title="Vẽ khung cả những thẻ chữ nhỏ như span, b, i, small...">Thẻ nhỏ</button>
+                <button type="button" id="bot-up" title="Chọn thẻ cha (thẻ bao ngoài)" hidden>↑ Thẻ cha</button>
+                <button type="button" id="bot-down" title="Chọn thẻ con (thẻ nằm bên trong)" hidden>↓ Thẻ con</button>
                 <button type="button" id="bot-clear" hidden>Bỏ chọn</button>
             </div>
             <div id="bot-keybox" hidden>
@@ -64,6 +66,11 @@
                 </div>
             </div>
             <div id="bot-hint"></div>
+            <div id="bot-q" hidden>
+                <div id="bot-q-title"></div>
+                <div id="bot-q-tabs" role="tablist"></div>
+                <div id="bot-q-list"></div>
+            </div>
             <div id="bot-messages"></div>
             <div id="bot-input-row">
                 <input id="bot-input" placeholder="Hỏi bất kỳ điều gì..." autocomplete="off">
@@ -77,84 +84,396 @@
     const panel = $("#bot-panel");
     const messages = $("#bot-messages");
     const hint = $("#bot-hint");
-    const explainButton = $("#bot-explain");
     const selectToggle = $("#bot-select-toggle");
+    const smallToggle = $("#bot-small-toggle");
+    const upButton = $("#bot-up");
+    const downButton = $("#bot-down");
     const clearButton = $("#bot-clear");
+    const qBox = $("#bot-q");
     const image = $("#bot-image");
 
     // No img/bot.png yet: show an emoji instead
     image.onerror = () => { image.hidden = true; $("#bot-emoji").hidden = false; };
 
-    // ---------- 2. SELECTION STATE ----------
-    let selecting = false;    // true while the selection mode is on
-    let selected = [];        // selected elements
-    let hovered = null;       // element under the mouse
+    // ---------- 2. CHỌN THẺ ----------
+    // Chỉ chọn 1 thẻ. Khi bật chế độ chọn, lớp phủ #bot-overlay (position: fixed, pointer-events: none) vẽ khung viền màu
+    // lên mọi thẻ nhìn thấy được. Rê chuột thì khung đậm lên kèm nhãn; bấm thì chọn thẻ NHỎ NHẤT có khung chứa điểm bấm.
+    const PALETTE = [      // 8 màu; t = màu chữ trên nhãn cho dễ đọc
+        { c: "#ef4444", t: "#ffffff" }, { c: "#f97316", t: "#000000" }, { c: "#eab308", t: "#000000" }, { c: "#22c55e", t: "#000000" },
+        { c: "#06b6d4", t: "#000000" }, { c: "#3b82f6", t: "#ffffff" }, { c: "#a855f7", t: "#ffffff" }, { c: "#ec4899", t: "#ffffff" }
+    ];
+    // Không bao giờ vẽ các thẻ này (không hiện ra màn hình, hoặc chỉ là phần khai báo)
+    const SKIP_TAGS = new Set(["html", "body", "head", "script", "style", "br", "meta", "link", "title", "noscript", "template", "source", "track",
+        "wbr", "base", "area", "col", "colgroup", "param", "datalist", "option"]);
+    // Thẻ chữ nhỏ: mặc định không vẽ, bật nút "Thẻ nhỏ" mới vẽ
+    const SMALL_TAGS = new Set(["span", "b", "strong", "i", "em", "u", "s", "small", "mark", "sup", "sub", "abbr", "code", "kbd", "time"]);
+    const MEDIA_TAGS = new Set(["iframe", "video", "audio", "img", "canvas", "svg"]);
+    const MIN_SIZE = 6;                 // thẻ nhỏ hơn 6px thì không vẽ
+    const XHTML_NS = "http://www.w3.org/1999/xhtml";
+    const BLOCKED_EVENTS = ["click", "dblclick", "auxclick", "mousedown", "mouseup", "pointerdown", "pointerup", "touchstart", "touchend", "submit", "dragstart"];
+
+    let selecting = false;    // true khi đang bật chế độ chọn
+    let showSmall = false;    // true khi bật nút "Thẻ nhỏ"
+    let selected = null;      // thẻ đang chọn (chỉ 1)
+    let entries = [];         // các thẻ đang được vẽ khung: { el, l, t, w, h, full, color }
+    let hovered = null;       // thẻ dưới con trỏ chuột
+    let lastPoint = null;
+    let colorCursor = 0;
+    const colorOf = new WeakMap();      // thẻ -> số thứ tự màu, giữ cố định để khung không đổi màu khi cuộn
+    const childMemory = new WeakMap();  // thẻ cha -> thẻ con vừa đi lên từ đó (để ↓ quay lại đúng chỗ)
+
+    const selectedList = () => (selected ? [selected] : []);
 
     // Ignore anything inside the assistant itself
-    const isInsideBot = (el) => el.closest("#bot-root");
+    const isInsideBot = (el) => !!(el && el.closest && el.closest("#bot-root, #bot-overlay"));
 
-    // Hover: dashed outline on the region under the pointer
-    document.addEventListener("mouseover", (e) => {
-        if (!selecting || isInsideBot(e.target)) return;
-        if (hovered) hovered.classList.remove("bot-hover");
-        hovered = e.target;
-        hovered.classList.add("bot-hover");
-    });
+    // Lớp phủ: khung của từng thẻ + khung rê chuột + khung đã chọn + 2 nhãn
+    const overlay = document.createElement("div");
+    overlay.id = "bot-overlay";
+    overlay.setAttribute("aria-hidden", "true");
+    overlay.hidden = true;
+    const makeDiv = (cls) => { const d = document.createElement("div"); d.className = cls; d.hidden = true; overlay.appendChild(d); return d; };
+    const boxPool = [];
+    const hoverFrame = makeDiv("bot-frame bot-frame-hover");
+    const selectedFrame = makeDiv("bot-frame bot-frame-selected");
+    const hoverLabel = makeDiv("bot-label");
+    const selectedLabel = makeDiv("bot-label");
+    document.body.appendChild(overlay);
 
-    // Click: block the default action (e.g. following a link) and add/remove the region.
-    // Any number of regions can be selected; click a selected region again to deselect it.
-    document.addEventListener("click", (e) => {
-        if (!selecting || isInsideBot(e.target)) return;
-        e.preventDefault();
-        e.stopPropagation();
-        const el = e.target;
+    function nameOf(el) {
+        return knowledge.nameOf ? knowledge.nameOf(el) : { tag: el.localName, name: "thẻ " + el.localName, single: false };
+    }
+    function labelOf(el) { const n = nameOf(el); return "<" + n.tag + "> · " + n.name; }
 
-        if (selected.includes(el)) {
-            selected = selected.filter((x) => x !== el);
-            el.classList.remove("bot-selected");
-        } else {
-            selected.push(el);
-            el.classList.add("bot-selected");
-        }
-        updateSelectionButtons();
-    }, true);
+    const sameRect = (a, b) => Math.abs(a.left - b.left) < 1 && Math.abs(a.top - b.top) < 1 &&
+        Math.abs(a.width - b.width) < 1 && Math.abs(a.height - b.height) < 1;
 
-    // ---------- 3. SELECTION MODE ON / OFF ----------
-    function clearSelection() {
-        selected.forEach((el) => el.classList.remove("bot-selected"));
-        selected = [];
-        updateSelectionButtons();
+    // Thẻ có đáng vẽ khung không (chưa xét có nằm trong màn hình không)
+    function isDrawable(el, r, parentR, cs) {
+        const tag = el.localName;
+        if (SKIP_TAGS.has(tag)) return false;
+        if (el.namespaceURI !== XHTML_NS && tag !== "svg") return false;     // ruột của svg: không vẽ
+        if (!showSmall && SMALL_TAGS.has(tag)) return false;
+        if (r.width < MIN_SIZE || r.height < MIN_SIZE) return false;
+        if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) === 0) return false;
+        // Trùng khít thẻ cha thì bỏ. Riêng video/ảnh/khung nhúng thì giữ, vì đó là nội dung người xem muốn hỏi (ví dụ iframe lấp đầy khung reel)
+        if (parentR && sameRect(r, parentR) && !MEDIA_TAGS.has(tag)) return false;
+        return true;
     }
 
-    // Turning the mode off keeps the current selection, so links work normally again
-    // and the user can still press "Giải thích".
+    function selectableNow(el) {
+        if (!el || !el.isConnected || isInsideBot(el)) return false;
+        const parent = el.parentElement;
+        return isDrawable(el, el.getBoundingClientRect(), parent ? parent.getBoundingClientRect() : null, getComputedStyle(el));
+    }
+
+    // Duyệt cây, trả về danh sách thẻ cần vẽ khung (đang nằm trong màn hình). Màu gán tuần tự từ bảng 8 màu,
+    // bỏ màu trùng với thẻ cha (đã vẽ) và thẻ anh em đứng liền trước.
+    function scan() {
+        const vw = document.documentElement.clientWidth || window.innerWidth;
+        const vh = window.innerHeight;
+        const out = [];
+        const visit = (parent, parentR, holder) => {
+            for (const el of parent.children) {
+                if (el.id === "bot-root" || el.id === "bot-overlay") continue;
+                const tag = el.localName;
+                if (SKIP_TAGS.has(tag)) continue;
+                const cs = getComputedStyle(el);
+                if (cs.display === "none") continue;
+                const r = el.getBoundingClientRect();
+                let childHolder = holder;
+                if (isDrawable(el, r, parentR, cs)) {
+                    const l = Math.max(0, r.left), t = Math.max(0, r.top);
+                    const w = Math.min(vw, r.right) - l, h = Math.min(vh, r.bottom) - t;
+                    if (w >= 1 && h >= 1) {
+                        const forbid = [];
+                        if (holder.entry) forbid.push(holder.entry.color);
+                        if (holder.last) forbid.push(holder.last.color);
+                        let ci = colorOf.get(el);
+                        if (ci === undefined || forbid.includes(ci)) {
+                            do { ci = colorCursor++ % PALETTE.length; } while (forbid.includes(ci));
+                            colorOf.set(el, ci);
+                        }
+                        const parts = cs.display === "inline" ? el.getClientRects() : null;     // chữ bị xuống dòng: khung bao rộng hơn phần thật
+                        const entry = { el, l, t, w, h, full: r, color: ci, parts: parts && parts.length > 1 ? [...parts] : null };
+                        out.push(entry);
+                        holder.last = entry;
+                        childHolder = { entry, last: null };
+                    }
+                }
+                if (tag !== "svg" && el.firstElementChild) visit(el, r, childHolder);
+            }
+        };
+        visit(document.body, document.body.getBoundingClientRect(), { entry: null, last: null });
+        return out;
+    }
+
+    // Thẻ nhỏ nhất có khung chứa điểm (x, y). Bỏ thẻ đang bị thẻ khác che (ví dụ nằm dưới thanh menu ghim).
+    function pickAt(x, y) {
+        const top = document.elementFromPoint(x, y);
+        if (!top || isInsideBot(top)) return null;
+        let best = null, bestArea = Infinity;
+        for (const e of entries) {
+            if (x < e.l || x > e.l + e.w || y < e.t || y > e.t + e.h) continue;
+            if (e.parts && !e.parts.some((p) => x >= p.left && x <= p.right && y >= p.top && y <= p.bottom)) continue;
+            // Thẻ bị che bởi thẻ khác (ví dụ nằm dưới thanh menu ghim) thì bỏ. Lớp phủ nằm cùng khung cha thì không tính là che
+            // (ví dụ nút .reel-shield phủ lên iframe video).
+            const par = e.el.parentElement;
+            if (!(e.el.contains(top) || top.contains(e.el) || (par && par.contains(top)))) continue;
+            const area = e.w * e.h;
+            // Bằng nhau thì lấy thẻ nằm sâu hơn (đứng sau), trừ khi thẻ đang giữ chỗ là video/ảnh/khung nhúng
+            if (area < bestArea || (area === bestArea && !MEDIA_TAGS.has(best.el.localName))) { best = e; bestArea = area; }
+        }
+        return best ? best.el : null;
+    }
+
+    function clippedRect(el) {
+        const r = el.getBoundingClientRect();
+        const vw = document.documentElement.clientWidth || window.innerWidth, vh = window.innerHeight;
+        const l = Math.max(0, r.left), t = Math.max(0, r.top);
+        const w = Math.min(vw, r.right) - l, h = Math.min(vh, r.bottom) - t;
+        return w >= 1 && h >= 1 ? { l, t, w, h } : null;
+    }
+
+    function placeFrame(frame, label, el, entry) {
+        const r = entry || clippedRect(el);
+        if (!r || !el.isConnected) { frame.hidden = true; label.hidden = true; return; }
+        const pal = PALETTE[colorOf.has(el) ? colorOf.get(el) : 5];
+        frame.hidden = false;
+        frame.style.cssText = "left:" + r.l + "px;top:" + r.t + "px;width:" + r.w + "px;height:" + r.h + "px;border-color:" + pal.c + ";background:" + pal.c + "26";
+        label.hidden = false;
+        label.textContent = labelOf(el);
+        label.style.background = pal.c;
+        label.style.color = pal.t;
+        const lw = label.offsetWidth, lh = label.offsetHeight;
+        const vw = document.documentElement.clientWidth || window.innerWidth;
+        const top = r.t - lh - 2 >= 0 ? r.t - lh - 2 : r.t + 2;                // hết chỗ phía trên thì đặt nhãn vào trong khung
+        label.style.left = Math.max(2, Math.min(r.l, vw - lw - 2)) + "px";
+        label.style.top = top + "px";
+    }
+
+    function drawFrames() {
+        const hot = selecting && hovered && hovered !== selected ? hovered : null;
+        if (hot) placeFrame(hoverFrame, hoverLabel, hot, entries.find((e) => e.el === hot));
+        else { hoverFrame.hidden = true; hoverLabel.hidden = true; }
+        if (selected) placeFrame(selectedFrame, selectedLabel, selected, null);
+        else { selectedFrame.hidden = true; selectedLabel.hidden = true; }
+    }
+
+    function drawBoxes() {
+        entries.forEach((e, i) => {
+            let box = boxPool[i];
+            if (!box) { box = document.createElement("div"); box.className = "bot-box"; overlay.insertBefore(box, hoverFrame); boxPool[i] = box; }
+            const css = "left:" + e.l + "px;top:" + e.t + "px;width:" + e.w + "px;height:" + e.h + "px;border-color:" + PALETTE[e.color].c;
+            if (box._css !== css) { box.style.cssText = css; box._css = css; }
+            if (box.hidden) box.hidden = false;
+        });
+        for (let i = entries.length; i < boxPool.length; i++) if (!boxPool[i].hidden) boxPool[i].hidden = true;
+    }
+
+    function updateHover() {
+        hovered = selecting && lastPoint ? pickAt(lastPoint.x, lastPoint.y) : null;
+        drawFrames();
+    }
+
+    // Vẽ lại tất cả: gọi khi cuộn, đổi cỡ màn hình, DOM thay đổi và định kỳ 500ms
+    function refresh() {
+        if (!selecting && !selected) { overlay.hidden = true; return; }
+        if (selected && !selected.isConnected) { clearSelection(); return; }    // thẻ đã bị xóa khỏi trang
+        overlay.hidden = false;
+        entries = selecting ? scan() : [];
+        drawBoxes();
+        updateHover();
+    }
+
+    let rafRefresh = 0, rafHover = 0, tick = 0, observer = null, observerTimer = 0;
+    function scheduleRefresh() {
+        if (rafRefresh || (!selecting && !selected)) return;
+        rafRefresh = requestAnimationFrame(() => { rafRefresh = 0; refresh(); });
+    }
+
+    function startWatching() {
+        if (tick) return;
+        tick = setInterval(refresh, 500);
+        observer = new MutationObserver((records) => {
+            if (records.every((r) => isInsideBot(r.target.nodeType === 1 ? r.target : r.target.parentElement))) return;
+            clearTimeout(observerTimer);
+            observerTimer = setTimeout(refresh, 250);
+        });
+        observer.observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true });
+    }
+
+    function stopWatching() {
+        clearInterval(tick); tick = 0;
+        clearTimeout(observerTimer);
+        if (observer) observer.disconnect();
+        observer = null;
+    }
+
+    function syncActive() {
+        if (selecting || selected) startWatching(); else stopWatching();
+        refresh();
+        syncUi();
+    }
+
+    window.addEventListener("scroll", (e) => { if (!(e.target && e.target.nodeType === 1 && isInsideBot(e.target))) scheduleRefresh(); }, { capture: true, passive: true });
+    window.addEventListener("resize", scheduleRefresh);
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", scheduleRefresh);
+
+    // Rê chuột: khung đậm lên kèm nhãn
+    window.addEventListener("pointermove", (e) => {
+        if (!selecting || e.pointerType === "touch") return;
+        lastPoint = { x: e.clientX, y: e.clientY };
+        if (!rafHover) rafHover = requestAnimationFrame(() => { rafHover = 0; updateHover(); });
+    }, { capture: true, passive: true });
+
+    // Đang chọn thì chặn mọi hành vi bấm vào trang (mở link, bấm nút, gửi form, phát video...). Bắt ở giai đoạn capture.
+    // Chỉ "click" mới dùng để chọn thẻ. Sự kiện cảm ứng chỉ chặn lan truyền (nếu chặn hẳn thì trình duyệt không sinh ra click).
+    BLOCKED_EVENTS.forEach((type) => {
+        window.addEventListener(type, (e) => {
+            if (!selecting) return;
+            const target = e.target && e.target.nodeType === 1 ? e.target : null;
+            if (!target || isInsideBot(target)) return;
+            if (!type.startsWith("touch")) e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+            if (type !== "click") return;
+            refresh();                                                        // đo lại cho chính xác rồi mới chọn
+            let el = e.detail === 0 ? null : pickAt(e.clientX, e.clientY);    // detail = 0: bấm bằng bàn phím, không có tọa độ thật
+            if (!el && e.detail === 0) for (let n = target; n && !el; n = n.parentElement) if (selectableNow(n)) el = n;
+            if (el) setSelected(el);
+        }, true);
+    });
+
+    // Esc: tắt chế độ chọn
+    window.addEventListener("keydown", (e) => { if (e.key === "Escape" && selecting) setSelecting(false); });
+
+    // ---------- 3. BẬT / TẮT CHẾ ĐỘ CHỌN, ĐI LÊN / XUỐNG ----------
+    function setSelected(el, opts) {
+        selected = el;
+        if (opts && opts.scroll) {
+            const r = el.getBoundingClientRect();
+            if (r.bottom < 0 || r.top > window.innerHeight || r.right < 0 || r.left > window.innerWidth) el.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }
+        showQuestions(el);
+        syncActive();
+    }
+
+    function clearSelection() {
+        selected = null;
+        q.el = null; q.items = [];
+        syncActive();
+    }
+
+    // Tắt chế độ chọn thì khung thẻ đang chọn và các nút câu hỏi vẫn còn, link trên trang bấm bình thường lại.
     function setSelecting(on) {
         selecting = on;
         document.body.classList.toggle("bot-selecting", on);
-        if (!on && hovered) hovered.classList.remove("bot-hover");
-        if (!on) hovered = null;
+        if (!on) { hovered = null; lastPoint = null; }
         selectToggle.setAttribute("aria-pressed", String(on));
         selectToggle.classList.toggle("is-active", on);
-        selectToggle.textContent = on ? "Tắt chế độ chọn" : "Bật chế độ chọn";
-        updateHint();
+        selectToggle.textContent = on ? "Tắt chế độ chọn (Esc)" : "Bật chế độ chọn";
+        syncActive();
     }
 
-    function updateHint() {
-        if (selecting) {
-            hint.textContent = "Bấm vào các vùng trên trang để chọn (bấm lại để bỏ chọn), rồi bấm Giải thích.";
-        } else if (selected.length) {
-            hint.textContent = "Đã chọn " + selected.length + " vùng. Bấm Giải thích hoặc bật lại chế độ chọn để chọn thêm.";
-        } else {
-            hint.textContent = "";
-        }
+    function parentOf(el) {
+        for (let p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) if (selectableNow(p)) return p;
+        return null;
     }
 
-    function updateSelectionButtons() {
-        const any = selected.length > 0;
-        explainButton.hidden = !any;
-        clearButton.hidden = !any;
-        explainButton.textContent = "Giải thích (" + selected.length + ")";
-        updateHint();
+    // Thẻ con gần nhất có vẽ khung (đi xuyên qua các thẻ trung gian không vẽ). Có nhớ thẻ con vừa đi lên từ đó.
+    function childOf(el) {
+        const memory = childMemory.get(el);
+        let first = null, remembered = null;
+        const walk = (node, depth) => {
+            for (const c of node.children) {
+                if (remembered || isInsideBot(c) || SKIP_TAGS.has(c.localName)) continue;
+                if (selectableNow(c)) { if (!first) first = c; if (c === memory) remembered = c; }
+                else if (depth < 6 && c.localName !== "svg") walk(c, depth + 1);
+            }
+        };
+        walk(el, 0);
+        return remembered || first;
+    }
+
+    function goUp() {
+        const p = selected && parentOf(selected);
+        if (p) { childMemory.set(p, selected); setSelected(p, { scroll: true }); }
+    }
+    function goDown() {
+        const c = selected && childOf(selected);
+        if (c) setSelected(c, { scroll: true });
+    }
+
+    function syncUi() {
+        const has = !!selected;
+        clearButton.hidden = !has;
+        upButton.hidden = !has;
+        downButton.hidden = !has;
+        qBox.hidden = !has;
+        if (has) { upButton.disabled = !parentOf(selected); downButton.disabled = !childOf(selected); }
+        if (selecting) hint.textContent = "Rê chuột để xem tên thẻ, bấm để chọn 1 thẻ (bấm thẻ khác để đổi). Nhấn Esc để tắt chế độ chọn.";
+        else hint.textContent = "";
+    }
+
+    // ---------- 3b. CÂU HỎI CHO THẺ ĐANG CHỌN ----------
+    // Chọn xong thì #bot-q hiện: dòng "Đang chọn", các tab, và hàng nút câu hỏi. Bấm nút thì trả lời NGAY, không gọi AI.
+    // SourceReader.questionsFor(el) trả về [{ tab, id, label, answer }]; answer là chuỗi hoặc hàm trả chuỗi.
+    const TABS = [["what", "Là gì"], ["look", "Trông thế nào"], ["do", "Làm gì"], ["edit", "Sửa & mã"]];
+    const q = { el: null, items: [], tab: "what" };
+
+    function renderQuestions() {
+        const title = $("#bot-q-title"), tabs = $("#bot-q-tabs"), list = $("#bot-q-list");
+        title.textContent = "";
+        tabs.textContent = "";
+        list.textContent = "";
+        if (!q.el) return;
+        const code = document.createElement("code");
+        code.textContent = "<" + q.el.localName + ">";
+        title.append("Đang chọn: ", code, " · " + nameOf(q.el).name);
+
+        const have = new Set(q.items.map((i) => i.tab));
+        if (!have.has(q.tab)) { const first = TABS.find((t) => have.has(t[0])); if (first) q.tab = first[0]; }
+        TABS.forEach(([id, name]) => {
+            if (!have.has(id)) return;                                        // tab không có câu hỏi thì ẩn
+            const b = document.createElement("button");
+            b.type = "button"; b.className = "bot-q-tab"; b.textContent = name;
+            b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(id === q.tab));
+            b.addEventListener("click", () => { q.tab = id; renderQuestions(); });
+            tabs.appendChild(b);
+        });
+        q.items.filter((i) => i.tab === q.tab).forEach((item) => {
+            const b = document.createElement("button");
+            b.type = "button"; b.className = "bot-q-btn"; b.textContent = item.label;
+            b.addEventListener("click", () => askQuestion(q.el, item));
+            list.appendChild(b);
+        });
+    }
+
+    async function showQuestions(el) {
+        q.el = el; q.items = [];
+        renderQuestions();                                                    // hiện dòng "Đang chọn" ngay, nút câu hỏi hiện sau
+        let items = [];
+        try {
+            await Promise.race([Promise.resolve(SourceReader.ready()).catch(() => {}), new Promise((r) => setTimeout(r, 2500))]);
+            items = (await SourceReader.questionsFor(el)) || [];
+        } catch (e) {}
+        if (q.el !== el) return;                                              // người dùng đã chọn thẻ khác trong lúc chờ
+        q.items = items.filter((i) => i && i.label && i.tab && i.answer);     // nút nào không có dữ liệu thì bỏ
+        renderQuestions();
+    }
+
+    // Bấm nút câu hỏi: thêm tin nhắn người dùng (ví dụ "<h2> · Cỡ chữ, kiểu chữ") + tin nhắn bot là câu trả lời,
+    // rồi ghi vào lịch sử hội thoại để người dùng hỏi nối tiếp được.
+    async function askQuestion(el, item) {
+        const asked = "<" + el.localName + "> · " + item.label;
+        addMessage("user", asked);
+        let text = "";
+        try { text = typeof item.answer === "function" ? await item.answer() : item.answer; } catch (e) {}
+        text = String(text || "").trim() || "Mình chưa đọc được thông tin này, bạn thử chọn lại thẻ nhé.";
+        const msg = addMessage("bot", text, "Chưa rõ chỗ nào? Cứ gõ câu hỏi, mình sẽ giải thích lại dễ hiểu hơn.");
+        messages.scrollTop = Math.max(0, msg.offsetTop - messages.offsetTop - 6);     // câu trả lời dài (xem mã): đọc từ đầu
+        remember(asked, text, KEEP_EXPLAIN);
     }
 
     // ---------- 4. POSITION, DRAG AND PANEL PLACEMENT ----------
@@ -233,6 +552,7 @@
 
     function togglePanel(open) {
         panel.hidden = open === undefined ? !panel.hidden : !open;
+        if (panel.hidden && (selecting || selected)) { setSelecting(false); clearSelection(); }   // đóng khung chat thì thôi chọn
         placePanel();
         chat.open = !panel.hidden;
         chatSave();
@@ -294,9 +614,16 @@
     // ---------- 5. BUTTONS ----------
     $("#bot-close").addEventListener("click", () => { togglePanel(false); setSelecting(false); clearSelection(); });
     selectToggle.addEventListener("click", () => setSelecting(!selecting));
+    smallToggle.addEventListener("click", () => {
+        showSmall = !showSmall;
+        smallToggle.setAttribute("aria-pressed", String(showSmall));
+        smallToggle.classList.toggle("is-active", showSmall);
+        refresh(); syncUi();
+    });
+    upButton.addEventListener("click", goUp);
+    downButton.addEventListener("click", goDown);
     clearButton.addEventListener("click", clearSelection);
     $("#bot-new").addEventListener("click", clearChat);
-    explainButton.addEventListener("click", explainSelection);
     $("#bot-send").addEventListener("click", askFreely);
     $("#bot-input").addEventListener("keydown", (e) => { if (e.key === "Enter") askFreely(); });
 
@@ -410,7 +737,7 @@
     function showWelcome() {
         const page = (location.pathname.split("/").pop() || "index.html");
         const ideas = ((knowledge.suggestions || {})[page] || []).concat((knowledge.suggestions || {})["*"] || []);
-        const el = render("bot", "Xin chào! Bật **chế độ chọn**, bấm vào một hoặc nhiều chỗ rồi bấm **Giải thích**: mình đưa ra đoạn HTML, giải thích thẻ, thuộc tính, nội dung và CSS ngay lập tức. Chưa hiểu chỗ nào hoặc muốn hỏi thêm, cứ gõ câu hỏi.");
+        const el = render("bot", "Xin chào! Bật **chế độ chọn**, rê chuột để xem tên từng thẻ rồi bấm chọn một thẻ: mình hiện sẵn các câu hỏi về thẻ đó (là gì, trông thế nào, làm gì, sửa ở đâu) và trả lời ngay. Muốn hỏi thêm cứ gõ câu hỏi.");
         const row = document.createElement("div");
         row.className = "msg-suggestions";
         ideas.slice(0, 6).forEach((text) => {
@@ -590,7 +917,7 @@
         }
         live.remove();
         if (reply.needKey) toggleKeyBox(true);       // chưa có key hoặc key bị từ chối: mở ô nhập key
-        // AI không dùng được: nếu đang chọn vùng thì vẫn đưa bản giải thích có sẵn (không cần AI)
+        // AI không dùng được: nếu đang chọn thẻ thì vẫn đưa bản giải thích có sẵn (không cần AI)
         let local = "";
         if (elements && elements.length) { try { local = await SourceReader.explainRegions(elements); } catch (e) {} }
         addMessage("bot", "⚠️ AI chưa trả lời được: " + reply.error +
@@ -601,30 +928,14 @@
         if (busy) return;
         busy = true;
         $("#bot-send").disabled = true;
-        explainButton.disabled = true;
         try { await task(); } finally {
-            busy = false; $("#bot-send").disabled = false; explainButton.disabled = false;
+            busy = false; $("#bot-send").disabled = false;
             if (chat.pending) { chat.pending = null; chatSave(); }
         }
     }
 
-    // ---------- 10. GIẢI THÍCH CÁC VÙNG ĐÃ CHỌN ----------
-    // Trả lời NGAY, không gọi AI. Với mỗi vùng: nguyên đoạn HTML, thẻ dùng để làm gì, thuộc tính có tác dụng gì,
-    // nội dung hiện ra sao, nguyên đoạn CSS kèm giải thích từng thuộc tính (soạn trong SourceReader.explainRegions).
-    // Bản giải thích này được ghi vào lịch sử hội thoại: nếu người xem chưa hiểu và gõ hỏi tiếp, AI sẽ đọc lại
-    // chính đoạn trên để giải thích rõ hơn, không phải đọc lại mã nguồn.
-    async function explainSelection() {
-        if (!selected.length) return;
-        const elements = selected.slice();
-        const asked = "Giải thích " + elements.length + " vùng đã chọn";
-        addMessage("user", asked);
-        let text = "";
-        try { text = await SourceReader.explainRegions(elements); } catch (e) {}
-        const reply = text || "Mình chưa đọc được thông tin của vùng này.";
-        const el = addMessage("bot", reply, "Chưa rõ chỗ nào? Cứ gõ câu hỏi, mình sẽ giải thích lại dễ hiểu hơn.");
-        messages.scrollTop = Math.max(0, el.offsetTop - messages.offsetTop - 6);   // bản giải thích dài: cho đọc từ đầu (đoạn HTML), không nhảy xuống cuối
-        if (text) remember(asked, reply, KEEP_EXPLAIN);
-    }
+    // ---------- 10. TRẢ LỜI CÂU HỎI TỪ CÁC NÚT ----------
+    // Xem askQuestion() ở mục 3b: trả lời NGAY, không gọi AI, và ghi vào lịch sử để hỏi nối tiếp được.
 
     // ---------- 11. CÂU HỎI TỰ DO ----------
     function ask(question) {
@@ -641,14 +952,14 @@
         if (question === "/speed") { addMessage("user", question); showSpeed(); return; }
         if (!AIClient.hasKey()) {      // chưa có key: mở ô nhập key, giữ câu hỏi lại trong ô chat để gửi sau khi nhập key
             toggleKeyBox(true);
-            addMessage("bot", "Bạn cần nhập API key Gemini của mình (nút 🔑) trước khi hỏi AI. Key miễn phí, lấy ở aistudio.google.com/apikey. Chế độ chọn vùng và **Giải thích** vẫn dùng được không cần key.");
+            addMessage("bot", "Bạn cần nhập API key Gemini của mình (nút 🔑) trước khi hỏi AI. Key miễn phí, lấy ở aistudio.google.com/apikey. Chế độ chọn thẻ và các nút câu hỏi vẫn dùng được không cần key.");
             $("#bot-input").value = question;
             return;
         }
         addMessage("user", question);
         chat.pending = question;       // nếu người dùng chuyển trang khi chưa có câu trả lời, trang mới sẽ báo và cho hỏi lại
         chatSave();
-        run(() => answer(question, selected.slice()));
+        run(() => answer(question, selectedList()));
     }
 
     function askFreely() {

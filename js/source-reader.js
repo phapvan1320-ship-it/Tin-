@@ -1031,8 +1031,20 @@ window.SourceReader = (function () {
         return lines.join("\n").trim();
     }
 
+    // ---------- CÂU HỎI CHO THẺ ĐANG CHỌN (bot.js hiện thành các nút) ----------
+    // Trả về [{ tab, id, label, answer }]; tab: "what" | "look" | "do" | "edit". answer là chuỗi hoặc hàm trả chuỗi.
+    // Nút nào không có dữ liệu thì KHÔNG đưa vào danh sách. Hiện mới có "Đây là gì"; các nút còn lại làm ở bước sau.
+    function questionsFor(el) {
+        const list = [];
+        const n = knowledge.nameOf ? knowledge.nameOf(el) : { tag: el.localName, name: "thẻ " + el.localName, single: false, type: "" };
+        const form = n.single ? "thẻ đơn: không có thẻ đóng" : "thẻ đôi: `<" + n.tag + ">…</" + n.tag + ">`";
+        const type = n.type ? " với `type=\"" + n.type + "\"`" : "";
+        list.push({ tab: "what", id: "what", label: "Đây là gì", answer: "Đây là **" + n.name + "**, dùng thẻ `" + n.tag + "`" + type + " (" + form + ")." });
+        return list;
+    }
+
     return {
-        ready, locate, describe, cssFor, jsRefs, search, buildContext, briefAnswer, explainRegions, offlineAnswer, projectMap, outline,
+        questionsFor, ready, locate, describe, cssFor, jsRefs, search, buildContext, briefAnswer, explainRegions, offlineAnswer, projectMap, outline,
         currentPage, files: () => files, mode: () => sourceMode
     };
 })();

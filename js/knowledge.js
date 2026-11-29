@@ -261,3 +261,61 @@ window.BOT_KNOWLEDGE.project.brief =
     "js/reels.js (chỉ video đang xem mới nạp iframe, dùng IntersectionObserver), js/utils.js (hàm dùng chung), và bot.js, ai-client.js, source-reader.js, knowledge.js là của trợ lý AI này.\n" +
     "Cách hoạt động chính: đổi giao diện = đổi thuộc tính data-theme trên thẻ html, CSS dùng var(--biến màu). Reels dùng scroll-snap-type: y mandatory để mỗi lần cuộn dừng đúng một video. " +
     "Nút Thích/Bình luận/Chia sẻ do feed.js gắn sự kiện click rồi ghi vào localStorage. Trợ lý AI: chọn vùng rồi bấm Giải thích thì trả lời ngay từ kho có sẵn, câu hỏi tự do thì hỏi Gemini.";
+
+// ===== TÊN GỌI CỦA THẺ (dùng cho nhãn khi rê chuột, dòng "Đang chọn", và câu trả lời "Đây là gì") =====
+// names: tên tiếng Việt thường gọi, theo đúng cách nhóm muốn gọi. Thẻ li, input được chỉnh thêm trong nameOf() bên dưới.
+window.BOT_KNOWLEDGE.names = {
+    // tiêu đề và chữ
+    h1: "tiêu đề chính", h2: "tiêu đề con", h3: "tiêu đề nhỏ", h4: "tiêu đề nhỏ hơn", h5: "tiêu đề rất nhỏ", h6: "tiêu đề nhỏ nhất",
+    p: "đoạn văn", span: "đoạn chữ nhỏ", b: "chữ đậm", strong: "chữ nhấn mạnh (đậm)", i: "chữ nghiêng", em: "chữ nhấn mạnh (nghiêng)",
+    u: "chữ gạch chân", s: "chữ gạch ngang", small: "chữ nhỏ", mark: "chữ tô sáng", sup: "chữ nhỏ nâng lên (số mũ)", sub: "chữ nhỏ hạ xuống",
+    code: "đoạn mã", pre: "khối chữ giữ nguyên định dạng", blockquote: "đoạn trích dẫn", abbr: "chữ viết tắt", time: "ngày giờ", label: "nhãn của ô nhập",
+    br: "chỗ xuống dòng", hr: "đường kẻ ngang",
+    // danh sách
+    ul: "danh sách không xếp thứ tự", ol: "danh sách có xếp thứ tự", li: "một mục trong danh sách", menu: "danh sách lệnh",
+    dl: "danh sách mô tả", dt: "tên của một mục mô tả", dd: "phần mô tả của một mục",
+    // liên kết, nút, ảnh, media
+    a: "liên kết", button: "nút bấm", img: "ảnh", picture: "khung chứa ảnh", figure: "khung ảnh kèm chú thích", figcaption: "chú thích của ảnh",
+    video: "video", audio: "âm thanh", iframe: "khung nhúng trang khác", canvas: "khung vẽ", svg: "hình vẽ vector", source: "nguồn của video/âm thanh/ảnh",
+    // bảng
+    table: "bảng", caption: "tiêu đề của bảng", thead: "phần đầu của bảng", tbody: "phần thân của bảng", tfoot: "phần cuối của bảng",
+    tr: "một hàng của bảng", td: "một ô của bảng", th: "một ô tiêu đề của bảng", colgroup: "nhóm cột của bảng", col: "một cột của bảng",
+    // khung chứa và bố cục
+    div: "khung chứa", section: "khối nội dung", article: "bài viết", aside: "khung phụ bên lề", header: "phần đầu trang (hoặc đầu một khối)",
+    footer: "phần chân trang (hoặc cuối một khối)", main: "nội dung chính", nav: "thanh menu điều hướng", body: "phần thân trang", html: "thẻ gốc của trang",
+    // tương tác
+    details: "khối đóng/mở", summary: "dòng bấm để đóng/mở", form: "biểu mẫu", input: "ô nhập",
+    textarea: "ô nhập nhiều dòng", select: "ô chọn từ danh sách", option: "một lựa chọn trong danh sách", fieldset: "nhóm ô nhập", legend: "tên của nhóm ô nhập",
+    progress: "thanh tiến độ", meter: "thanh đo mức",
+    // phần khai báo (không hiện ra màn hình)
+    head: "phần khai báo của trang", title: "tiêu đề trang (hiện trên tab trình duyệt)", meta: "thông tin phụ của trang", link: "khai báo file ngoài (thường là file CSS)",
+    script: "đoạn mã JavaScript", style: "đoạn CSS viết thẳng trong trang", noscript: "nội dung dự phòng khi tắt JavaScript", template: "mẫu HTML để JavaScript dùng lại"
+};
+
+// Thẻ đơn: không có thẻ đóng (viết <img ...> chứ không có </img>). Mọi thẻ còn lại là thẻ đôi: <tên>…</tên>.
+window.BOT_KNOWLEDGE.singleTags = ["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"];
+
+// Thẻ input gọi theo thuộc tính type
+window.BOT_KNOWLEDGE.inputNames = {
+    text: "ô nhập chữ", search: "ô tìm kiếm", email: "ô nhập email", password: "ô nhập mật khẩu", number: "ô nhập số", tel: "ô nhập số điện thoại", url: "ô nhập địa chỉ web",
+    checkbox: "ô tick chọn", radio: "ô chọn một trong nhiều", range: "thanh kéo chọn giá trị", color: "ô chọn màu", date: "ô chọn ngày", time: "ô chọn giờ",
+    "datetime-local": "ô chọn ngày và giờ", month: "ô chọn tháng", week: "ô chọn tuần", file: "ô chọn tệp từ máy", hidden: "ô ẩn (không hiện ra)",
+    submit: "nút gửi biểu mẫu", reset: "nút xóa trắng biểu mẫu", button: "nút bấm", image: "nút bấm hình ảnh"
+};
+
+// Trả về { tag, name, single, type } cho một phần tử thật trên trang.
+// name: tên tiếng Việt; single: true nếu là thẻ đơn; type: giá trị type của input (nếu là input).
+window.BOT_KNOWLEDGE.nameOf = function (el) {
+    const k = window.BOT_KNOWLEDGE;
+    const tag = el.localName;
+    const out = { tag, name: (k.names && k.names[tag]) || "thẻ " + tag, single: (k.singleTags || []).includes(tag), type: "" };
+    if (tag === "li") {
+        const parent = el.parentElement ? el.parentElement.localName : "";
+        if (parent === "ol") out.name = "một mục trong danh sách có xếp thứ tự";
+        else if (parent === "ul" || parent === "menu") out.name = "một mục trong danh sách không xếp thứ tự";
+    } else if (tag === "input") {
+        out.type = (el.getAttribute("type") || "text").toLowerCase();
+        out.name = (k.inputNames && k.inputNames[out.type]) || "ô nhập";
+    }
+    return out;
+};
