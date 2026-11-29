@@ -1,0 +1,88 @@
+/* ===== THEME COLOR VARIABLES =====
+   4 themes, ordered from brightest to darkest.
+   Switch by changing [data-theme] on <html>. */
+
+/* 1. Light: warm cream, blush pink, sky blue and mint */
+:root,
+[data-theme="light"] {
+    --panel-bg: #ffffff;
+    --panel-alt: #f3f6ff;
+    --bg: linear-gradient(135deg, #fff4e0 0%, #ffe0ec 30%, #dff3ff 65%, #e4ffe9 100%);
+    --text: #26324a;
+    --text-muted: #5b6784;
+    --heading: #3a2f8f;
+    --link: #1b57d6;
+    --link-hover: #c2185b;
+    --surface: rgba(255, 255, 255, 0.88);
+    --surface-text: #26324a;
+    --border: rgba(58, 47, 143, 0.22);
+    --header-bg: rgba(255, 255, 255, 0.82);
+    --accent: #3a2f8f;
+    --accent-text: #ffffff;
+    --pill-hover: rgba(58, 47, 143, 0.1);
+    --shadow: 0 0.5rem 1.5rem rgba(58, 47, 143, 0.14);
+    --swatch: linear-gradient(135deg, #fff4e0, #ffc9de 50%, #bfe6ff);
+}
+
+/* 2. Soft: lavender, rose, aqua and sage */
+[data-theme="soft"] {
+    --panel-bg: #f8f3ff;
+    --panel-alt: #ece3fb;
+    --bg: linear-gradient(135deg, #d9c8f5 0%, #f6b9cf 32%, #9fd6e6 66%, #b7e3c4 100%);
+    --text: #1f2540;
+    --text-muted: #46507a;
+    --heading: #4a1d82;
+    --link: #3b1fa3;
+    --link-hover: #b00057;
+    --surface: rgba(255, 255, 255, 0.74);
+    --surface-text: #1f2540;
+    --border: rgba(74, 29, 130, 0.3);
+    --header-bg: rgba(246, 240, 255, 0.82);
+    --accent: #4a1d82;
+    --accent-text: #ffffff;
+    --pill-hover: rgba(74, 29, 130, 0.12);
+    --shadow: 0 0.5rem 1.5rem rgba(74, 29, 130, 0.2);
+    --swatch: linear-gradient(135deg, #c9b2f0, #f2a5c3 50%, #8fd0e2);
+}
+
+/* 3. Dim: navy, plum, magenta and deep teal */
+[data-theme="dim"] {
+    --panel-bg: #232a4d;
+    --panel-alt: #1a2040;
+    --bg: linear-gradient(135deg, #1d3557 0%, #41306e 35%, #7b3a6e 68%, #0f6a6e 100%);
+    --text: #eef1fb;
+    --text-muted: #b9c2e0;
+    --heading: #ffd6a5;
+    --link: #9fd8ff;
+    --link-hover: #ffb3d1;
+    --surface: rgba(20, 24, 48, 0.62);
+    --surface-text: #eef1fb;
+    --border: rgba(255, 255, 255, 0.24);
+    --header-bg: rgba(22, 26, 52, 0.82);
+    --accent: #ffd6a5;
+    --accent-text: #2a1f3d;
+    --pill-hover: rgba(255, 255, 255, 0.12);
+    --shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.35);
+    --swatch: linear-gradient(135deg, #1d3557, #7b3a6e 55%, #0f6a6e);
+}
+
+/* 4. Dark: near-black with navy, violet and deep green */
+[data-theme="dark"] {
+    --panel-bg: #0e1122;
+    --panel-alt: #080a18;
+    --bg: linear-gradient(135deg, #05060d 0%, #0d1230 35%, #1a0f33 68%, #06221f 100%);
+    --text: #e6e9f5;
+    --text-muted: #9aa3c2;
+    --heading: #c4b5fd;
+    --link: #7dd3fc;
+    --link-hover: #f9a8d4;
+    --surface: rgba(14, 17, 34, 0.86);
+    --surface-text: #e6e9f5;
+    --border: rgba(148, 163, 184, 0.26);
+    --header-bg: rgba(7, 9, 20, 0.9);
+    --accent: #c4b5fd;
+    --accent-text: #120b2e;
+    --pill-hover: rgba(196, 181, 253, 0.14);
+    --shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.55);
+    --swatch: linear-gradient(135deg, #05060d, #1a0f33 55%, #06221f);
+}
