@@ -145,11 +145,7 @@ window.BOT_KNOWLEDGE = {
 
     // ===== CÂU HỎI GỢI Ý hiện trong khung chat (theo từng trang) =====
     suggestions: {
-        "*": ["Dự án này dùng những công nghệ gì?", "Dữ liệu được lưu ở đâu?", "Đổi giao diện sáng/tối hoạt động ra sao?"],
-        "index.html": ["Nút Thích hoạt động thế nào?", "Bình luận được lưu ở đâu?"],
-        "reels.html": ["Reels cuộn từng video bằng cách nào?", "Vì sao chỉ video đang xem mới chạy?"],
-        "profile.html": ["Ảnh đại diện được làm tròn bằng CSS nào?", "Thẻ audio hoạt động ra sao?"],
-        "about.html": ["Bảng thông tin nhóm dùng thẻ gì?", "Thuộc tính colspan để làm gì?"]
+        "*": ["Giải thích 4 theme", "Giải thích 4 cỡ chữ", "Giải thích tại sao ghim được menu", "Giải thích AI mini được tạo như thế nào", "Giải thích video reels được nhúng như thế nào"]
     }
 };
 
@@ -319,3 +315,104 @@ window.BOT_KNOWLEDGE.nameOf = function (el) {
     }
     return out;
 };
+
+// ===== CÂU TRẢ LỜI VIẾT SẴN CHO CÁC CÂU GỢI Ý =====
+// Bấm câu gợi ý là hiện ngay câu trả lời này, KHÔNG gọi AI (không cần API key). Khóa phải GIỐNG HỆT câu gợi ý ở mục suggestions.
+// Mỗi câu trả lời đi theo thứ tự: ý chính, thẻ HTML, CSS, JavaScript (logic).
+window.BOT_KNOWLEDGE.answers = {
+    "Giải thích 4 theme": [
+        '**Ý chính:** 4 giao diện (Sáng, Dịu, Tối vừa, Tối) là 4 bộ biến màu. Đổi giao diện = đổi một thuộc tính `data-theme` trên thẻ `<html>`, cả trang đổi màu theo.',
+        '',
+        '**1. HTML** — 4 nút tròn trong `.theme-switch` (thanh công cụ ở đầu trang). Các nút này do JavaScript tạo ra (`js/theme.js`), mỗi nút mang `data-theme-id="light"`, `"soft"`, `"dim"`, `"dark"`.',
+        '',
+        '**2. CSS** — `css/theme.css` có 4 khối, mỗi khối khai báo CÙNG một bộ tên biến nhưng giá trị khác nhau:',
+        '• `:root, [data-theme="light"]` (dòng 6-7, mặc định): nền kem, hồng phấn, xanh trời, bạc hà; chữ xanh đen `#26324a`.',
+        '• `[data-theme="soft"]` (dòng 28): nền tím oải hương, hồng, xanh ngọc, xanh xô thơm.',
+        '• `[data-theme="dim"]` (dòng 49): nền xanh navy, tím mận, đỏ tía, xanh lam đậm; chữ sáng `#eef1fb`.',
+        '• `[data-theme="dark"]` (dòng 70): nền gần đen pha navy, tím, xanh lá đậm; chữ `#e6e9f5`.',
+        'Các biến chính: `--bg` (nền), `--text` (chữ), `--heading` (tiêu đề), `--link`, `--surface` (nền khung), `--border`, `--accent`, `--shadow`. `css/style.css` chỉ viết màu bằng `var(--tên-biến)`, nên không phải viết lại CSS cho từng giao diện.',
+        '',
+        '**3. JavaScript** — bấm nút thì hàm `applyTheme(id)` (`js/theme.js`, dòng 30) làm 3 việc:',
+        '• `document.documentElement.setAttribute("data-theme", id)` — đổi thuộc tính trên `<html>`, trình duyệt tự áp bộ biến màu tương ứng.',
+        '• Lưu `id` vào `localStorage` với khóa `site-theme` để lần sau còn nhớ.',
+        '• Đánh dấu nút đang chọn (`is-selected`, `aria-pressed`).',
+        '',
+        '**4. Nhớ lựa chọn mà không nháy màu** — thẻ `<script>` nhỏ trong `<head>` của mỗi trang đọc `site-theme` rồi đặt `data-theme` ngay khi trang vừa tải (chưa có giá trị thì dùng `light`), nên mở trang là đúng màu ngay.'
+    ].join("\n"),
+
+    "Giải thích 4 cỡ chữ": [
+        '**Ý chính:** 4 nút "A" (Nhỏ, Vừa, Lớn, Rất lớn) đổi cỡ chữ GỐC của thẻ `<html>`. Mọi kích thước khác trong CSS đều viết bằng đơn vị `rem` (1rem = cỡ chữ gốc), nên chữ, nút, khoảng cách, khung đều phóng to hoặc thu nhỏ theo.',
+        '',
+        '**1. HTML** — 4 nút trong `.size-switch`, do JavaScript tạo ra (`js/theme.js`), mỗi nút mang `data-size-id="sm"`, `"md"`, `"lg"`, `"xl"`.',
+        '',
+        '**2. CSS** — `css/style.css`, dòng 8-11:',
+        '• `html[data-size="sm"] { font-size: 14px; }` — Nhỏ',
+        '• `html[data-size="md"] { font-size: 16px; }` — Vừa (mặc định)',
+        '• `html[data-size="lg"] { font-size: 18px; }` — Lớn',
+        '• `html[data-size="xl"] { font-size: 20px; }` — Rất lớn',
+        'Trên điện thoại (`@media (max-width: 40rem)`, dòng 533-536) mỗi mức giảm 1px: 13, 15, 17, 19px. Chữ "A" trên 4 nút to dần nhờ `.size-switch button[data-size-id="sm"] { font-size: 0.6875rem }`... (dòng 108-111).',
+        '',
+        '**3. JavaScript** — bấm nút thì `applySize(id)` (`js/theme.js`, dòng 36): đặt `data-size` trên `<html>` bằng `setAttribute`, lưu vào `localStorage` khóa `site-size`. Script nhỏ trong `<head>` đọc lại khi tải trang (mặc định `md`), giống cách nhớ giao diện.',
+        '',
+        '**4. Hệ quả** — đổi cỡ chữ thì chiều cao thanh menu ghim cũng đổi; `ResizeObserver` trong `js/theme.js` đo lại và cập nhật biến `--header-height` để phần còn lại của trang (ví dụ Reels) vẫn vừa khít.'
+    ].join("\n"),
+
+    "Giải thích tại sao ghim được menu": [
+        '**Ý chính:** thanh đầu trang (thanh công cụ + menu các tab) dùng `position: sticky`: cuộn tới khi chạm mép trên màn hình thì dính lại, không trôi đi nữa.',
+        '',
+        '**1. HTML** — `<header class="site-header">` nằm ngay trong `<body>`, bên trong có thanh công cụ (do JavaScript chèn vào) và `<nav class="site-nav">` chứa 4 liên kết. Tab của trang đang xem có `aria-current="page"`.',
+        '',
+        '**2. CSS** — `.site-header` ở `css/style.css`, dòng 61-72:',
+        '• `position: sticky` — thẻ nằm đúng chỗ khi chưa cuộn, cuộn tới đâu mà chạm mép thì dính lại ở mép đó.',
+        '• `top: 0` — mép để dính là mép trên của màn hình.',
+        '• `z-index: 900` — nằm đè lên nội dung khác khi nội dung chạy ngang qua.',
+        '• `background: var(--header-bg)` — nền hơi trong suốt; `backdrop-filter: blur(10px)` làm mờ phần phía sau, trông như kính mờ.',
+        '• `border-bottom` và `box-shadow` — viền và bóng để tách thanh khỏi nội dung.',
+        '',
+        '**3. JavaScript** — hàm `syncHeaderHeight` (`js/theme.js`, dòng 43) đo chiều cao thật của thanh bằng `offsetHeight`, ghi vào biến CSS `--header-height`, và dùng `ResizeObserver` để cập nhật lại mỗi khi chiều cao đổi (đổi cỡ chữ, màn hình hẹp làm menu xuống dòng). Biến này được dùng ở:',
+        '• `scroll-padding-top: calc(var(--header-height) + 1rem)` (`style.css`, dòng 15) — bấm liên kết nhảy trong trang thì phần đích không bị thanh ghim che.',
+        '• Trang Reels: `--feed-height: calc(100dvh - var(--header-height))` — video có chiều cao đúng phần màn hình còn lại dưới thanh ghim.'
+    ].join("\n"),
+
+    "Giải thích AI mini được tạo như thế nào": [
+        '**Ý chính:** AI mini không có thẻ nào viết sẵn trong HTML. Mỗi trang chỉ nạp vài file `.js` và một file `.css`, rồi JavaScript tự dựng cả khung chat lên trang.',
+        '',
+        '**1. Nạp vào trang** — cuối mỗi trang HTML có các thẻ `<script>`: `config.js`, `knowledge.js`, `source-reader.js`, `ai-client.js`, `bot.js`, cùng `<link href="css/bot.css">` ở `<head>`.',
+        '',
+        '**2. Dựng giao diện (`js/bot.js`)** — tạo `<div id="bot-root">` bằng `document.createElement`, đổ HTML vào bằng `innerHTML` và gắn vào cuối `<body>`: nút tròn (ảnh `img/bot.png`), khung chat (đầu khung, nút chế độ chọn, các nút câu hỏi, danh sách tin nhắn, ô nhập). Nút tròn kéo thả được bằng các sự kiện `pointerdown/pointermove`, vị trí lưu trong `localStorage`.',
+        '',
+        '**3. CSS (`css/bot.css`)** — `#bot-root` dùng `position: fixed` (dính góc màn hình, không trôi khi cuộn) và `z-index: 1000` (nằm trên trang). Nút tròn dùng `border-radius: 50%`, khung chat là khối `display: flex` xếp dọc.',
+        '',
+        '**4. Chế độ chọn thẻ** — khi bật, `bot.js` duyệt các thẻ trên trang, vẽ khung viền màu lên một lớp phủ `#bot-overlay` (`position: fixed`, `pointer-events: none` nên không cản chuột). Bấm vào đâu thì chọn thẻ nhỏ nhất có khung chứa điểm bấm.',
+        '',
+        '**5. Các nút câu hỏi** — `js/source-reader.js` đọc mã nguồn dự án (tải các file, hoặc dùng `js/source-bundle.js` khi mở bằng `file://`), tìm thẻ đang chọn nằm ở dòng nào, CSS nào áp dụng, JavaScript nào nhắc tới, rồi soạn câu trả lời ngay trong trình duyệt, không cần AI. `js/knowledge.js` là kho kiến thức viết sẵn (tên thẻ, giải thích thuộc tính, bản đồ dự án).',
+        '',
+        '**6. Câu hỏi tự do** — `js/ai-client.js` gọi Gemini bằng `fetch` (nhận chữ dần dần kiểu streaming). Model lỗi hoặc hết lượt thì tự đổi model khác. API key do người dùng tự nhập, chỉ lưu trong `localStorage` của trình duyệt họ.',
+        '',
+        '**7. Nhớ cuộc trò chuyện** — mỗi trang là một file HTML riêng, sang trang khác thì cả trang tải lại và biến JavaScript mất hết, nên `bot.js` ghi tin nhắn vào `localStorage` (khóa `bot-chat-v1`) rồi dựng lại ở trang mới.'
+    ].join("\n"),
+
+    "Giải thích video reels được nhúng như thế nào": [
+        '**Ý chính:** video là video YouTube nhúng bằng thẻ `<iframe>`. Nhưng trong `reels.html` KHÔNG có sẵn iframe nào: có 18 video mà nạp cùng lúc thì rất nặng, nên JavaScript chỉ tạo iframe cho video đang xem.',
+        '',
+        '**1. HTML (`reels.html`)** — `<main class="reel-feed">` chứa 18 thẻ `<section class="reel-slide" data-video-id="...">`. `data-video-id` là mã video YouTube. Mỗi khung `.reel-frame` chỉ có:',
+        '• `<img class="reel-poster" src="https://i.ytimg.com/vi/<mã>/hqdefault.jpg" loading="lazy">` — ảnh bìa lấy từ YouTube.',
+        '• `<button class="reel-shield">` — lớp trong suốt phủ lên video để bắt cú bấm phát/dừng.',
+        '• Hàng nút `.reel-actions`: Thích, Chia sẻ, Bật tiếng, Reel trước, Reel sau.',
+        '',
+        '**2. JavaScript (`js/reels.js`) — luồng chạy**',
+        '• `IntersectionObserver` (dòng 58, `threshold: 0.6`) theo dõi reel nào đang hiện từ 60% trở lên. Chờ 150ms (`ACTIVATE_DELAY`) để cuộn nhanh không nạp nhầm các video lướt qua.',
+        '• `activate(slide)` gỡ iframe của reel trước (`unloadVideo`, hiện lại ảnh bìa) rồi gọi `loadVideo(slide)`.',
+        '• `loadVideo` tạo `iframe` bằng `document.createElement("iframe")` và đặt `src` = `https://www.youtube.com/embed/<mã>?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&modestbranding=1&loop=1&playlist=<mã>&enablejsapi=1`: `autoplay` tự phát, `mute=1` tắt tiếng (trình duyệt chỉ cho tự phát khi tắt tiếng), `controls=0` ẩn thanh điều khiển của YouTube, `loop` + `playlist` để lặp lại, `enablejsapi` cho phép điều khiển từ bên ngoài.',
+        '• Khi iframe tải xong (`load`), ảnh bìa được ẩn đi.',
+        '',
+        '**3. Điều khiển video** — dùng `postMessage` gửi lệnh `playVideo`, `pauseVideo`, `mute`, `unMute` vào iframe (`sendCommand`, dòng 19), và lắng nghe sự kiện `message` từ `youtube.com` để biết đang phát hay tạm dừng, từ đó đổi class `is-paused`.',
+        '',
+        '**4. CSS (`css/style.css`)**',
+        '• `.reel-feed { overflow-y: auto; scroll-snap-type: y mandatory }` — cuộn dừng khớp đúng từng video.',
+        '• `.reel-slide { scroll-snap-align: start; scroll-snap-stop: always }` — mỗi video cao bằng phần màn hình còn lại dưới menu ghim.',
+        '• `.reel-frame { aspect-ratio: 9 / 16 }` — khung dọc kiểu TikTok.',
+        '• `.reel-video { position: absolute; inset: 0; width: 100%; height: 100% }` — iframe phủ kín khung.'
+    ].join("\n")
+};
+

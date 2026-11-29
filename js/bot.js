@@ -950,6 +950,13 @@
         }
         if (question === "/clear") { clearChat(); return; }
         if (question === "/speed") { addMessage("user", question); showSpeed(); return; }
+        const fixed = (knowledge.answers || {})[question];      // câu gợi ý có đáp án viết sẵn: trả lời ngay, không cần AI, không cần key
+        if (fixed) {
+            addMessage("user", question);
+            addMessage("bot", fixed);
+            remember(question, fixed, KEEP_EXPLAIN);
+            return;
+        }
         if (!AIClient.hasKey()) {      // chưa có key: mở ô nhập key, giữ câu hỏi lại trong ô chat để gửi sau khi nhập key
             toggleKeyBox(true);
             addMessage("bot", "Bạn cần nhập API key Gemini của mình (nút 🔑) trước khi hỏi AI. Key miễn phí, lấy ở aistudio.google.com/apikey. Chế độ chọn thẻ và các nút câu hỏi vẫn dùng được không cần key.");
