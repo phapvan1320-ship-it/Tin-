@@ -1,891 +1,1112 @@
 <!DOCTYPE html>
-<!-- lang="vi": Khai báo ngôn ngữ trang web là tiếng Việt -->
 <html lang="vi">
 <head>
-    <!-- charset="UTF-8": Hiển thị tiếng Việt có dấu không bị lỗi font -->
-    <meta charset="UTF-8">
+    <script>try{var d=document.documentElement,s=localStorage;d.setAttribute("data-theme",s.getItem("site-theme")||"light");d.setAttribute("data-size",s.getItem("site-size")||"md");}catch(e){}</script>
+
+        <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Mạng xã hội</title>
     <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/sang.css">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/bot.css">
 </head>
 
-<!-- class="trang-chu": Gắn tên trang để CSS chỉ áp dụng cho bảng tin này -->
-<body class="trang-chu">
+<body class="page-home">
 
-    <!-- id="top": Điểm neo đầu trang để bấm nút quay về đầu trang -->
-    <a id="top"></a>
+        <a id="top"></a>
 
-    <!-- THANH MENU ĐIỀU HƯỚNG -->
-    <nav>
-        <!-- b: In đậm mục hiện tại (Trang chủ) -->
-        <a href="index.html"><b>Trang chủ</b></a> |
-        <a href="reels.html">Reels</a> |
-        <a href="profile.html">Trang cá nhân</a> |
-        <a href="about.html">Thông tin web</a>
-    </nav>
+        <header class="site-header">
+        <nav class="site-nav">
+            <a href="index.html" aria-current="page"><b>Trang chủ</b></a>
+            <a href="reels.html">Reels</a>
+            <a href="profile.html">Trang cá nhân</a>
+            <a href="about.html">Thông tin web</a>
+        </nav>
+    </header>
 
-    <hr>
+        <h1>BẢNG TIN</h1>
 
-    <!-- TIÊU ĐỀ TRANG -->
-    <h1>BẢNG TIN</h1>
-
-    <!-- =================================================================== -->
-    <!-- BÀI ĐĂNG 1 (ẢNH)                                                    -->
-    <!-- Mỗi bài là một table gồm 3 hàng: đầu bài, nội dung, tương tác       -->
-    <!-- Muốn thêm bài mới: copy nguyên khối <table>...</table> rồi sửa nội dung -->
-    <!-- =================================================================== -->    <!-- =================================================================== -->
-    <!-- =================================================================== -->
-    <table>
+                                <!-- Bài 1 -->
+    <table id="post-1">
         <tr>
             <td>
                 <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
-                <b><a href="profile.html#3">Nguyễn Phúc Thiện</a></b>
+                <b><a href="profile.html#member-3">Nguyễn Phúc Thiện</a></b>
                 <br>
                 <small>Đăng lúc: 1 ngày trước</small>
             </td>
         </tr>
         <tr>
             <td>
-                <p>Nội dung mô tả bài viết của thành viên 2...</p>
-                <!-- video: Thẻ video, controls: hiện thanh điều khiển play/pause -->
-                <video class="media" src="video/video4.mp4" controls></video>
+<!-- MÔ TẢ BÀI VIẾT: điền nội dung vào đây, ví dụ: <p>Nội dung mô tả bài viết</p> -->
+                                <video class="media" src="video/video4.mp4" controls></video>
             </td>
         </tr>
         <tr>
             <td>
-                <details>
-                    <summary>
-                        👍 Thích <b>12</b> &nbsp;&nbsp;|&nbsp;&nbsp;
-                        💬 Bình luận (2) &nbsp;&nbsp;|&nbsp;&nbsp;
-                        ➦ Chia sẻ <b>3</b>
-                    </summary>
-                    <hr>
-                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> Bình luận 1...</small></p>
-                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> Bình luận 2...</small></p>
-                </details>
+                <div class="post-footer" data-post-id="post-1" data-likes="12" data-shares="3">
+                    <div class="post-actions">
+                        <button type="button" class="action-button action-like" aria-pressed="false">👍 Thích <b class="action-count">12</b></button>
+                        <button type="button" class="action-button action-comment" aria-expanded="false">💬 Bình luận <b class="action-count">2</b></button>
+                        <button type="button" class="action-button action-share">➦ Chia sẻ <b class="action-count">3</b></button>
+                    </div>
+                    <div class="comment-section" hidden>
+                        <ul class="comment-list">
+                            <!-- THÊM BÌNH LUẬN: bỏ dấu chú thích của dòng dưới, đổi số member-N (1 đến 6), tên và nội dung:
+                            <li class="comment-item"><b><a href="profile.html#member-2">Tên thành viên</a>:</b> <span class="comment-text">Nội dung bình luận</span></li>
+                            -->
+                        </ul>
+                        <button type="button" class="comment-more read-more" hidden></button>
+                        <form class="comment-form">
+                            <div class="reply-banner" hidden>
+                                <span>Đang trả lời <b class="reply-name"></b></span>
+                                <button type="button" class="reply-cancel" aria-label="Hủy trả lời">✕</button>
+                            </div>
+                            <input class="comment-name" placeholder="Tên của bạn" maxlength="30" aria-label="Tên của bạn">
+                            <input class="comment-input" placeholder="Viết bình luận..." maxlength="300" aria-label="Viết bình luận" required>
+                            <button type="submit">Gửi</button>
+                        </form>
+                    </div>
+                </div>
             </td>
         </tr>
     </table>
     
-    <table>
-        <!-- Hàng 1: Avatar + tên (link sang hồ sơ) + thời gian -->
-        <tr>
+    <!-- Bài 2 -->
+    <table id="post-2">
+                <tr>
             <td>
-                <!-- class="avatar": Ảnh nhỏ 36x36, căn thẳng hàng với chữ -->
-                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
-                <b><a href="profile.html#3">Nguyễn Phúc Thiện</a></b>
+                                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
+                <b><a href="profile.html#member-3">Nguyễn Phúc Thiện</a></b>
                 <br>
                 <small>Đăng lúc: 1 ngày trước</small>
             </td>
         </tr>
 
-        <!-- Hàng 2: Mô tả + ảnh bài đăng -->
-        <tr>
+                <tr>
             <td>
                 <p>Đứng nhìn thiên hạ có đôi, còn mình đứng đợi một người chưa quen.</p>
-                <!-- class="media": Ảnh/video rộng 450px, căn giữa -->
-                <img class="media" src="img/1.jpg" alt="Ảnh bài đăng 1">
+                                <img class="media" src="img/1.jpg" alt="Ảnh bài đăng 1">
             </td>
         </tr>
 
-        <!-- Hàng 3: Tương tác, bấm để mở/đóng bình luận -->
-        <tr>
+                <tr>
             <td>
-                <!-- details: Khối đóng/mở được -->
-                <!-- summary: Dòng luôn hiện, bấm vào để mở phần bên dưới -->
-                <details>
-                    <summary>
-                        👍 Thích <b>999M</b> &nbsp;&nbsp;|&nbsp;&nbsp;
-                        💬 Bình luận (2) &nbsp;&nbsp;|&nbsp;&nbsp;
-                        ➦ Chia sẻ <b>36M</b>
-                    </summary>
-                    <hr>
-                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> Bình luận 1...</small></p>
-                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> Bình luận 2...</small></p>
-                </details>
+                                                <div class="post-footer" data-post-id="post-2" data-likes="999000000" data-shares="36000000">
+                    <div class="post-actions">
+                        <button type="button" class="action-button action-like" aria-pressed="false">👍 Thích <b class="action-count">999000000</b></button>
+                        <button type="button" class="action-button action-comment" aria-expanded="false">💬 Bình luận <b class="action-count">2</b></button>
+                        <button type="button" class="action-button action-share">➦ Chia sẻ <b class="action-count">36000000</b></button>
+                    </div>
+                    <div class="comment-section" hidden>
+                        <ul class="comment-list">
+                            <!-- THÊM BÌNH LUẬN: bỏ dấu chú thích của dòng dưới, đổi số member-N (1 đến 6), tên và nội dung:
+                            <li class="comment-item"><b><a href="profile.html#member-2">Tên thành viên</a>:</b> <span class="comment-text">Nội dung bình luận</span></li>
+                            -->
+                        </ul>
+                        <button type="button" class="comment-more read-more" hidden></button>
+                        <form class="comment-form">
+                            <div class="reply-banner" hidden>
+                                <span>Đang trả lời <b class="reply-name"></b></span>
+                                <button type="button" class="reply-cancel" aria-label="Hủy trả lời">✕</button>
+                            </div>
+                            <input class="comment-name" placeholder="Tên của bạn" maxlength="30" aria-label="Tên của bạn">
+                            <input class="comment-input" placeholder="Viết bình luận..." maxlength="300" aria-label="Viết bình luận" required>
+                            <button type="submit">Gửi</button>
+                        </form>
+                    </div>
+                </div>
             </td>
         </tr>
     </table>
 
-    <!-- =================================================================== -->
-    <!-- BÀI ĐĂNG 2 (VIDEO)                                                  -->
-    <!-- =================================================================== -->
-    <table>
+                <!-- Bài 3 -->
+    <table id="post-3">
         <tr>
             <td>
                 <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
-                <b><a href="profile.html#3">Nguyễn Phúc Thiện</a></b>
+                <b><a href="profile.html#member-3">Nguyễn Phúc Thiện</a></b>
                 <br>
                 <small>Đăng lúc: 1 ngày trước</small>
             </td>
         </tr>
         <tr>
             <td>
-                <p>Nội dung mô tả bài viết của thành viên 2...</p>
-                <!-- video: Thẻ video, controls: hiện thanh điều khiển play/pause -->
-                <video class="media" src="video/video1.mp4" controls></video>
+<!-- MÔ TẢ BÀI VIẾT: điền nội dung vào đây, ví dụ: <p>Nội dung mô tả bài viết</p> -->
+                                <video class="media" src="video/video1.mp4" controls></video>
             </td>
         </tr>
         <tr>
             <td>
-                <details>
-                    <summary>
-                        👍 Thích <b>12</b> &nbsp;&nbsp;|&nbsp;&nbsp;
-                        💬 Bình luận (2) &nbsp;&nbsp;|&nbsp;&nbsp;
-                        ➦ Chia sẻ <b>3</b>
-                    </summary>
-                    <hr>
-                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> Bình luận 1...</small></p>
-                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> Bình luận 2...</small></p>
-                </details>
+                <div class="post-footer" data-post-id="post-3" data-likes="12" data-shares="3">
+                    <div class="post-actions">
+                        <button type="button" class="action-button action-like" aria-pressed="false">👍 Thích <b class="action-count">12</b></button>
+                        <button type="button" class="action-button action-comment" aria-expanded="false">💬 Bình luận <b class="action-count">2</b></button>
+                        <button type="button" class="action-button action-share">➦ Chia sẻ <b class="action-count">3</b></button>
+                    </div>
+                    <div class="comment-section" hidden>
+                        <ul class="comment-list">
+                            <!-- THÊM BÌNH LUẬN: bỏ dấu chú thích của dòng dưới, đổi số member-N (1 đến 6), tên và nội dung:
+                            <li class="comment-item"><b><a href="profile.html#member-2">Tên thành viên</a>:</b> <span class="comment-text">Nội dung bình luận</span></li>
+                            -->
+                        </ul>
+                        <button type="button" class="comment-more read-more" hidden></button>
+                        <form class="comment-form">
+                            <div class="reply-banner" hidden>
+                                <span>Đang trả lời <b class="reply-name"></b></span>
+                                <button type="button" class="reply-cancel" aria-label="Hủy trả lời">✕</button>
+                            </div>
+                            <input class="comment-name" placeholder="Tên của bạn" maxlength="30" aria-label="Tên của bạn">
+                            <input class="comment-input" placeholder="Viết bình luận..." maxlength="300" aria-label="Viết bình luận" required>
+                            <button type="submit">Gửi</button>
+                        </form>
+                    </div>
+                </div>
             </td>
         </tr>
     </table>
     
-        <!-- =================================================================== -->
-    <table>
-        <!-- Hàng 1: Avatar + tên (link sang hồ sơ) + thời gian -->
-        <tr>
+            <!-- Bài 4 -->
+    <table id="post-4">
+                <tr>
             <td>
-                <!-- class="avatar": Ảnh nhỏ 36x36, căn thẳng hàng với chữ -->
-                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
-                <b><a href="profile.html#3">Nguyễn Phúc Thiện</a></b>
+                                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
+                <b><a href="profile.html#member-3">Nguyễn Phúc Thiện</a></b>
                 <br>
                 <small>Đăng lúc: 1 ngày trước</small>
             </td>
         </tr>
 
-        <!-- Hàng 2: Mô tả + ảnh bài đăng -->
-        <tr>
+                <tr>
             <td>
-                <p>Nội dung mô tả bài viết của thành viên 1...</p>
-                <!-- class="media": Ảnh/video rộng 450px, căn giữa -->
-                <img class="media" src="img/2.jpg" alt="Ảnh bài đăng 1">
+<!-- MÔ TẢ BÀI VIẾT: điền nội dung vào đây, ví dụ: <p>Nội dung mô tả bài viết</p> -->
+                                <img class="media" src="img/2.jpg" alt="Ảnh bài đăng 1">
             </td>
         </tr>
 
-        <!-- Hàng 3: Tương tác, bấm để mở/đóng bình luận -->
-        <tr>
+                <tr>
             <td>
-                <!-- details: Khối đóng/mở được -->
-                <!-- summary: Dòng luôn hiện, bấm vào để mở phần bên dưới -->
-                <details>
-                    <summary>
-                        👍 Thích <b>12</b> &nbsp;&nbsp;|&nbsp;&nbsp;
-                        💬 Bình luận (2) &nbsp;&nbsp;|&nbsp;&nbsp;
-                        ➦ Chia sẻ <b>3</b>
-                    </summary>
-                    <hr>
-                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> Bình luận 1...</small></p>
-                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> Bình luận 2...</small></p>
-                </details>
+                                                <div class="post-footer" data-post-id="post-4" data-likes="12" data-shares="3">
+                    <div class="post-actions">
+                        <button type="button" class="action-button action-like" aria-pressed="false">👍 Thích <b class="action-count">12</b></button>
+                        <button type="button" class="action-button action-comment" aria-expanded="false">💬 Bình luận <b class="action-count">2</b></button>
+                        <button type="button" class="action-button action-share">➦ Chia sẻ <b class="action-count">3</b></button>
+                    </div>
+                    <div class="comment-section" hidden>
+                        <ul class="comment-list">
+                            <!-- THÊM BÌNH LUẬN: bỏ dấu chú thích của dòng dưới, đổi số member-N (1 đến 6), tên và nội dung:
+                            <li class="comment-item"><b><a href="profile.html#member-2">Tên thành viên</a>:</b> <span class="comment-text">Nội dung bình luận</span></li>
+                            -->
+                        </ul>
+                        <button type="button" class="comment-more read-more" hidden></button>
+                        <form class="comment-form">
+                            <div class="reply-banner" hidden>
+                                <span>Đang trả lời <b class="reply-name"></b></span>
+                                <button type="button" class="reply-cancel" aria-label="Hủy trả lời">✕</button>
+                            </div>
+                            <input class="comment-name" placeholder="Tên của bạn" maxlength="30" aria-label="Tên của bạn">
+                            <input class="comment-input" placeholder="Viết bình luận..." maxlength="300" aria-label="Viết bình luận" required>
+                            <button type="submit">Gửi</button>
+                        </form>
+                    </div>
+                </div>
             </td>
         </tr>
     </table>
 
-    <!-- =================================================================== -->  <!-- =================================================================== -->
-    <table>
+          <!-- Bài 5 -->
+    <table id="post-5">
         <tr>
             <td>
                 <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
-                <b><a href="profile.html#3">Nguyễn Phúc Thiện</a></b>
+                <b><a href="profile.html#member-3">Nguyễn Phúc Thiện</a></b>
                 <br>
                 <small>Đăng lúc: 1 ngày trước</small>
             </td>
         </tr>
         <tr>
             <td>
-                <p>Nội dung mô tả bài viết của thành viên 2...</p>
-                <!-- video: Thẻ video, controls: hiện thanh điều khiển play/pause -->
-                <video class="media" src="video/video3.mp4" controls></video>
+<!-- MÔ TẢ BÀI VIẾT: điền nội dung vào đây, ví dụ: <p>Nội dung mô tả bài viết</p> -->
+                                <video class="media" src="video/video3.mp4" controls></video>
             </td>
         </tr>
         <tr>
             <td>
-                <details>
-                    <summary>
-                        👍 Thích <b>12</b> &nbsp;&nbsp;|&nbsp;&nbsp;
-                        💬 Bình luận (2) &nbsp;&nbsp;|&nbsp;&nbsp;
-                        ➦ Chia sẻ <b>3</b>
-                    </summary>
-                    <hr>
-                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> Bình luận 1...</small></p>
-                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> Bình luận 2...</small></p>
-                </details>
+                <div class="post-footer" data-post-id="post-5" data-likes="12" data-shares="3">
+                    <div class="post-actions">
+                        <button type="button" class="action-button action-like" aria-pressed="false">👍 Thích <b class="action-count">12</b></button>
+                        <button type="button" class="action-button action-comment" aria-expanded="false">💬 Bình luận <b class="action-count">2</b></button>
+                        <button type="button" class="action-button action-share">➦ Chia sẻ <b class="action-count">3</b></button>
+                    </div>
+                    <div class="comment-section" hidden>
+                        <ul class="comment-list">
+                            <!-- THÊM BÌNH LUẬN: bỏ dấu chú thích của dòng dưới, đổi số member-N (1 đến 6), tên và nội dung:
+                            <li class="comment-item"><b><a href="profile.html#member-2">Tên thành viên</a>:</b> <span class="comment-text">Nội dung bình luận</span></li>
+                            -->
+                        </ul>
+                        <button type="button" class="comment-more read-more" hidden></button>
+                        <form class="comment-form">
+                            <div class="reply-banner" hidden>
+                                <span>Đang trả lời <b class="reply-name"></b></span>
+                                <button type="button" class="reply-cancel" aria-label="Hủy trả lời">✕</button>
+                            </div>
+                            <input class="comment-name" placeholder="Tên của bạn" maxlength="30" aria-label="Tên của bạn">
+                            <input class="comment-input" placeholder="Viết bình luận..." maxlength="300" aria-label="Viết bình luận" required>
+                            <button type="submit">Gửi</button>
+                        </form>
+                    </div>
+                </div>
             </td>
         </tr>
     </table>
-        <!-- =================================================================== -->  <!-- =================================================================== -->
-    <table>
-        <!-- Hàng 1: Avatar + tên (link sang hồ sơ) + thời gian -->
-        <tr>
+              <!-- Bài 6 -->
+    <table id="post-6">
+                <tr>
             <td>
-                <!-- class="avatar": Ảnh nhỏ 36x36, căn thẳng hàng với chữ -->
-                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
-                <b><a href="profile.html#3">Nguyễn Phúc Thiện</a></b>
+                                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
+                <b><a href="profile.html#member-3">Nguyễn Phúc Thiện</a></b>
                 <br>
                 <small>Đăng lúc: 1 ngày trước</small>
             </td>
         </tr>
 
-        <!-- Hàng 2: Mô tả + ảnh bài đăng -->
-        <tr>
+                <tr>
             <td>
-                <p>Nội dung mô tả bài viết của thành viên 1...</p>
-                <!-- class="media": Ảnh/video rộng 450px, căn giữa -->
-                <img class="media" src="img/3.jpg" alt="Ảnh bài đăng 1">
+<!-- MÔ TẢ BÀI VIẾT: điền nội dung vào đây, ví dụ: <p>Nội dung mô tả bài viết</p> -->
+                                <img class="media" src="img/3.jpg" alt="Ảnh bài đăng 1">
             </td>
         </tr>
 
-        <!-- Hàng 3: Tương tác, bấm để mở/đóng bình luận -->
-        <tr>
+                <tr>
             <td>
-                <!-- details: Khối đóng/mở được -->
-                <!-- summary: Dòng luôn hiện, bấm vào để mở phần bên dưới -->
-                <details>
-                    <summary>
-                        👍 Thích <b>12</b> &nbsp;&nbsp;|&nbsp;&nbsp;
-                        💬 Bình luận (2) &nbsp;&nbsp;|&nbsp;&nbsp;
-                        ➦ Chia sẻ <b>3</b>
-                    </summary>
-                    <hr>
-                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> Bình luận 1...</small></p>
-                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> Bình luận 2...</small></p>
-                </details>
+                                                <div class="post-footer" data-post-id="post-6" data-likes="12" data-shares="3">
+                    <div class="post-actions">
+                        <button type="button" class="action-button action-like" aria-pressed="false">👍 Thích <b class="action-count">12</b></button>
+                        <button type="button" class="action-button action-comment" aria-expanded="false">💬 Bình luận <b class="action-count">2</b></button>
+                        <button type="button" class="action-button action-share">➦ Chia sẻ <b class="action-count">3</b></button>
+                    </div>
+                    <div class="comment-section" hidden>
+                        <ul class="comment-list">
+                            <!-- THÊM BÌNH LUẬN: bỏ dấu chú thích của dòng dưới, đổi số member-N (1 đến 6), tên và nội dung:
+                            <li class="comment-item"><b><a href="profile.html#member-2">Tên thành viên</a>:</b> <span class="comment-text">Nội dung bình luận</span></li>
+                            -->
+                        </ul>
+                        <button type="button" class="comment-more read-more" hidden></button>
+                        <form class="comment-form">
+                            <div class="reply-banner" hidden>
+                                <span>Đang trả lời <b class="reply-name"></b></span>
+                                <button type="button" class="reply-cancel" aria-label="Hủy trả lời">✕</button>
+                            </div>
+                            <input class="comment-name" placeholder="Tên của bạn" maxlength="30" aria-label="Tên của bạn">
+                            <input class="comment-input" placeholder="Viết bình luận..." maxlength="300" aria-label="Viết bình luận" required>
+                            <button type="submit">Gửi</button>
+                        </form>
+                    </div>
+                </div>
             </td>
         </tr>
     </table>
 
-    <!-- =================================================================== -->     
-    <table>
-        <!-- Hàng 1: Avatar + tên (link sang hồ sơ) + thời gian -->
-        <tr>
+         
+    <!-- Bài 7 -->
+    <table id="post-7">
+                <tr>
             <td>
-                <!-- class="avatar": Ảnh nhỏ 36x36, căn thẳng hàng với chữ -->
-                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
-                <b><a href="profile.html#3">Nguyễn Phúc Thiện</a></b>
+                                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
+                <b><a href="profile.html#member-3">Nguyễn Phúc Thiện</a></b>
                 <br>
                 <small>Đăng lúc: 1 ngày trước</small>
             </td>
         </tr>
 
-        <!-- Hàng 2: Mô tả + ảnh bài đăng -->
-        <tr>
+                <tr>
             <td>
                 <p>Khó xử quá, bên trái hay bên phải đây?.</p>
-                <!-- class="media": Ảnh/video rộng 450px, căn giữa -->
-                <div style="display: flex; justify-content: center; gap: 10px;">
+                                <div class="image-row">
     <img class="media" src="img/4.1.jpg" alt="Ảnh bài đăng 1">
     <img class="media" src="img/4.2.jpg" alt="Ảnh bài đăng 2">
 </div>
             </td>
         </tr>
 
-        <!-- Hàng 3: Tương tác, bấm để mở/đóng bình luận -->
-        <tr>
+                <tr>
             <td>
-                <!-- details: Khối đóng/mở được -->
-                <!-- summary: Dòng luôn hiện, bấm vào để mở phần bên dưới -->
-                <details>
-                    <summary>
-                        👍 Thích <b>12</b> &nbsp;&nbsp;|&nbsp;&nbsp;
-                        💬 Bình luận (2) &nbsp;&nbsp;|&nbsp;&nbsp;
-                        ➦ Chia sẻ <b>3</b>
-                    </summary>
-                    <hr>
-                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> Bình luận 1...</small></p>
-                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> Bình luận 2...</small></p>
-                </details>
+                                                <div class="post-footer" data-post-id="post-7" data-likes="12" data-shares="3">
+                    <div class="post-actions">
+                        <button type="button" class="action-button action-like" aria-pressed="false">👍 Thích <b class="action-count">12</b></button>
+                        <button type="button" class="action-button action-comment" aria-expanded="false">💬 Bình luận <b class="action-count">2</b></button>
+                        <button type="button" class="action-button action-share">➦ Chia sẻ <b class="action-count">3</b></button>
+                    </div>
+                    <div class="comment-section" hidden>
+                        <ul class="comment-list">
+                            <!-- THÊM BÌNH LUẬN: bỏ dấu chú thích của dòng dưới, đổi số member-N (1 đến 6), tên và nội dung:
+                            <li class="comment-item"><b><a href="profile.html#member-2">Tên thành viên</a>:</b> <span class="comment-text">Nội dung bình luận</span></li>
+                            -->
+                        </ul>
+                        <button type="button" class="comment-more read-more" hidden></button>
+                        <form class="comment-form">
+                            <div class="reply-banner" hidden>
+                                <span>Đang trả lời <b class="reply-name"></b></span>
+                                <button type="button" class="reply-cancel" aria-label="Hủy trả lời">✕</button>
+                            </div>
+                            <input class="comment-name" placeholder="Tên của bạn" maxlength="30" aria-label="Tên của bạn">
+                            <input class="comment-input" placeholder="Viết bình luận..." maxlength="300" aria-label="Viết bình luận" required>
+                            <button type="submit">Gửi</button>
+                        </form>
+                    </div>
+                </div>
             </td>
         </tr>
     </table>
-
-    <!-- =================================================================== -->     <!-- =================================================================== -->
-    <table>
-        <!-- Hàng 1: Avatar + tên (link sang hồ sơ) + thời gian -->
-        <tr>
+    
+                 <!-- Bài 8 -->
+    <table id="post-8">
+                <tr>
             <td>
-                <!-- class="avatar": Ảnh nhỏ 36x36, căn thẳng hàng với chữ -->
-                <img class="avatar" src="img/avt1.jpg" alt="Avatar 3">
-                <b><a href="profile.html#1">Mai Công Vinh</a></b>
+                                <img class="avatar" src="img/avt1.jpg" alt="Avatar 3">
+                <b><a href="profile.html#member-1">Mai Công Vinh</a></b>
                 <br>
                 <small>Đăng lúc: 1 ngày trước</small>
             </td>
         </tr>
 
-        <!-- Hàng 2: Mô tả + ảnh bài đăng -->
-        <tr>
+                <tr>
             <td>
-                <p>Nội dung mô tả bài viết của thành viên 1...</p>
-                <!-- class="media": Ảnh/video rộng 450px, căn giữa -->
-                <img class="media" src="img/10.1.jpg" alt="Ảnh bài đăng 1">
+<!-- MÔ TẢ BÀI VIẾT: điền nội dung vào đây, ví dụ: <p>Nội dung mô tả bài viết</p> -->
+                                <img class="media" src="img/10.1.3.jpg" alt="Ảnh bài đăng 1">
             </td>
         </tr>
 
-        <!-- Hàng 3: Tương tác, bấm để mở/đóng bình luận -->
-        <tr>
+                <tr>
             <td>
-                <!-- details: Khối đóng/mở được -->
-                <!-- summary: Dòng luôn hiện, bấm vào để mở phần bên dưới -->
-                <details>
-                    <summary>
-                        👍 Thích <b>12</b> &nbsp;&nbsp;|&nbsp;&nbsp;
-                        💬 Bình luận (2) &nbsp;&nbsp;|&nbsp;&nbsp;
-                        ➦ Chia sẻ <b>3</b>
-                    </summary>
-                    <hr>
-                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> Bình luận 1...</small></p>
-                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> Bình luận 2...</small></p>
-                </details>
+                                                <div class="post-footer" data-post-id="post-8" data-likes="12" data-shares="3">
+                    <div class="post-actions">
+                        <button type="button" class="action-button action-like" aria-pressed="false">👍 Thích <b class="action-count">12</b></button>
+                        <button type="button" class="action-button action-comment" aria-expanded="false">💬 Bình luận <b class="action-count">2</b></button>
+                        <button type="button" class="action-button action-share">➦ Chia sẻ <b class="action-count">3</b></button>
+                    </div>
+                    <div class="comment-section" hidden>
+                        <ul class="comment-list">
+                            <!-- THÊM BÌNH LUẬN: bỏ dấu chú thích của dòng dưới, đổi số member-N (1 đến 6), tên và nội dung:
+                            <li class="comment-item"><b><a href="profile.html#member-2">Tên thành viên</a>:</b> <span class="comment-text">Nội dung bình luận</span></li>
+                            -->
+                        </ul>
+                        <button type="button" class="comment-more read-more" hidden></button>
+                        <form class="comment-form">
+                            <div class="reply-banner" hidden>
+                                <span>Đang trả lời <b class="reply-name"></b></span>
+                                <button type="button" class="reply-cancel" aria-label="Hủy trả lời">✕</button>
+                            </div>
+                            <input class="comment-name" placeholder="Tên của bạn" maxlength="30" aria-label="Tên của bạn">
+                            <input class="comment-input" placeholder="Viết bình luận..." maxlength="300" aria-label="Viết bình luận" required>
+                            <button type="submit">Gửi</button>
+                        </form>
+                    </div>
+                </div>
             </td>
         </tr>
     </table>
 
-    <!-- =================================================================== -->      <!-- =================================================================== -->
-    <table>
-        <!-- Hàng 1: Avatar + tên (link sang hồ sơ) + thời gian -->
-        <tr>
+
+             <!-- Bài 8 -->
+    <table id="post-8">
+                <tr>
             <td>
-                <!-- class="avatar": Ảnh nhỏ 36x36, căn thẳng hàng với chữ -->
-                <img class="avatar" src="img/avt4.jpg" alt="Avatar 3">
-                <b><a href="profile.html#4">Nguyễn Văn Pháp</a></b>
+                                <img class="avatar" src="img/avt1.jpg" alt="Avatar 3">
+                <b><a href="profile.html#member-1">Mai Công Vinh</a></b>
                 <br>
                 <small>Đăng lúc: 1 ngày trước</small>
             </td>
         </tr>
 
-        <!-- Hàng 2: Mô tả + ảnh bài đăng -->
-        <tr>
+                <tr>
             <td>
-                <p>Nội dung mô tả bài viết của thành viên 1...</p>
-                <!-- class="media": Ảnh/video rộng 450px, căn giữa -->
-                <div style="display: flex; justify-content: center; gap: 10px;">
+<!-- MÔ TẢ BÀI VIẾT: điền nội dung vào đây, ví dụ: <p>Nội dung mô tả bài viết</p> -->
+                                <img class="media" src="img/10.1.jpg" alt="Ảnh bài đăng 1">
+            </td>
+        </tr>
+
+                <tr>
+            <td>
+                                                <div class="post-footer" data-post-id="post-8" data-likes="12" data-shares="3">
+                    <div class="post-actions">
+                        <button type="button" class="action-button action-like" aria-pressed="false">👍 Thích <b class="action-count">12</b></button>
+                        <button type="button" class="action-button action-comment" aria-expanded="false">💬 Bình luận <b class="action-count">2</b></button>
+                        <button type="button" class="action-button action-share">➦ Chia sẻ <b class="action-count">3</b></button>
+                    </div>
+                    <div class="comment-section" hidden>
+                        <ul class="comment-list">
+                            <!-- THÊM BÌNH LUẬN: bỏ dấu chú thích của dòng dưới, đổi số member-N (1 đến 6), tên và nội dung:
+                            <li class="comment-item"><b><a href="profile.html#member-2">Tên thành viên</a>:</b> <span class="comment-text">Nội dung bình luận</span></li>
+                            -->
+                        </ul>
+                        <button type="button" class="comment-more read-more" hidden></button>
+                        <form class="comment-form">
+                            <div class="reply-banner" hidden>
+                                <span>Đang trả lời <b class="reply-name"></b></span>
+                                <button type="button" class="reply-cancel" aria-label="Hủy trả lời">✕</button>
+                            </div>
+                            <input class="comment-name" placeholder="Tên của bạn" maxlength="30" aria-label="Tên của bạn">
+                            <input class="comment-input" placeholder="Viết bình luận..." maxlength="300" aria-label="Viết bình luận" required>
+                            <button type="submit">Gửi</button>
+                        </form>
+                    </div>
+                </div>
+            </td>
+        </tr>
+    </table>
+
+              <!-- Bài 9 -->
+    <table id="post-9">
+                <tr>
+            <td>
+                                <img class="avatar" src="img/avt4.jpg" alt="Avatar 3">
+                <b><a href="profile.html#member-4">Nguyễn Văn Pháp</a></b>
+                <br>
+                <small>Đăng lúc: 1 ngày trước</small>
+            </td>
+        </tr>
+
+                <tr>
+            <td>
+<!-- MÔ TẢ BÀI VIẾT: điền nội dung vào đây, ví dụ: <p>Nội dung mô tả bài viết</p> -->
+                                <div class="image-row">
     <img class="media" src="img/10.1.1.jpg" alt="Ảnh bài đăng 1">
     <img class="media" src="img/10.1.2.jpg" alt="Ảnh bài đăng 2">
                 </div>
             </td>
         </tr>
 
-        <!-- Hàng 3: Tương tác, bấm để mở/đóng bình luận -->
-        <tr>
+                <tr>
             <td>
-                <!-- details: Khối đóng/mở được -->
-                <!-- summary: Dòng luôn hiện, bấm vào để mở phần bên dưới -->
-                <details>
-                    <summary>
-                        👍 Thích <b>12</b> &nbsp;&nbsp;|&nbsp;&nbsp;
-                        💬 Bình luận (2) &nbsp;&nbsp;|&nbsp;&nbsp;
-                        ➦ Chia sẻ <b>3</b>
-                    </summary>
-                    <hr>
-                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> Bình luận 1...</small></p>
-                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> Bình luận 2...</small></p>
-                </details>
+                                                <div class="post-footer" data-post-id="post-9" data-likes="12" data-shares="3">
+                    <div class="post-actions">
+                        <button type="button" class="action-button action-like" aria-pressed="false">👍 Thích <b class="action-count">12</b></button>
+                        <button type="button" class="action-button action-comment" aria-expanded="false">💬 Bình luận <b class="action-count">2</b></button>
+                        <button type="button" class="action-button action-share">➦ Chia sẻ <b class="action-count">3</b></button>
+                    </div>
+                    <div class="comment-section" hidden>
+                        <ul class="comment-list">
+                            <!-- THÊM BÌNH LUẬN: bỏ dấu chú thích của dòng dưới, đổi số member-N (1 đến 6), tên và nội dung:
+                            <li class="comment-item"><b><a href="profile.html#member-2">Tên thành viên</a>:</b> <span class="comment-text">Nội dung bình luận</span></li>
+                            -->
+                        </ul>
+                        <button type="button" class="comment-more read-more" hidden></button>
+                        <form class="comment-form">
+                            <div class="reply-banner" hidden>
+                                <span>Đang trả lời <b class="reply-name"></b></span>
+                                <button type="button" class="reply-cancel" aria-label="Hủy trả lời">✕</button>
+                            </div>
+                            <input class="comment-name" placeholder="Tên của bạn" maxlength="30" aria-label="Tên của bạn">
+                            <input class="comment-input" placeholder="Viết bình luận..." maxlength="300" aria-label="Viết bình luận" required>
+                            <button type="submit">Gửi</button>
+                        </form>
+                    </div>
+                </div>
             </td>
         </tr>
     </table>
 
-    <!-- =================================================================== -->    <!-- =================================================================== -->
-    <table>
+            <!-- Bài 10 -->
+    <table id="post-10">
         <tr>
             <td>
                 <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
-                <b><a href="profile.html#3">Nguyễn Phúc Thiện</a></b>
+                <b><a href="profile.html#member-3">Nguyễn Phúc Thiện</a></b>
                 <br>
                 <small>Đăng lúc: 1 ngày trước</small>
             </td>
         </tr>
         <tr>
             <td>
-                <p>Nội dung mô tả bài viết của thành viên 2...</p>
-                <!-- video: Thẻ video, controls: hiện thanh điều khiển play/pause -->
-                <video class="media" src="video/video2.mp4" controls></video>
+<!-- MÔ TẢ BÀI VIẾT: điền nội dung vào đây, ví dụ: <p>Nội dung mô tả bài viết</p> -->
+                                <video class="media" src="video/video2.mp4" controls></video>
             </td>
         </tr>
         <tr>
             <td>
-                <details>
-                    <summary>
-                        👍 Thích <b>12</b> &nbsp;&nbsp;|&nbsp;&nbsp;
-                        💬 Bình luận (2) &nbsp;&nbsp;|&nbsp;&nbsp;
-                        ➦ Chia sẻ <b>3</b>
-                    </summary>
-                    <hr>
-                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> Bình luận 1...</small></p>
-                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> Bình luận 2...</small></p>
-                </details>
+                <div class="post-footer" data-post-id="post-10" data-likes="12" data-shares="3">
+                    <div class="post-actions">
+                        <button type="button" class="action-button action-like" aria-pressed="false">👍 Thích <b class="action-count">12</b></button>
+                        <button type="button" class="action-button action-comment" aria-expanded="false">💬 Bình luận <b class="action-count">2</b></button>
+                        <button type="button" class="action-button action-share">➦ Chia sẻ <b class="action-count">3</b></button>
+                    </div>
+                    <div class="comment-section" hidden>
+                        <ul class="comment-list">
+                            <!-- THÊM BÌNH LUẬN: bỏ dấu chú thích của dòng dưới, đổi số member-N (1 đến 6), tên và nội dung:
+                            <li class="comment-item"><b><a href="profile.html#member-2">Tên thành viên</a>:</b> <span class="comment-text">Nội dung bình luận</span></li>
+                            -->
+                        </ul>
+                        <button type="button" class="comment-more read-more" hidden></button>
+                        <form class="comment-form">
+                            <div class="reply-banner" hidden>
+                                <span>Đang trả lời <b class="reply-name"></b></span>
+                                <button type="button" class="reply-cancel" aria-label="Hủy trả lời">✕</button>
+                            </div>
+                            <input class="comment-name" placeholder="Tên của bạn" maxlength="30" aria-label="Tên của bạn">
+                            <input class="comment-input" placeholder="Viết bình luận..." maxlength="300" aria-label="Viết bình luận" required>
+                            <button type="submit">Gửi</button>
+                        </form>
+                    </div>
+                </div>
             </td>
         </tr>
     </table>
-    <!-- =================================================================== -->
-    <table>
-        <!-- Hàng 1: Avatar + tên (link sang hồ sơ) + thời gian -->
-        <tr>
+        <!-- Bài 11 -->
+    <table id="post-11">
+                <tr>
             <td>
-                <!-- class="avatar": Ảnh nhỏ 36x36, căn thẳng hàng với chữ -->
-                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
-                <b><a href="profile.html#3">Nguyễn Phúc Thiện</a></b>
+                                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
+                <b><a href="profile.html#member-3">Nguyễn Phúc Thiện</a></b>
                 <br>
                 <small>Đăng lúc: 2 năm trước</small>
             </td>
         </tr>
 
-        <!-- Hàng 2: Mô tả + ảnh bài đăng -->
-        <tr>
+                <tr>
             <td>
                 <p>20/10/2024</p>
-                <!-- class="media": Ảnh/video rộng 450px, căn giữa -->
-                <img class="media" src="img/10.2.jpg" alt="Ảnh bài đăng 1">
+                                <img class="media" src="img/10.2.jpg" alt="Ảnh bài đăng 1">
             </td>
         </tr>
 
-        <!-- Hàng 3: Tương tác, bấm để mở/đóng bình luận -->
-        <tr>
+                <tr>
             <td>
-                <!-- details: Khối đóng/mở được -->
-                <!-- summary: Dòng luôn hiện, bấm vào để mở phần bên dưới -->
-                <details>
-                    <summary>
-                        👍 Thích <b>45</b> &nbsp;&nbsp;|&nbsp;&nbsp;
-                        💬 Bình luận (45) &nbsp;&nbsp;|&nbsp;&nbsp;
-                        ➦ Chia sẻ <b>45</b>
-                    </summary>
-                    <hr>
-                    <p><small><b><a href="profile.html#1">Mai Công Vinh</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#4">Nguyễn Văn Pháp</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#5">Nguyễn Tuấn Anh</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#6">Nguyễn Anh Khoa</a>:</b> ❤️</small></p>
-                    <p><small><span style="color: #1877f2;">Xem thêm</span></small></p>
-                </details>
+                                                <div class="post-footer" data-post-id="post-11" data-likes="45" data-shares="45">
+                    <div class="post-actions">
+                        <button type="button" class="action-button action-like" aria-pressed="false">👍 Thích <b class="action-count">45</b></button>
+                        <button type="button" class="action-button action-comment" aria-expanded="false">💬 Bình luận <b class="action-count">6</b></button>
+                        <button type="button" class="action-button action-share">➦ Chia sẻ <b class="action-count">45</b></button>
+                    </div>
+                    <div class="comment-section" hidden>
+                        <ul class="comment-list">
+                            <li class="comment-item"><b><a href="profile.html#member-1">Mai Công Vinh</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-2">Nguyễn Tô Trọng Khanh</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-3">Nguyễn Phúc Thiện</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-4">Nguyễn Văn Pháp</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-5">Nguyễn Tuấn Anh</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-6">Nguyễn Anh Khoa</a>:</b> <span class="comment-text">❤️</span></li>
+                            <!-- THÊM BÌNH LUẬN: bỏ dấu chú thích của dòng dưới, đổi số member-N (1 đến 6), tên và nội dung:
+                            <li class="comment-item"><b><a href="profile.html#member-2">Tên thành viên</a>:</b> <span class="comment-text">Nội dung bình luận</span></li>
+                            -->
+                        </ul>
+                        <button type="button" class="comment-more read-more" hidden></button>
+                        <form class="comment-form">
+                            <div class="reply-banner" hidden>
+                                <span>Đang trả lời <b class="reply-name"></b></span>
+                                <button type="button" class="reply-cancel" aria-label="Hủy trả lời">✕</button>
+                            </div>
+                            <input class="comment-name" placeholder="Tên của bạn" maxlength="30" aria-label="Tên của bạn">
+                            <input class="comment-input" placeholder="Viết bình luận..." maxlength="300" aria-label="Viết bình luận" required>
+                            <button type="submit">Gửi</button>
+                        </form>
+                    </div>
+                </div>
             </td>
         </tr>
     </table>
 
-    <!-- =================================================================== -->    <!-- =================================================================== -->
-    <table>
-        <!-- Hàng 1: Avatar + tên (link sang hồ sơ) + thời gian -->
-        <tr>
+            <!-- Bài 12 -->
+    <table id="post-12">
+                <tr>
             <td>
-                <!-- class="avatar": Ảnh nhỏ 36x36, căn thẳng hàng với chữ -->
-                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
-                <b><a href="profile.html#3">Nguyễn Phúc Thiện</a></b>
+                                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
+                <b><a href="profile.html#member-3">Nguyễn Phúc Thiện</a></b>
                 <br>
                 <small>Đăng lúc: 2 năm trước</small>
             </td>
         </tr>
 
-        <!-- Hàng 2: Mô tả + ảnh bài đăng -->
-        <tr>
+                <tr>
             <td>
                 <p>12/2024</p>
-                <!-- class="media": Ảnh/video rộng 450px, căn giữa -->
-                <img class="media" src="img/10.3.jpg" alt="Ảnh bài đăng 1">
+                                <img class="media" src="img/10.3.jpg" alt="Ảnh bài đăng 1">
             </td>
         </tr>
 
-        <!-- Hàng 3: Tương tác, bấm để mở/đóng bình luận -->
-        <tr>
+                <tr>
             <td>
-                <!-- details: Khối đóng/mở được -->
-                <!-- summary: Dòng luôn hiện, bấm vào để mở phần bên dưới -->
-                <details>
-                    <summary>
-                        👍 Thích <b>45</b> &nbsp;&nbsp;|&nbsp;&nbsp;
-                        💬 Bình luận (45) &nbsp;&nbsp;|&nbsp;&nbsp;
-                        ➦ Chia sẻ <b>45</b>
-                    </summary>
-                    <hr>
-                    <p><small><b><a href="profile.html#1">Mai Công Vinh</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#4">Nguyễn Văn Pháp</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#5">Nguyễn Tuấn Anh</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#6">Nguyễn Anh Khoa</a>:</b> ❤️</small></p>
-                    <p><small><span style="color: #1877f2;">Xem thêm</span></small></p>
-                </details>
+                                                <div class="post-footer" data-post-id="post-12" data-likes="45" data-shares="45">
+                    <div class="post-actions">
+                        <button type="button" class="action-button action-like" aria-pressed="false">👍 Thích <b class="action-count">45</b></button>
+                        <button type="button" class="action-button action-comment" aria-expanded="false">💬 Bình luận <b class="action-count">6</b></button>
+                        <button type="button" class="action-button action-share">➦ Chia sẻ <b class="action-count">45</b></button>
+                    </div>
+                    <div class="comment-section" hidden>
+                        <ul class="comment-list">
+                            <li class="comment-item"><b><a href="profile.html#member-1">Mai Công Vinh</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-2">Nguyễn Tô Trọng Khanh</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-3">Nguyễn Phúc Thiện</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-4">Nguyễn Văn Pháp</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-5">Nguyễn Tuấn Anh</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-6">Nguyễn Anh Khoa</a>:</b> <span class="comment-text">❤️</span></li>
+                            <!-- THÊM BÌNH LUẬN: bỏ dấu chú thích của dòng dưới, đổi số member-N (1 đến 6), tên và nội dung:
+                            <li class="comment-item"><b><a href="profile.html#member-2">Tên thành viên</a>:</b> <span class="comment-text">Nội dung bình luận</span></li>
+                            -->
+                        </ul>
+                        <button type="button" class="comment-more read-more" hidden></button>
+                        <form class="comment-form">
+                            <div class="reply-banner" hidden>
+                                <span>Đang trả lời <b class="reply-name"></b></span>
+                                <button type="button" class="reply-cancel" aria-label="Hủy trả lời">✕</button>
+                            </div>
+                            <input class="comment-name" placeholder="Tên của bạn" maxlength="30" aria-label="Tên của bạn">
+                            <input class="comment-input" placeholder="Viết bình luận..." maxlength="300" aria-label="Viết bình luận" required>
+                            <button type="submit">Gửi</button>
+                        </form>
+                    </div>
+                </div>
             </td>
         </tr>
     </table>
 
-    <!-- =================================================================== -->    <!-- =================================================================== -->
-    <table>
-        <!-- Hàng 1: Avatar + tên (link sang hồ sơ) + thời gian -->
-        <tr>
+            <!-- Bài 13 -->
+    <table id="post-13">
+                <tr>
             <td>
-                <!-- class="avatar": Ảnh nhỏ 36x36, căn thẳng hàng với chữ -->
-                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
-                <b><a href="profile.html#3">Nguyễn Phúc Thiện</a></b>
+                                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
+                <b><a href="profile.html#member-3">Nguyễn Phúc Thiện</a></b>
                 <br>
                 <small>Đăng lúc: 2 năm trước</small>
             </td>
         </tr>
 
-        <!-- Hàng 2: Mô tả + ảnh bài đăng -->
-        <tr>
+                <tr>
             <td>
-                <!-- class="media": Ảnh/video rộng 450px, căn giữa -->
-                <img class="media" src="img/10.4.jpg" alt="Ảnh bài đăng 1">
+                                <img class="media" src="img/10.4.jpg" alt="Ảnh bài đăng 1">
             </td>
         </tr>
 
-        <!-- Hàng 3: Tương tác, bấm để mở/đóng bình luận -->
-        <tr>
+                <tr>
             <td>
-                <!-- details: Khối đóng/mở được -->
-                <!-- summary: Dòng luôn hiện, bấm vào để mở phần bên dưới -->
-                <details>
-                    <summary>
-                        👍 Thích <b>45</b> &nbsp;&nbsp;|&nbsp;&nbsp;
-                        💬 Bình luận (45) &nbsp;&nbsp;|&nbsp;&nbsp;
-                        ➦ Chia sẻ <b>45</b>
-                    </summary>
-                    <hr>
-                    <p><small><b><a href="profile.html#1">Mai Công Vinh</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#4">Nguyễn Văn Pháp</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#5">Nguyễn Tuấn Anh</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#6">Nguyễn Anh Khoa</a>:</b> ❤️</small></p>
-                    <p><small><span style="color: #1877f2;">Xem thêm</span></small></p>
-                </details>
+                                                <div class="post-footer" data-post-id="post-13" data-likes="45" data-shares="45">
+                    <div class="post-actions">
+                        <button type="button" class="action-button action-like" aria-pressed="false">👍 Thích <b class="action-count">45</b></button>
+                        <button type="button" class="action-button action-comment" aria-expanded="false">💬 Bình luận <b class="action-count">6</b></button>
+                        <button type="button" class="action-button action-share">➦ Chia sẻ <b class="action-count">45</b></button>
+                    </div>
+                    <div class="comment-section" hidden>
+                        <ul class="comment-list">
+                            <li class="comment-item"><b><a href="profile.html#member-1">Mai Công Vinh</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-2">Nguyễn Tô Trọng Khanh</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-3">Nguyễn Phúc Thiện</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-4">Nguyễn Văn Pháp</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-5">Nguyễn Tuấn Anh</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-6">Nguyễn Anh Khoa</a>:</b> <span class="comment-text">❤️</span></li>
+                            <!-- THÊM BÌNH LUẬN: bỏ dấu chú thích của dòng dưới, đổi số member-N (1 đến 6), tên và nội dung:
+                            <li class="comment-item"><b><a href="profile.html#member-2">Tên thành viên</a>:</b> <span class="comment-text">Nội dung bình luận</span></li>
+                            -->
+                        </ul>
+                        <button type="button" class="comment-more read-more" hidden></button>
+                        <form class="comment-form">
+                            <div class="reply-banner" hidden>
+                                <span>Đang trả lời <b class="reply-name"></b></span>
+                                <button type="button" class="reply-cancel" aria-label="Hủy trả lời">✕</button>
+                            </div>
+                            <input class="comment-name" placeholder="Tên của bạn" maxlength="30" aria-label="Tên của bạn">
+                            <input class="comment-input" placeholder="Viết bình luận..." maxlength="300" aria-label="Viết bình luận" required>
+                            <button type="submit">Gửi</button>
+                        </form>
+                    </div>
+                </div>
             </td>
         </tr>
     </table>
 
-    <!-- =================================================================== -->    <!-- =================================================================== -->
-    <table>
-        <!-- Hàng 1: Avatar + tên (link sang hồ sơ) + thời gian -->
-        <tr>
+            <!-- Bài 14 -->
+    <table id="post-14">
+                <tr>
             <td>
-                <!-- class="avatar": Ảnh nhỏ 36x36, căn thẳng hàng với chữ -->
-                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
-                <b><a href="profile.html#3">Nguyễn Phúc Thiện</a></b>
+                                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
+                <b><a href="profile.html#member-3">Nguyễn Phúc Thiện</a></b>
                 <br>
                 <small>Đăng lúc: 2 năm trước</small>
             </td>
         </tr>
 
-        <!-- Hàng 2: Mô tả + ảnh bài đăng -->
-        <tr>
+                <tr>
             <td>
                 <p>09/01/2025</p>
-                <!-- class="media": Ảnh/video rộng 450px, căn giữa -->
-                <img class="media" src="img/10.5.jpg" alt="Ảnh bài đăng 1">
+                                <img class="media" src="img/10.5.jpg" alt="Ảnh bài đăng 1">
             </td>
         </tr>
 
-        <!-- Hàng 3: Tương tác, bấm để mở/đóng bình luận -->
-        <tr>
+                <tr>
             <td>
-                <!-- details: Khối đóng/mở được -->
-                <!-- summary: Dòng luôn hiện, bấm vào để mở phần bên dưới -->
-                <details>
-                    <summary>
-                        👍 Thích <b>45</b> &nbsp;&nbsp;|&nbsp;&nbsp;
-                        💬 Bình luận (45) &nbsp;&nbsp;|&nbsp;&nbsp;
-                        ➦ Chia sẻ <b>45</b>
-                    </summary>
-                    <hr>
-                    <p><small><b><a href="profile.html#1">Mai Công Vinh</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#4">Nguyễn Văn Pháp</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#5">Nguyễn Tuấn Anh</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#6">Nguyễn Anh Khoa</a>:</b> ❤️</small></p>
-                    <p><small><span style="color: #1877f2;">Xem thêm</span></small></p>
-                </details>
+                                                <div class="post-footer" data-post-id="post-14" data-likes="45" data-shares="45">
+                    <div class="post-actions">
+                        <button type="button" class="action-button action-like" aria-pressed="false">👍 Thích <b class="action-count">45</b></button>
+                        <button type="button" class="action-button action-comment" aria-expanded="false">💬 Bình luận <b class="action-count">6</b></button>
+                        <button type="button" class="action-button action-share">➦ Chia sẻ <b class="action-count">45</b></button>
+                    </div>
+                    <div class="comment-section" hidden>
+                        <ul class="comment-list">
+                            <li class="comment-item"><b><a href="profile.html#member-1">Mai Công Vinh</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-2">Nguyễn Tô Trọng Khanh</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-3">Nguyễn Phúc Thiện</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-4">Nguyễn Văn Pháp</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-5">Nguyễn Tuấn Anh</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-6">Nguyễn Anh Khoa</a>:</b> <span class="comment-text">❤️</span></li>
+                            <!-- THÊM BÌNH LUẬN: bỏ dấu chú thích của dòng dưới, đổi số member-N (1 đến 6), tên và nội dung:
+                            <li class="comment-item"><b><a href="profile.html#member-2">Tên thành viên</a>:</b> <span class="comment-text">Nội dung bình luận</span></li>
+                            -->
+                        </ul>
+                        <button type="button" class="comment-more read-more" hidden></button>
+                        <form class="comment-form">
+                            <div class="reply-banner" hidden>
+                                <span>Đang trả lời <b class="reply-name"></b></span>
+                                <button type="button" class="reply-cancel" aria-label="Hủy trả lời">✕</button>
+                            </div>
+                            <input class="comment-name" placeholder="Tên của bạn" maxlength="30" aria-label="Tên của bạn">
+                            <input class="comment-input" placeholder="Viết bình luận..." maxlength="300" aria-label="Viết bình luận" required>
+                            <button type="submit">Gửi</button>
+                        </form>
+                    </div>
+                </div>
             </td>
         </tr>
     </table>
 
-    <!-- =================================================================== -->    <!-- =================================================================== -->
-    <table>
-        <!-- Hàng 1: Avatar + tên (link sang hồ sơ) + thời gian -->
-        <tr>
+            <!-- Bài 15 -->
+    <table id="post-15">
+                <tr>
             <td>
-                <!-- class="avatar": Ảnh nhỏ 36x36, căn thẳng hàng với chữ -->
-                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
-                <b><a href="profile.html#3">Nguyễn Phúc Thiện</a></b>
+                                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
+                <b><a href="profile.html#member-3">Nguyễn Phúc Thiện</a></b>
                 <br>
                 <small>Đăng lúc: 2 năm trước</small>
             </td>
         </tr>
 
-        <!-- Hàng 2: Mô tả + ảnh bài đăng -->
-        <tr>
+                <tr>
             <td>
                 <p>5/2025</p>
-                <!-- class="media": Ảnh/video rộng 450px, căn giữa -->
-                <img class="media" src="img/10.6.jpg" alt="Ảnh bài đăng 1">
+                                <img class="media" src="img/10.6.jpg" alt="Ảnh bài đăng 1">
             </td>
         </tr>
 
-        <!-- Hàng 3: Tương tác, bấm để mở/đóng bình luận -->
-        <tr>
+                <tr>
             <td>
-                <!-- details: Khối đóng/mở được -->
-                <!-- summary: Dòng luôn hiện, bấm vào để mở phần bên dưới -->
-                <details>
-                    <summary>
-                        👍 Thích <b>45</b> &nbsp;&nbsp;|&nbsp;&nbsp;
-                        💬 Bình luận (45) &nbsp;&nbsp;|&nbsp;&nbsp;
-                        ➦ Chia sẻ <b>45</b>
-                    </summary>
-                    <hr>
-                    <p><small><b><a href="profile.html#1">Mai Công Vinh</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#4">Nguyễn Văn Pháp</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#5">Nguyễn Tuấn Anh</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#6">Nguyễn Anh Khoa</a>:</b> ❤️</small></p>
-                    <p><small><span style="color: #1877f2;">Xem thêm</span></small></p>
-                </details>
+                                                <div class="post-footer" data-post-id="post-15" data-likes="45" data-shares="45">
+                    <div class="post-actions">
+                        <button type="button" class="action-button action-like" aria-pressed="false">👍 Thích <b class="action-count">45</b></button>
+                        <button type="button" class="action-button action-comment" aria-expanded="false">💬 Bình luận <b class="action-count">6</b></button>
+                        <button type="button" class="action-button action-share">➦ Chia sẻ <b class="action-count">45</b></button>
+                    </div>
+                    <div class="comment-section" hidden>
+                        <ul class="comment-list">
+                            <li class="comment-item"><b><a href="profile.html#member-1">Mai Công Vinh</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-2">Nguyễn Tô Trọng Khanh</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-3">Nguyễn Phúc Thiện</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-4">Nguyễn Văn Pháp</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-5">Nguyễn Tuấn Anh</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-6">Nguyễn Anh Khoa</a>:</b> <span class="comment-text">❤️</span></li>
+                            <!-- THÊM BÌNH LUẬN: bỏ dấu chú thích của dòng dưới, đổi số member-N (1 đến 6), tên và nội dung:
+                            <li class="comment-item"><b><a href="profile.html#member-2">Tên thành viên</a>:</b> <span class="comment-text">Nội dung bình luận</span></li>
+                            -->
+                        </ul>
+                        <button type="button" class="comment-more read-more" hidden></button>
+                        <form class="comment-form">
+                            <div class="reply-banner" hidden>
+                                <span>Đang trả lời <b class="reply-name"></b></span>
+                                <button type="button" class="reply-cancel" aria-label="Hủy trả lời">✕</button>
+                            </div>
+                            <input class="comment-name" placeholder="Tên của bạn" maxlength="30" aria-label="Tên của bạn">
+                            <input class="comment-input" placeholder="Viết bình luận..." maxlength="300" aria-label="Viết bình luận" required>
+                            <button type="submit">Gửi</button>
+                        </form>
+                    </div>
+                </div>
             </td>
         </tr>
     </table>
 
-    <!-- =================================================================== -->    <!-- =================================================================== -->
-    <table>
-        <!-- Hàng 1: Avatar + tên (link sang hồ sơ) + thời gian -->
-        <tr>
+            <!-- Bài 16 -->
+    <table id="post-16">
+                <tr>
             <td>
-                <!-- class="avatar": Ảnh nhỏ 36x36, căn thẳng hàng với chữ -->
-                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
-                <b><a href="profile.html#3">Nguyễn Phúc Thiện</a></b>
+                                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
+                <b><a href="profile.html#member-3">Nguyễn Phúc Thiện</a></b>
                 <br>
                 <small>Đăng lúc: 1 năm trước</small>
             </td>
         </tr>
 
-        <!-- Hàng 2: Mô tả + ảnh bài đăng -->
-        <tr>
+                <tr>
             <td>
                 <p>20/10/2025</p>
-                <!-- class="media": Ảnh/video rộng 450px, căn giữa -->
-                <img class="media" src="img/11.1.jpg" alt="Ảnh bài đăng 1">
+                                <img class="media" src="img/11.1.jpg" alt="Ảnh bài đăng 1">
             </td>
         </tr>
 
-        <!-- Hàng 3: Tương tác, bấm để mở/đóng bình luận -->
-        <tr>
+                <tr>
             <td>
-                <!-- details: Khối đóng/mở được -->
-                <!-- summary: Dòng luôn hiện, bấm vào để mở phần bên dưới -->
-                <details>
-                    <summary>
-                        👍 Thích <b>44</b> &nbsp;&nbsp;|&nbsp;&nbsp;
-                        💬 Bình luận (44) &nbsp;&nbsp;|&nbsp;&nbsp;
-                        ➦ Chia sẻ <b>44</b>
-                    </summary>
-                    <hr>
-                    <p><small><b><a href="profile.html#1">Mai Công Vinh</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#4">Nguyễn Văn Pháp</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#5">Nguyễn Tuấn Anh</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#6">Nguyễn Anh Khoa</a>:</b> ❤️</small></p>
-                    <p><small><span style="color: #1877f2;">Xem thêm</span></small></p>
-                </details>
+                                                <div class="post-footer" data-post-id="post-16" data-likes="44" data-shares="44">
+                    <div class="post-actions">
+                        <button type="button" class="action-button action-like" aria-pressed="false">👍 Thích <b class="action-count">44</b></button>
+                        <button type="button" class="action-button action-comment" aria-expanded="false">💬 Bình luận <b class="action-count">6</b></button>
+                        <button type="button" class="action-button action-share">➦ Chia sẻ <b class="action-count">44</b></button>
+                    </div>
+                    <div class="comment-section" hidden>
+                        <ul class="comment-list">
+                            <li class="comment-item"><b><a href="profile.html#member-1">Mai Công Vinh</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-2">Nguyễn Tô Trọng Khanh</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-3">Nguyễn Phúc Thiện</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-4">Nguyễn Văn Pháp</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-5">Nguyễn Tuấn Anh</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-6">Nguyễn Anh Khoa</a>:</b> <span class="comment-text">❤️</span></li>
+                            <!-- THÊM BÌNH LUẬN: bỏ dấu chú thích của dòng dưới, đổi số member-N (1 đến 6), tên và nội dung:
+                            <li class="comment-item"><b><a href="profile.html#member-2">Tên thành viên</a>:</b> <span class="comment-text">Nội dung bình luận</span></li>
+                            -->
+                        </ul>
+                        <button type="button" class="comment-more read-more" hidden></button>
+                        <form class="comment-form">
+                            <div class="reply-banner" hidden>
+                                <span>Đang trả lời <b class="reply-name"></b></span>
+                                <button type="button" class="reply-cancel" aria-label="Hủy trả lời">✕</button>
+                            </div>
+                            <input class="comment-name" placeholder="Tên của bạn" maxlength="30" aria-label="Tên của bạn">
+                            <input class="comment-input" placeholder="Viết bình luận..." maxlength="300" aria-label="Viết bình luận" required>
+                            <button type="submit">Gửi</button>
+                        </form>
+                    </div>
+                </div>
             </td>
         </tr>
     </table>
 
-    <!-- =================================================================== -->     <!-- =================================================================== -->
-    <table>
-        <!-- Hàng 1: Avatar + tên (link sang hồ sơ) + thời gian -->
-        <tr>
+             <!-- Bài 17 -->
+    <table id="post-17">
+                <tr>
             <td>
-                <!-- class="avatar": Ảnh nhỏ 36x36, căn thẳng hàng với chữ -->
-                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
-                <b><a href="profile.html#3">Nguyễn Phúc Thiện</a></b>
+                                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
+                <b><a href="profile.html#member-3">Nguyễn Phúc Thiện</a></b>
+                <br>
+                <small>Đăng lúc: 6 tháng trước</small>
+            </td>
+        </tr>
+
+                <tr>
+            <td>
+                                <img class="media" src="img/11.2.jpg" alt="Ảnh bài đăng 1">
+            </td>
+        </tr>
+
+                <tr>
+            <td>
+                                                <div class="post-footer" data-post-id="post-17" data-likes="44" data-shares="44">
+                    <div class="post-actions">
+                        <button type="button" class="action-button action-like" aria-pressed="false">👍 Thích <b class="action-count">44</b></button>
+                        <button type="button" class="action-button action-comment" aria-expanded="false">💬 Bình luận <b class="action-count">6</b></button>
+                        <button type="button" class="action-button action-share">➦ Chia sẻ <b class="action-count">44</b></button>
+                    </div>
+                    <div class="comment-section" hidden>
+                        <ul class="comment-list">
+                            <li class="comment-item"><b><a href="profile.html#member-1">Mai Công Vinh</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-2">Nguyễn Tô Trọng Khanh</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-3">Nguyễn Phúc Thiện</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-4">Nguyễn Văn Pháp</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-5">Nguyễn Tuấn Anh</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-6">Nguyễn Anh Khoa</a>:</b> <span class="comment-text">❤️</span></li>
+                            <!-- THÊM BÌNH LUẬN: bỏ dấu chú thích của dòng dưới, đổi số member-N (1 đến 6), tên và nội dung:
+                            <li class="comment-item"><b><a href="profile.html#member-2">Tên thành viên</a>:</b> <span class="comment-text">Nội dung bình luận</span></li>
+                            -->
+                        </ul>
+                        <button type="button" class="comment-more read-more" hidden></button>
+                        <form class="comment-form">
+                            <div class="reply-banner" hidden>
+                                <span>Đang trả lời <b class="reply-name"></b></span>
+                                <button type="button" class="reply-cancel" aria-label="Hủy trả lời">✕</button>
+                            </div>
+                            <input class="comment-name" placeholder="Tên của bạn" maxlength="30" aria-label="Tên của bạn">
+                            <input class="comment-input" placeholder="Viết bình luận..." maxlength="300" aria-label="Viết bình luận" required>
+                            <button type="submit">Gửi</button>
+                        </form>
+                    </div>
+                </div>
+            </td>
+        </tr>
+    </table>
+
+            <!-- Bài 18 -->
+    <table id="post-18">
+                <tr>
+            <td>
+                                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
+                <b><a href="profile.html#member-3">Nguyễn Phúc Thiện</a></b>
                 <br>
                 <small>Đăng lúc: 1 năm trước</small>
             </td>
         </tr>
 
-        <!-- Hàng 2: Mô tả + ảnh bài đăng -->
-        <tr>
-            <td>
-                <!-- class="media": Ảnh/video rộng 450px, căn giữa -->
-                <img class="media" src="img/11.2.jpg" alt="Ảnh bài đăng 1">
-            </td>
-        </tr>
-
-        <!-- Hàng 3: Tương tác, bấm để mở/đóng bình luận -->
-        <tr>
-            <td>
-                <!-- details: Khối đóng/mở được -->
-                <!-- summary: Dòng luôn hiện, bấm vào để mở phần bên dưới -->
-                <details>
-                    <summary>
-                        👍 Thích <b>44</b> &nbsp;&nbsp;|&nbsp;&nbsp;
-                        💬 Bình luận (44) &nbsp;&nbsp;|&nbsp;&nbsp;
-                        ➦ Chia sẻ <b>44</b>
-                    </summary>
-                    <hr>
-                    <p><small><b><a href="profile.html#1">Mai Công Vinh</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#4">Nguyễn Văn Pháp</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#5">Nguyễn Tuấn Anh</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#6">Nguyễn Anh Khoa</a>:</b> ❤️</small></p>
-                    <p><small><span style="color: #1877f2;">Xem thêm</span></small></p>
-                </details>
-            </td>
-        </tr>
-    </table>
-
-    <!-- =================================================================== -->    <!-- =================================================================== -->
-    <table>
-        <!-- Hàng 1: Avatar + tên (link sang hồ sơ) + thời gian -->
-        <tr>
-            <td>
-                <!-- class="avatar": Ảnh nhỏ 36x36, căn thẳng hàng với chữ -->
-                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
-                <b><a href="profile.html#3">Nguyễn Phúc Thiện</a></b>
-                <br>
-                <small>Đăng lúc: 1 năm trước</small>
-            </td>
-        </tr>
-
-        <!-- Hàng 2: Mô tả + ảnh bài đăng -->
-        <tr>
+                <tr>
             <td>
                 <p>22/5/2026</p>
-                <!-- class="media": Ảnh/video rộng 450px, căn giữa -->
-                <img class="media" src="img/11.3.jpg" alt="Ảnh bài đăng 1">
+                                <img class="media" src="img/11.3.jpg" alt="Ảnh bài đăng 1">
             </td>
         </tr>
 
-        <!-- Hàng 3: Tương tác, bấm để mở/đóng bình luận -->
-        <tr>
+                <tr>
             <td>
-                <!-- details: Khối đóng/mở được -->
-                <!-- summary: Dòng luôn hiện, bấm vào để mở phần bên dưới -->
-                <details>
-                    <summary>
-                        👍 Thích <b>43</b> &nbsp;&nbsp;|&nbsp;&nbsp;
-                        💬 Bình luận (43) &nbsp;&nbsp;|&nbsp;&nbsp;
-                        ➦ Chia sẻ <b>43</b>
-                    </summary>
-                    <hr>
-                    <p><small><b><a href="profile.html#1">Mai Công Vinh</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#4">Nguyễn Văn Pháp</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#5">Nguyễn Tuấn Anh</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#6">Nguyễn Anh Khoa</a>:</b> ❤️</small></p>
-                    <p><small><span style="color: #1877f2;">Xem thêm</span></small></p>
-                </details>
+                                                <div class="post-footer" data-post-id="post-18" data-likes="43" data-shares="43">
+                    <div class="post-actions">
+                        <button type="button" class="action-button action-like" aria-pressed="false">👍 Thích <b class="action-count">43</b></button>
+                        <button type="button" class="action-button action-comment" aria-expanded="false">💬 Bình luận <b class="action-count">6</b></button>
+                        <button type="button" class="action-button action-share">➦ Chia sẻ <b class="action-count">43</b></button>
+                    </div>
+                    <div class="comment-section" hidden>
+                        <ul class="comment-list">
+                            <li class="comment-item"><b><a href="profile.html#member-1">Mai Công Vinh</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-2">Nguyễn Tô Trọng Khanh</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-3">Nguyễn Phúc Thiện</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-4">Nguyễn Văn Pháp</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-5">Nguyễn Tuấn Anh</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-6">Nguyễn Anh Khoa</a>:</b> <span class="comment-text">❤️</span></li>
+                            <!-- THÊM BÌNH LUẬN: bỏ dấu chú thích của dòng dưới, đổi số member-N (1 đến 6), tên và nội dung:
+                            <li class="comment-item"><b><a href="profile.html#member-2">Tên thành viên</a>:</b> <span class="comment-text">Nội dung bình luận</span></li>
+                            -->
+                        </ul>
+                        <button type="button" class="comment-more read-more" hidden></button>
+                        <form class="comment-form">
+                            <div class="reply-banner" hidden>
+                                <span>Đang trả lời <b class="reply-name"></b></span>
+                                <button type="button" class="reply-cancel" aria-label="Hủy trả lời">✕</button>
+                            </div>
+                            <input class="comment-name" placeholder="Tên của bạn" maxlength="30" aria-label="Tên của bạn">
+                            <input class="comment-input" placeholder="Viết bình luận..." maxlength="300" aria-label="Viết bình luận" required>
+                            <button type="submit">Gửi</button>
+                        </form>
+                    </div>
+                </div>
             </td>
         </tr>
     </table>
 
-    <!-- =================================================================== -->    <!-- =================================================================== -->
-    <table>
-        <!-- Hàng 1: Avatar + tên (link sang hồ sơ) + thời gian -->
-        <tr>
+            <!-- Bài 19 -->
+    <table id="post-19">
+                <tr>
             <td>
-                <!-- class="avatar": Ảnh nhỏ 36x36, căn thẳng hàng với chữ -->
-                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
-                <b><a href="profile.html#3">Nguyễn Phúc Thiện</a></b>
+                                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
+                <b><a href="profile.html#member-3">Nguyễn Phúc Thiện</a></b>
                 <br>
                 <small>Đăng lúc: 1 năm trước</small>
             </td>
         </tr>
 
-        <!-- Hàng 2: Mô tả + ảnh bài đăng -->
-        <tr>
+                <tr>
             <td>
                 <p>22/5/2026</p>
-                <!-- class="media": Ảnh/video rộng 450px, căn giữa -->
-                <img class="media" src="img/11.4.jpg" alt="Ảnh bài đăng 1">
+                                <img class="media" src="img/11.4.jpg" alt="Ảnh bài đăng 1">
             </td>
         </tr>
 
-        <!-- Hàng 3: Tương tác, bấm để mở/đóng bình luận -->
-        <tr>
+                <tr>
             <td>
-                <!-- details: Khối đóng/mở được -->
-                <!-- summary: Dòng luôn hiện, bấm vào để mở phần bên dưới -->
-                <details>
-                    <summary>
-                        👍 Thích <b>43</b> &nbsp;&nbsp;|&nbsp;&nbsp;
-                        💬 Bình luận (43) &nbsp;&nbsp;|&nbsp;&nbsp;
-                        ➦ Chia sẻ <b>43</b>
-                    </summary>
-                    <hr>
-                    <p><small><b><a href="profile.html#1">Mai Công Vinh</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#4">Nguyễn Văn Pháp</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#5">Nguyễn Tuấn Anh</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#6">Nguyễn Anh Khoa</a>:</b> ❤️</small></p>
-                    <p><small><span style="color: #1877f2;">Xem thêm</span></small></p>
-                </details>
+                                                <div class="post-footer" data-post-id="post-19" data-likes="43" data-shares="43">
+                    <div class="post-actions">
+                        <button type="button" class="action-button action-like" aria-pressed="false">👍 Thích <b class="action-count">43</b></button>
+                        <button type="button" class="action-button action-comment" aria-expanded="false">💬 Bình luận <b class="action-count">6</b></button>
+                        <button type="button" class="action-button action-share">➦ Chia sẻ <b class="action-count">43</b></button>
+                    </div>
+                    <div class="comment-section" hidden>
+                        <ul class="comment-list">
+                            <li class="comment-item"><b><a href="profile.html#member-1">Mai Công Vinh</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-2">Nguyễn Tô Trọng Khanh</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-3">Nguyễn Phúc Thiện</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-4">Nguyễn Văn Pháp</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-5">Nguyễn Tuấn Anh</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-6">Nguyễn Anh Khoa</a>:</b> <span class="comment-text">❤️</span></li>
+                            <!-- THÊM BÌNH LUẬN: bỏ dấu chú thích của dòng dưới, đổi số member-N (1 đến 6), tên và nội dung:
+                            <li class="comment-item"><b><a href="profile.html#member-2">Tên thành viên</a>:</b> <span class="comment-text">Nội dung bình luận</span></li>
+                            -->
+                        </ul>
+                        <button type="button" class="comment-more read-more" hidden></button>
+                        <form class="comment-form">
+                            <div class="reply-banner" hidden>
+                                <span>Đang trả lời <b class="reply-name"></b></span>
+                                <button type="button" class="reply-cancel" aria-label="Hủy trả lời">✕</button>
+                            </div>
+                            <input class="comment-name" placeholder="Tên của bạn" maxlength="30" aria-label="Tên của bạn">
+                            <input class="comment-input" placeholder="Viết bình luận..." maxlength="300" aria-label="Viết bình luận" required>
+                            <button type="submit">Gửi</button>
+                        </form>
+                    </div>
+                </div>
             </td>
         </tr>
     </table>
 
-    <!-- =================================================================== -->    <!-- =================================================================== -->
-    <table>
-        <!-- Hàng 1: Avatar + tên (link sang hồ sơ) + thời gian -->
-        <tr>
+            <!-- Bài 20 -->
+    <table id="post-20">
+                <tr>
             <td>
-                <!-- class="avatar": Ảnh nhỏ 36x36, căn thẳng hàng với chữ -->
-                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
-                <b><a href="profile.html#3">Nguyễn Phúc Thiện</a></b>
+                                <img class="avatar" src="img/avt3.jpg" alt="Avatar 3">
+                <b><a href="profile.html#member-3">Nguyễn Phúc Thiện</a></b>
                 <br>
                 <small>Đăng lúc: 2 tuần trước</small>
             </td>
         </tr>
 
-        <!-- Hàng 2: Mô tả + ảnh bài đăng -->
-        <tr>
+                <tr>
             <td>
                 <p>16/11/2026</p>
-                <!-- class="media": Ảnh/video rộng 450px, căn giữa -->
-                <img class="media" src="img/12.jpg" alt="Ảnh bài đăng 1">
+                                <img class="media" src="img/12.jpg" alt="Ảnh bài đăng 1">
             </td>
         </tr>
 
-        <!-- Hàng 3: Tương tác, bấm để mở/đóng bình luận -->
-        <tr>
+                <tr>
             <td>
-                <!-- details: Khối đóng/mở được -->
-                <!-- summary: Dòng luôn hiện, bấm vào để mở phần bên dưới -->
-                <details>
-                    <summary>
-                        👍 Thích <b>43</b> &nbsp;&nbsp;|&nbsp;&nbsp;
-                        💬 Bình luận (43) &nbsp;&nbsp;|&nbsp;&nbsp;
-                        ➦ Chia sẻ <b>43</b>
-                    </summary>
-                    <hr>
-                    <p><small><b><a href="profile.html#1">Mai Công Vinh</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#2">Nguyễn Tô Trọng Khanh</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#3">Nguyễn Phúc Thiện</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#4">Nguyễn Văn Pháp</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#5">Nguyễn Tuấn Anh</a>:</b> ❤️</small></p>
-                    <p><small><b><a href="profile.html#6">Nguyễn Anh Khoa</a>:</b> ❤️</small></p>
-                    <p><small><span style="color: #1877f2;">Xem thêm</span></small></p>
-                </details>
+                                                <div class="post-footer" data-post-id="post-20" data-likes="43" data-shares="43">
+                    <div class="post-actions">
+                        <button type="button" class="action-button action-like" aria-pressed="false">👍 Thích <b class="action-count">43</b></button>
+                        <button type="button" class="action-button action-comment" aria-expanded="false">💬 Bình luận <b class="action-count">6</b></button>
+                        <button type="button" class="action-button action-share">➦ Chia sẻ <b class="action-count">43</b></button>
+                    </div>
+                    <div class="comment-section" hidden>
+                        <ul class="comment-list">
+                            <li class="comment-item"><b><a href="profile.html#member-1">Mai Công Vinh</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-2">Nguyễn Tô Trọng Khanh</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-3">Nguyễn Phúc Thiện</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-4">Nguyễn Văn Pháp</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-5">Nguyễn Tuấn Anh</a>:</b> <span class="comment-text">❤️</span></li>
+                            <li class="comment-item"><b><a href="profile.html#member-6">Nguyễn Anh Khoa</a>:</b> <span class="comment-text">❤️</span></li>
+                            <!-- THÊM BÌNH LUẬN: bỏ dấu chú thích của dòng dưới, đổi số member-N (1 đến 6), tên và nội dung:
+                            <li class="comment-item"><b><a href="profile.html#member-2">Tên thành viên</a>:</b> <span class="comment-text">Nội dung bình luận</span></li>
+                            -->
+                        </ul>
+                        <button type="button" class="comment-more read-more" hidden></button>
+                        <form class="comment-form">
+                            <div class="reply-banner" hidden>
+                                <span>Đang trả lời <b class="reply-name"></b></span>
+                                <button type="button" class="reply-cancel" aria-label="Hủy trả lời">✕</button>
+                            </div>
+                            <input class="comment-name" placeholder="Tên của bạn" maxlength="30" aria-label="Tên của bạn">
+                            <input class="comment-input" placeholder="Viết bình luận..." maxlength="300" aria-label="Viết bình luận" required>
+                            <button type="submit">Gửi</button>
+                        </form>
+                    </div>
+                </div>
             </td>
         </tr>
     </table>
 
-    <!-- =================================================================== -->        
+            
 
-    <!-- Link nhanh quay về đầu trang -->
-    <p class="len-dau"><a href="#top">▲ Lên đầu trang</a></p>
+        <p class="back-to-top"><a href="#top">▲ Lên đầu trang</a></p>
 
     <hr>
 
-    <!-- CHÂN TRANG ĐỒNG BỘ VỚI CÁC TAB KHÁC -->
-    <footer align="center">
-        <p><small>Dự án Web Tĩnh HTML Thuần - Nhóm 5</small></p>
+        <footer class="text-center">
+        <p><small>Dự án web mô phỏng mạng xã hội</small></p>
     </footer>
 
+<script src="js/theme.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/feed.js"></script>
+<script src="js/config.js"></script>
+<script src="js/knowledge.js"></script>
+<script src="js/source-reader.js"></script>
+<script src="js/ai-client.js"></script>
+<script src="js/bot.js"></script>
 </body>
-</html>
+    </html>
