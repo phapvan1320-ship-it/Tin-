@@ -1,0 +1,263 @@
+// Lời giải thích viết sẵn.
+// tags: theo tên thẻ. attrs: theo tên thuộc tính. sections: theo vùng của dự án (selector CSS).
+window.BOT_KNOWLEDGE = {
+    tags: {
+        nav: "Khối bọc thanh menu điều hướng giữa các trang.",
+        a: "Liên kết, bấm vào để chuyển trang hoặc nhảy tới một vị trí trong trang.",
+        b: "In đậm chữ.",
+        h1: "Tiêu đề lớn nhất của trang.",
+        h2: "Tiêu đề cấp hai, dùng cho tên mục hoặc tên thành viên.",
+        p: "Một đoạn văn.",
+        hr: "Đường kẻ ngang phân cách nội dung.",
+        table: "Bảng, chia nội dung thành các hàng (tr) và ô (td).",
+        tr: "Một hàng trong bảng.",
+        td: "Một ô trong hàng của bảng.",
+        img: "Chèn ảnh. Cần thuộc tính src để chỉ đường dẫn tới file ảnh.",
+        iframe: "Khung nhúng một trang khác vào trang này (ở đây là video YouTube).",
+        video: "Phát video từ file. controls hiện nút phát và dừng.",
+        audio: "Phát âm thanh từ file. controls hiện nút phát và dừng.",
+        details: "Khối đóng/mở được. Bấm vào dòng đầu để xem phần bên dưới.",
+        summary: "Dòng luôn hiện trong details, là nút để bấm mở hoặc đóng.",
+        ul: "Danh sách không đánh số, có dấu chấm đầu dòng.",
+        li: "Một mục trong danh sách ul.",
+        small: "Chữ nhỏ hơn bình thường.",
+        footer: "Phần chân trang của trang.",
+        span: "Khối chữ nằm trong dòng, thường dùng để gắn class cho một đoạn chữ.",
+        div: "Khối chung, dùng để nhóm các phần tử lại với nhau.",
+        br: "Xuống dòng."
+    },
+    attrs: {
+        href: "Đường dẫn đích khi bấm vào link. #ten là nhảy tới điểm neo trong trang.",
+        src: "Đường dẫn tới file (ảnh, video, âm thanh hoặc trang nhúng).",
+        alt: "Chữ thay thế khi ảnh không hiện được, cũng dùng cho người đọc màn hình.",
+        class: "Tên nhóm để CSS định dạng. Ví dụ class=\"media\" được định dạng bởi .media trong CSS.",
+        id: "Tên duy nhất trong trang, dùng làm điểm neo hoặc để CSS, JS tìm đúng phần tử.",
+        title: "Chữ gợi ý hiện khi rê chuột vào.",
+        style: "Định dạng CSS viết trực tiếp trong thẻ.",
+        colspan: "Gộp nhiều cột thành một ô.",
+        controls: "Hiện thanh điều khiển của video hoặc audio.",
+        allowfullscreen: "Cho phép xem video toàn màn hình.",
+        width: "Chiều rộng (thuộc tính cũ, nên chuyển sang CSS).",
+        height: "Chiều cao (thuộc tính cũ, nên chuyển sang CSS).",
+        border: "Viền (thuộc tính cũ, nên chuyển sang CSS).",
+        align: "Căn chỉnh (thuộc tính cũ, nên chuyển sang CSS text-align hoặc margin).",
+        valign: "Căn dọc trong ô (thuộc tính cũ, nên chuyển sang CSS vertical-align).",
+        bgcolor: "Màu nền (thuộc tính cũ, nên chuyển sang CSS background).",
+        color: "Màu (thuộc tính cũ, nên chuyển sang CSS color).",
+        size: "Độ dày của hr (thuộc tính cũ, nên chuyển sang CSS height).",
+        cellpadding: "Khoảng đệm trong ô bảng (thuộc tính cũ, nên dùng CSS padding).",
+        cellspacing: "Khoảng hở giữa các ô (thuộc tính cũ, nên dùng CSS border-spacing)."
+    },
+    sections: [
+        { selector: ".size-switch", text: "Chọn cỡ hiển thị (Nhỏ, Vừa, Lớn, Rất lớn) và nút toàn màn hình. Mỗi cỡ đổi font-size của thẻ html, các kích thước dùng rem nên cả trang co giãn theo." },
+        { selector: ".post-actions", text: "Hàng nút Thích, Bình luận, Chia sẻ của bài đăng. Xử lý trong js/feed.js, dữ liệu lưu bằng localStorage trên máy người dùng." },
+        { selector: ".comment-section", text: "Khung bình luận của bài đăng: danh sách bình luận và form viết bình luận mới (js/feed.js)." },
+        { selector: ".reel-feed", text: "Danh sách reel kiểu TikTok: scroll-snap-type: y mandatory để mỗi lần cuộn dừng đúng một video (css/style.css, js/reels.js)." },
+        { selector: ".reel-frame", text: "Khung video tỉ lệ 9:16. Chỉ reel đang hiện trên màn hình mới có iframe YouTube đang chạy, các reel khác chỉ hiện ảnh bìa để nhẹ trang." },
+        { selector: ".site-header", text: "Thanh đầu trang được ghim, gồm menu chọn theme (góc trái trên) và menu tab bên dưới." },
+        { selector: "nav", text: "Thanh menu các tab, nằm trong .site-header và được ghim (position: sticky) nên không trôi khi cuộn. Định dạng ở css/style.css, mục .site-nav." },
+        { selector: "#top", text: "Điểm neo đầu trang. Nút ▲ Lên đầu trang bấm vào sẽ quay về đây." },
+        { selector: ".page-home table", text: "Khung của một bài đăng trên Bảng tin. Định dạng ở css/style.css, mục .page-home table." },
+        { selector: ".page-reels .reel-card", text: "Khung chứa một video reel. Định dạng ở css/style.css, mục .page-reels .reel-card." },
+        { selector: ".page-reels iframe", text: "Video YouTube dạng reel. Tỉ lệ 9:16, tự co theo chiều rộng và chiều cao còn lại dưới menu ghim." },
+        { selector: "details", text: "Phần tương tác (Thích, Bình luận, Chia sẻ). Bấm để mở hoặc đóng danh sách bình luận." },
+        { selector: "audio", text: "Thanh phát giọng nói của thành viên. File nằm trong thư mục sound/." },
+        { selector: ".page-profile .member-card", text: "Khung hồ sơ của một thành viên: gồm hàng trên (ảnh và thông tin cơ bản) và hàng dưới (sở thích, bạn bè). Định dạng ở css/style.css, mục .page-profile." },
+        { selector: ".avatar-cell", text: "Ô chứa ảnh đại diện, rộng 150px và căn giữa (class avatar-cell, định dạng trong CSS)." },
+        { selector: ".profile-avatar", text: "Ảnh đại diện tròn, rộng 8rem cao 8rem, có viền (class profile-avatar)." },
+        { selector: ".info-table", text: "Bảng chia 2 cột của trang Thông tin web: thông tin nhóm bên trái, danh sách thành viên bên phải." },
+        { selector: ".image-row", text: "Khung chứa hai ảnh nằm cạnh nhau. Dùng display: flex để xếp ngang, gap để cách nhau 0.75rem." },
+        { selector: ".read-more", text: "Chữ 'Xem thêm' dùng màu link của theme. Chỉ là chữ, không bấm để mở thêm bình luận." },
+        { selector: ".text-large", text: "Đoạn chữ cỡ lớn (thay cho thẻ font size cũ), định dạng bằng font-size trong CSS." },
+        { selector: "hr.divider-soft", text: "Đường kẻ mỏng màu bạc, phân cách các phần nhỏ." },
+        { selector: ".text-center", text: "Phần tử được căn giữa theo chiều ngang nhờ text-align: center trong CSS." },
+        { selector: ".text-right", text: "Phần tử được căn sang phải nhờ text-align: right trong CSS." },
+        { selector: "#bot-root", text: "Chính là trợ lý AI này. Kéo nút tròn để di chuyển, bấm để mở hộp hội thoại." },
+        { selector: ".theme-switch", text: "Thanh chọn giao diện: Sáng, Dịu, Tối vừa, Tối. Mỗi theme đổi các biến màu --bg, --text, --link... trong css/theme.css." },
+    ],
+
+    // ===== BẢN ĐỒ DỰ ÁN: AI luôn được đọc phần này trước khi trả lời =====
+    // Nếu sửa dự án (thêm file, đổi cách làm) hãy cập nhật ở đây để AI không nói sai.
+    project: {
+        summary: "Website mô phỏng mạng xã hội của Nhóm 5, lớp 12A2 trường THPT Lê Thành Phương, môn Tin học (thiết kế web tĩnh). " +
+            "Viết hoàn toàn bằng HTML, CSS và JavaScript thuần, KHÔNG dùng framework, KHÔNG có máy chủ hay cơ sở dữ liệu. " +
+            "Mọi thứ người dùng thao tác (thích, bình luận, chia sẻ, giao diện, cỡ chữ, vị trí trợ lý) được lưu bằng localStorage ngay trong trình duyệt, nên chỉ hiện trên máy của người đó.",
+        pages: {
+            "index.html": "Trang chủ - BẢNG TIN: nhiều bài đăng, mỗi bài là một thẻ <table id=\"post-N\"> gồm 3 hàng (người đăng; ảnh/video/chữ; hàng nút Thích-Bình luận-Chia sẻ và khung bình luận).",
+            "reels.html": "Reels: 18 video YouTube nhúng bằng iframe, cuộn từng video một kiểu TikTok.",
+            "profile.html": "Trang cá nhân: 6 thẻ hồ sơ thành viên (table.member-card), mỗi người có ảnh đại diện, giới thiệu, sở thích và file âm thanh voice.",
+            "about.html": "Thông tin web: giới thiệu chủ đề, tóm tắt các mục, bảng thông tin nhóm và danh sách thành viên."
+        },
+        files: {
+            "css/style.css": "CSS chính: bố cục, thanh menu ghim, bảng bài đăng, reels, hồ sơ, nút Thích/Bình luận, bình luận trả lời. Mọi kích thước dùng đơn vị rem nên đổi cỡ chữ thì cả trang co giãn theo.",
+            "css/theme.css": "Khai báo BIẾN MÀU (--bg, --text, --link, --accent...) cho 4 giao diện: light, soft, dim, dark. Đổi giao diện = đổi thuộc tính data-theme trên thẻ <html>.",
+            "css/bot.css": "Giao diện của trợ lý AI (nút tròn, khung chat, viền khi chọn vùng).",
+            "js/theme.js": "Tạo thanh công cụ ở đầu trang (chọn giao diện, chọn cỡ chữ, toàn màn hình), lưu lựa chọn vào localStorage, cập nhật biến --header-height.",
+            "js/utils.js": "Hàm dùng chung: load/save localStorage an toàn, rút gọn số (12K, 1.5M), thông báo toast, sao chép/chia sẻ liên kết, 'x phút trước'.",
+            "js/feed.js": "Trang chủ: xử lý nút Thích (bật/tắt), Bình luận (mở khung, thêm, trả lời, xóa), Chia sẻ; lưu vào localStorage.",
+            "js/reels.js": "Trang Reels: IntersectionObserver phát hiện reel đang hiện để chỉ nạp iframe YouTube cho reel đó (nhẹ trang), nút tiếng/thích/chia sẻ/trước/sau, phím mũi tên.",
+            "js/knowledge.js": "Kho kiến thức viết sẵn cho trợ lý (giải thích thẻ, thuộc tính, vùng) và mô tả dự án này.",
+            "js/source-reader.js": "Giúp trợ lý ĐỌC MÃ NGUỒN: tải các file, tìm phần tử đang chọn nằm ở dòng nào, CSS nào áp dụng, JS nào nhắc tới, và chọn đoạn mã liên quan để gửi cho AI.",
+            "js/ai-client.js": "Gọi Gemini; tự đổi model/key khi hết hạn mức hoặc lỗi.",
+            "js/bot.js": "Giao diện trợ lý: nút kéo thả, chế độ chọn vùng, khung chat, ghép câu hỏi + mã nguồn rồi gửi cho AI.",
+            "js/config.js": "Cấu hình trợ lý: API key và danh sách model."
+        },
+        flows: [
+            "GIAO DIỆN: thẻ <script> nhỏ trong <head> đọc localStorage và đặt data-theme/data-size cho <html> ngay từ đầu (tránh nháy màu). theme.css có khối [data-theme=\"dark\"] {...} định nghĩa biến màu; style.css dùng var(--tên-biến) nên đổi data-theme là đổi toàn bộ màu.",
+            "THÍCH/BÌNH LUẬN/CHIA SẺ: feed.js duyệt mọi .post-footer, gắn sự kiện click cho .action-like/.action-comment/.action-share. Dữ liệu lưu localStorage theo khóa post-likes, post-comments, post-shares.",
+            "REELS: .reel-feed dùng scroll-snap-type: y mandatory để mỗi lần cuộn dừng đúng một video. reels.js dùng IntersectionObserver để biết reel nào đang hiện, chỉ reel đó có iframe đang chạy, các reel khác chỉ hiện ảnh bìa (.reel-poster). Lớp .reel-shield phủ trên video để bắt cú chạm phát/dừng.",
+            "TRỢ LÝ AI: bot.js dựng nút tròn + khung chat vào cuối trang. Ở chế độ chọn, bấm vào vùng nào thì vùng đó được lưu; source-reader.js tìm mã nguồn gốc của vùng; ai-client.js gửi cho Gemini và tự đổi model khi lỗi."
+        ]
+    },
+
+    // ===== TỪ ĐIỂN: từ người hỏi hay dùng -> từ khóa trong mã nguồn (giúp AI tìm đúng chỗ) =====
+    glossary: [
+        { say: ["thich", "like", "tha tim", "nut thich"], code: ["action-like", "aria-pressed", "likes", "is-liked", "post-likes"] },
+        { say: ["binh luan", "comment", "viet binh luan", "khung binh luan"], code: ["comment-section", "comment-form", "comment-list", "comment-input", "post-comments"] },
+        { say: ["tra loi", "reply"], code: ["comment-reply", "reply-list", "reply-banner", "setReplyTarget"] },
+        { say: ["chia se", "share"], code: ["action-share", "shareLink", "navigator.share", "post-shares"] },
+        { say: ["xoa", "delete"], code: ["comment-delete"] },
+        { say: ["giao dien", "theme", "mau", "sang toi", "che do toi", "dark mode", "mau nen"], code: ["data-theme", "theme-switch", "applyTheme", "--bg", "theme.css", "var(--"] },
+        { say: ["co chu", "co hien thi", "phong to", "thu nho", "size"], code: ["data-size", "size-switch", "applySize", "font-size", "rem"] },
+        { say: ["toan man hinh", "fullscreen"], code: ["fullscreen-toggle", "requestFullscreen"] },
+        { say: ["menu", "thanh dieu huong", "tab", "navigation", "thanh menu"], code: ["nav", "site-nav", "site-header", "sticky", "aria-current"] },
+        { say: ["bang tin", "bai dang", "bai viet", "post", "trang chu"], code: ["post-1", "post-footer", "table", "page-home", "index.html"] },
+        { say: ["reel", "reels", "video ngan", "tiktok", "youtube"], code: ["reel-feed", "reel-slide", "reel-frame", "iframe", "youtube", "scroll-snap", "IntersectionObserver"] },
+        { say: ["video", "phat video", "chay video", "dang xem", "phat", "dung video"], code: ["iframe", "reel-video", "loadVideo", "unloadVideo", "activate", "IntersectionObserver", "autoplay", "playVideo", "pauseVideo"] },
+        { say: ["cuon", "scroll", "vuot"], code: ["scroll-snap-type", "scroll-snap-align", "scrollIntoView", "overflow"] },
+        { say: ["am thanh", "tieng", "mute", "voice", "loa"], code: ["audio", "reel-sound", "mute", "unMute", "voice"] },
+        { say: ["ho so", "ca nhan", "thanh vien", "profile", "avatar", "anh dai dien"], code: ["member-card", "profile-avatar", "avatar-cell", "profile.html"] },
+        { say: ["gioi thieu", "thong tin web", "thong tin nhom", "about"], code: ["info-table", "about.html"] },
+        { say: ["luu", "nho", "localstorage", "bo nho trinh duyet", "khong mat"], code: ["localStorage", "SiteUtils", "load", "save"] },
+        { say: ["bang", "hang", "o", "cot", "table"], code: ["table", "tr", "td", "colspan"] },
+        { say: ["anh", "hinh", "image"], code: ["img", "avatar", "media", "alt", "src"] },
+        { say: ["bo cuc", "can giua", "xep ngang", "flex", "grid"], code: ["display", "flex", "grid", "justify-content", "align-items", "text-center"] },
+        { say: ["bo goc", "tron", "bo tron"], code: ["border-radius"] },
+        { say: ["do bong", "bong"], code: ["box-shadow", "--shadow"] },
+        { say: ["do rong", "chieu rong", "chieu cao", "kich thuoc"], code: ["width", "height", "max-width", "aspect-ratio"] },
+        { say: ["dien thoai", "man hinh nho", "responsive", "co gian"], code: ["@media", "viewport", "clamp", "max-width"] },
+        { say: ["tro ly", "bot", "chatbot", "ai", "gemini", "mini ai"], code: ["bot-root", "bot-panel", "askGemini", "AIClient", "SourceReader"] },
+        { say: ["chon vung", "che do chon", "giai thich"], code: ["selecting", "selected", "bot-selected", "explainSelection"] },
+        { say: ["thong bao", "toast"], code: ["toast", "is-visible"] },
+        { say: ["su kien", "bam", "click", "nhap chuot"], code: ["addEventListener", "click", "onclick"] },
+        { say: ["bien", "variable", "custom property"], code: ["--bg", "--text", "--accent", "var(--", ":root"] }
+    ],
+
+    // ===== CÂU HỎI GỢI Ý hiện trong khung chat (theo từng trang) =====
+    suggestions: {
+        "*": ["Dự án này dùng những công nghệ gì?", "Dữ liệu được lưu ở đâu?", "Đổi giao diện sáng/tối hoạt động ra sao?"],
+        "index.html": ["Nút Thích hoạt động thế nào?", "Bình luận được lưu ở đâu?"],
+        "reels.html": ["Reels cuộn từng video bằng cách nào?", "Vì sao chỉ video đang xem mới chạy?"],
+        "profile.html": ["Ảnh đại diện được làm tròn bằng CSS nào?", "Thẻ audio hoạt động ra sao?"],
+        "about.html": ["Bảng thông tin nhóm dùng thẻ gì?", "Thuộc tính colspan để làm gì?"]
+    }
+};
+
+// ===== BỔ SUNG CHO PHẦN "GIẢI THÍCH" (trả lời tức thì, không gọi AI) =====
+Object.assign(window.BOT_KNOWLEDGE.tags, {
+    html: "Thẻ gốc, bọc toàn bộ trang web.",
+    head: "Phần khai báo của trang (tiêu đề, file CSS, ...), không hiện ra màn hình.",
+    body: "Phần thân, mọi thứ hiện ra màn hình nằm trong đây.",
+    header: "Phần đầu trang hoặc đầu một khối.",
+    main: "Nội dung chính của trang.",
+    section: "Một khối nội dung có chủ đề riêng.",
+    h3: "Tiêu đề cấp ba.",
+    button: "Nút bấm. Việc xảy ra khi bấm do JavaScript xử lý.",
+    input: "Ô để người dùng nhập chữ.",
+    form: "Biểu mẫu, gom các ô nhập và nút gửi lại với nhau.",
+    i: "Chữ in nghiêng.",
+    link: "Khai báo file bên ngoài cho trang, ở đây là file CSS.",
+    meta: "Thông tin phụ của trang (bảng mã, cách co giãn trên điện thoại).",
+    title: "Tiêu đề trang, hiện trên tab trình duyệt.",
+    script: "Nhúng hoặc chạy mã JavaScript."
+});
+Object.assign(window.BOT_KNOWLEDGE.attrs, {
+    type: "Loại của phần tử. Với button, type=\"button\" nghĩa là bấm không tự gửi biểu mẫu.",
+    "aria-label": "Tên đọc cho người dùng trình đọc màn hình, dùng khi nút chỉ có biểu tượng.",
+    "aria-pressed": "Báo trạng thái nút đang bật hay tắt (true/false). Nút Thích dùng để biết đã thích chưa.",
+    "aria-expanded": "Báo khung liên quan đang mở hay đóng (true/false).",
+    "aria-hidden": "Ẩn phần tử khỏi trình đọc màn hình (thường dùng cho biểu tượng trang trí).",
+    "aria-current": "Đánh dấu mục đang xem, ví dụ tab của trang hiện tại.",
+    placeholder: "Chữ gợi ý mờ trong ô nhập, mất đi khi bắt đầu gõ.",
+    maxlength: "Số ký tự tối đa được gõ vào ô.",
+    loading: "loading=\"lazy\" nghĩa là chỉ tải ảnh khi cuộn gần tới, giúp trang nhẹ hơn.",
+    rel: "Mối quan hệ của liên kết với trang đích (ví dụ noopener để bảo mật).",
+    name: "Tên của ô nhập hoặc tên thông tin của thẻ meta.",
+    lang: "Ngôn ngữ của trang (vi = tiếng Việt).",
+    content: "Giá trị của thẻ meta.",
+    charset: "Bảng mã ký tự (UTF-8 để hiện được tiếng Việt).",
+    hidden: "Ẩn phần tử cho tới khi JavaScript hiện lại.",
+    "data-*": "Thuộc tính dữ liệu do nhóm tự đặt tên, JavaScript đọc bằng dataset.",
+    "data-post-id": "Mã của bài đăng, JavaScript dùng để lưu Thích và Bình luận đúng bài.",
+    "data-likes": "Số lượt thích ban đầu của bài.",
+    "data-shares": "Số lượt chia sẻ ban đầu của bài.",
+    "data-video-id": "Mã video YouTube, JavaScript dùng để ghép thành đường dẫn nhúng."
+});
+
+// Giải thích từng thuộc tính CSS: [tác dụng]
+window.BOT_KNOWLEDGE.cssProps = {
+    display: "Kiểu hiển thị của phần tử (xếp theo khối, theo dòng, flex, grid hoặc ẩn).",
+    position: "Cách định vị: static (mặc định), relative, absolute (so với cha), fixed (so với màn hình), sticky (dính khi cuộn).",
+    top: "Khoảng cách tới cạnh trên.", bottom: "Khoảng cách tới cạnh dưới.", left: "Khoảng cách tới cạnh trái.", right: "Khoảng cách tới cạnh phải.",
+    inset: "Viết gọn của top, right, bottom, left cùng lúc.",
+    "z-index": "Thứ tự chồng lớp, số lớn nằm trên số nhỏ.",
+    width: "Chiều rộng.", height: "Chiều cao.", "min-width": "Chiều rộng tối thiểu.", "min-height": "Chiều cao tối thiểu.",
+    "max-width": "Chiều rộng tối đa, vượt quá thì không nở thêm.",
+    "aspect-ratio": "Tỉ lệ rộng/cao của khung (9 / 16 là khung dọc).",
+    margin: "Khoảng cách BÊN NGOÀI phần tử.", "margin-top": "Khoảng cách ngoài phía trên.", "margin-left": "Khoảng cách ngoài bên trái.",
+    "margin-right": "Khoảng cách ngoài bên phải.", "margin-inline": "Khoảng cách ngoài hai bên trái và phải.",
+    padding: "Khoảng đệm BÊN TRONG phần tử, giữa viền và nội dung.", "padding-inline": "Khoảng đệm trong hai bên trái và phải.",
+    border: "Viền: độ dày, kiểu nét, màu.", "border-top": "Viền cạnh trên.", "border-left": "Viền cạnh trái.", "border-bottom": "Viền cạnh dưới.",
+    "border-color": "Màu viền.", "border-radius": "Bo tròn góc (50% hoặc số đủ lớn sẽ thành hình tròn).",
+    "border-spacing": "Khoảng hở giữa các ô của bảng.",
+    "box-sizing": "border-box: width/height đã tính luôn padding và viền, dễ tính kích thước.",
+    "box-shadow": "Đổ bóng quanh phần tử (lệch ngang, lệch dọc, độ nhòe, màu).",
+    color: "Màu chữ.", background: "Nền (màu hoặc ảnh).", "background-color": "Màu nền.",
+    font: "Viết gọn của kiểu chữ: đậm/nghiêng, cỡ chữ, họ chữ.", "font-size": "Cỡ chữ.", "font-weight": "Độ đậm chữ (400 thường, 700 đậm).",
+    "font-family": "Họ phông chữ, thử lần lượt từ trái sang phải.", "line-height": "Chiều cao mỗi dòng chữ.",
+    "text-align": "Căn chữ theo chiều ngang (left, center, right).", "vertical-align": "Căn theo chiều dọc so với dòng chữ hoặc ô bảng.",
+    "white-space": "Cách xử lý khoảng trắng và xuống dòng (nowrap là không xuống dòng).", "overflow-wrap": "Cho phép bẻ từ dài để không tràn khung.",
+    "list-style": "Kiểu dấu đầu dòng của danh sách (none là bỏ dấu).",
+    "flex-direction": "Hướng xếp của các phần tử con trong flex (row ngang, column dọc).",
+    "flex-wrap": "Cho các phần tử con xuống hàng khi hết chỗ.", flex: "Tỉ lệ co giãn của phần tử trong flex (1 là chiếm hết chỗ còn trống).",
+    "justify-content": "Căn các phần tử con theo CHIỀU CHÍNH (thường là ngang): giữa, sát hai đầu, ...",
+    "align-items": "Căn các phần tử con theo chiều còn lại (thường là dọc).", gap: "Khoảng cách giữa các phần tử con.",
+    "place-items": "Căn giữa theo cả hai chiều trong grid (viết gọn của align-items và justify-items).",
+    overflow: "Phần nội dung tràn khung: hidden (cắt), auto (hiện thanh cuộn khi cần), ...", "overflow-y": "Xử lý phần tràn theo chiều dọc.",
+    "object-fit": "Cách ảnh/video lấp đầy khung (cover là phủ kín và cắt phần thừa).",
+    cursor: "Hình con trỏ chuột khi rê vào (pointer là bàn tay).", "pointer-events": "none: phần tử không nhận chuột, click xuyên qua nó.",
+    opacity: "Độ trong suốt (0 là trong suốt hẳn, 1 là rõ).", transition: "Hiệu ứng chuyển mượt khi một giá trị thay đổi (ví dụ lúc rê chuột).",
+    transform: "Biến đổi hình học: dịch chuyển, xoay, phóng to.", "backdrop-filter": "Làm mờ hoặc đổi màu phần nằm phía sau phần tử.",
+    "-webkit-backdrop-filter": "Bản backdrop-filter dành cho Safari.", clip: "Cắt phần hiển thị (cách cũ, hay dùng để ẩn chữ nhưng vẫn cho trình đọc màn hình).",
+    "scroll-snap-type": "Khi cuộn, tự dừng khớp từng mục (y mandatory: bắt buộc khớp theo chiều dọc).",
+    "scroll-snap-align": "Mỗi mục khớp vào vị trí nào (start là sát đầu).", "scroll-snap-stop": "always: không cho cuộn lướt qua mục này.",
+    "scroll-padding-top": "Chừa khoảng trên khi cuộn tới (để không bị thanh menu ghim che).", "scroll-behavior": "smooth: cuộn mượt.",
+    "overscroll-behavior": "Không cho cuộn lan sang trang bên dưới khi chạm cuối.", "scrollbar-width": "Độ dày thanh cuộn (none là ẩn).",
+    "--bg": "Biến màu nền trang.", "--text": "Biến màu chữ.", "--link": "Biến màu liên kết.", "--accent": "Biến màu nhấn (nút, điểm nổi bật).",
+    "--surface": "Biến màu nền của khung/thẻ.", "--border": "Biến màu viền.", "--shadow": "Biến màu bóng đổ.", "--header-height": "Biến chiều cao thanh đầu trang."
+};
+
+// Giải thích giá trị CSS thường gặp: [thuộc tính][giá trị] -> ý nghĩa
+window.BOT_KNOWLEDGE.cssValues = {
+    display: { flex: "xếp các phần tử con thành hàng ngang linh hoạt", grid: "chia thành lưới hàng và cột", block: "chiếm trọn một dòng", "inline-block": "nằm trên dòng chữ nhưng đặt được kích thước", inline: "nằm trên dòng chữ", none: "ẩn hoàn toàn", "inline-flex": "flex nhưng nằm trên dòng chữ" },
+    position: { sticky: "cuộn tới thì dính lại, không trôi đi", fixed: "cố định trên màn hình", relative: "làm mốc để phần tử con absolute bám theo", absolute: "đặt theo phần tử cha gần nhất có position" },
+    "justify-content": { center: "căn giữa", "space-between": "dạt hai đầu, chia đều khoảng giữa", "space-around": "chia đều khoảng trống", "flex-end": "dồn về cuối", "flex-start": "dồn về đầu" },
+    "align-items": { center: "căn giữa theo chiều dọc", stretch: "kéo giãn bằng nhau", "flex-start": "dồn lên đầu", "flex-end": "dồn xuống cuối" },
+    "text-align": { center: "căn giữa", right: "căn phải", left: "căn trái", justify: "căn đều hai bên" },
+    "object-fit": { cover: "phủ kín khung, cắt phần thừa", contain: "hiện trọn, có thể chừa khoảng trống" },
+    cursor: { pointer: "hiện bàn tay, báo hiệu bấm được" },
+    overflow: { hidden: "cắt bỏ phần tràn", auto: "hiện thanh cuộn khi cần", scroll: "luôn có thanh cuộn" },
+    "flex-direction": { column: "xếp dọc từ trên xuống", row: "xếp ngang" },
+    "white-space": { nowrap: "không xuống dòng" },
+    "pointer-events": { none: "bỏ qua chuột" }
+};
+
+// ===== TÓM TẮT NGẮN CHO AI: AI chỉ cần hiểu sơ về dự án, không đọc mã nguồn =====
+window.BOT_KNOWLEDGE.project.brief =
+    "Dự án: website mô phỏng mạng xã hội của Nhóm 5 (lớp 12A2, THPT Lê Thành Phương), môn Tin học. Chỉ dùng HTML, CSS, JavaScript thuần, không framework, không máy chủ hay cơ sở dữ liệu. " +
+    "Dữ liệu người dùng (thích, bình luận, chia sẻ, giao diện, cỡ chữ) lưu bằng localStorage nên chỉ nằm trên máy người xem.\n" +
+    "Các trang: index.html (Bảng tin: 20 bài ảnh/video, mỗi bài là một thẻ table), reels.html (18 video YouTube nhúng bằng iframe, cuộn kiểu TikTok), profile.html (hồ sơ 6 thành viên, có thẻ audio giọng nói), about.html (giới thiệu dự án, bảng thông tin nhóm).\n" +
+    "Các file: css/style.css (bố cục, thẻ bài đăng, reels, hồ sơ), css/theme.css (biến màu cho 4 giao diện sáng, dịu, tối vừa, tối), js/theme.js (thanh đổi giao diện, cỡ chữ, toàn màn hình), js/feed.js (Thích, Bình luận, Trả lời, Chia sẻ), " +
+    "js/reels.js (chỉ video đang xem mới nạp iframe, dùng IntersectionObserver), js/utils.js (hàm dùng chung), và bot.js, ai-client.js, source-reader.js, knowledge.js là của trợ lý AI này.\n" +
+    "Cách hoạt động chính: đổi giao diện = đổi thuộc tính data-theme trên thẻ html, CSS dùng var(--biến màu). Reels dùng scroll-snap-type: y mandatory để mỗi lần cuộn dừng đúng một video. " +
+    "Nút Thích/Bình luận/Chia sẻ do feed.js gắn sự kiện click rồi ghi vào localStorage. Trợ lý AI: chọn vùng rồi bấm Giải thích thì trả lời ngay từ kho có sẵn, câu hỏi tự do thì hỏi Gemini.";
