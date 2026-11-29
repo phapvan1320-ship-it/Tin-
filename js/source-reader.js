@@ -798,7 +798,6 @@ window.SourceReader = (function () {
         }
         const c = el.cloneNode(true);
         [c].concat([...c.querySelectorAll("*")]).forEach((n) => {
-            n.classList.remove("bot-hover"); n.classList.remove("bot-selected");
             if (n.getAttribute("class") === "") n.removeAttribute("class");
         });
         const pretty = c.outerHTML.replace(/></g, ">\n<");
@@ -972,7 +971,7 @@ window.SourceReader = (function () {
         partsOf(el).slice(1, 14).forEach((it) => {
             try { cssFor(it.el).forEach((r) => { if (!mine.has(r.selector) && !r.media && !r.note && /[.#]/.test(r.selector)) childSel.add(r.selector); }); } catch (e) {}
         });
-        if (childSel.size) out.push("Các thẻ con bên trong còn có CSS riêng: " + [...childSel].slice(0, 6).map((x) => "`" + x + "`").join(", ") + (childSel.size > 6 ? "…" : "") + ". Chọn từng thẻ con rồi bấm Giải thích để xem chi tiết.");
+        if (childSel.size) out.push("Các thẻ con bên trong còn có CSS riêng: " + [...childSel].slice(0, 6).map((x) => "`" + x + "`").join(", ") + (childSel.size > 6 ? "…" : "") + ". Chọn riêng từng thẻ con để xem chi tiết.");
         return out;
     }
 
@@ -999,7 +998,7 @@ window.SourceReader = (function () {
         elements.slice(0, MAX_REGIONS).forEach((el, i) => {
             try { out.push(explainOne(el, i, elements.length)); } catch (e) { out.push("Vùng " + (i + 1) + ": chưa đọc được (" + e.message + ")."); }
         });
-        if (elements.length > MAX_REGIONS) out.push("Còn " + (elements.length - MAX_REGIONS) + " vùng nữa chưa giải thích. Hãy bỏ chọn bớt rồi bấm Giải thích lại.");
+        if (elements.length > MAX_REGIONS) out.push("Còn " + (elements.length - MAX_REGIONS) + " vùng nữa chưa giải thích. Hãy chọn từng thẻ một.");
         return out.join("\n\n━━━━━━━━━━\n\n");
     }
 
@@ -1031,15 +1030,710 @@ window.SourceReader = (function () {
         return lines.join("\n").trim();
     }
 
-    // ---------- CÂU HỎI CHO THẺ ĐANG CHỌN (bot.js hiện thành các nút) ----------
-    // Trả về [{ tab, id, label, answer }]; tab: "what" | "look" | "do" | "edit". answer là chuỗi hoặc hàm trả chuỗi.
-    // Nút nào không có dữ liệu thì KHÔNG đưa vào danh sách. Hiện mới có "Đây là gì"; các nút còn lại làm ở bước sau.
+    // ---------- 12. CÂU HỎI CHO THẺ ĐANG CHỌN (bot.js hiện thành các nút) ----------
+    // questionsFor(el) trả về [{ tab, id, label, answer }]; tab: "what" | "look" | "do" | "edit".
+    // answer là chuỗi, hoặc hàm trả chuỗi (dùng cho "Xem mã" cho nhẹ). Nút nào KHÔNG có dữ liệu thì không đưa vào danh sách.
+    // Mọi câu trả lời: 1-3 câu, tiếng thường, tên thuộc tính để trong dấu `. Không bao giờ viết "không có...".
+    const hasSource = () => (sourceMode === "live" || sourceMode === "bundle") && !!files[currentPage()];
+    const bt = (s) => "`" + s + "`";
+    const clip = (s, n) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
+    const px = (n) => (Math.round(n * 10) / 10) + "px";
+    const kv = (name, value) => bt(name + ": " + clip(String(value).replace(/\s+/g, " ").trim(), 46));
+    const where = (r) => bt(r.file) + " dòng " + r.line + (r.endLine > r.line ? "-" + r.endLine : "");
+
+    // Thuộc tính CSS do nhóm khai báo cho thẻ này (bỏ :hover, ::before và @media; style="..." thắng file CSS)
+    function declaredOf(el) {
+        const map = new Map();
+        try {
+            cssFor(el).forEach((rule) => {
+                if (rule.note || rule.media) return;
+                declsOf(rule.text).forEach((d) => map.set(d.name, { name: d.name, value: d.value, rule }));
+            });
+        } catch (e) {}
+        const inline = el.getAttribute("style");
+        if (inline) declsOf("{" + inline + "}").forEach((d) => map.set(d.name, { name: d.name, value: d.value, rule: null }));
+        return map;
+    }
+    const firstDecl = (map, names) => { for (const n of names) if (map.has(n)) return map.get(n); return null; };
+    const anyDecl = (map, re) => [...map.values()].filter((e) => re.test(e.name));
+
+    // ----- màu: rgb -> tên tiếng Việt -----
+    function parseRgb(str) {
+        const m = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)/.exec(str || "");
+        if (!m) return null;
+        const a = m[4] === undefined ? 1 : (/%$/.test(m[4]) ? parseFloat(m[4]) / 100 : parseFloat(m[4]));
+        return { r: +m[1], g: +m[2], b: +m[3], a };
+    }
+    const toHex = (c) => "#" + [c.r, c.g, c.b].map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
+    function colorName(c) {
+        if (c.a === 0) return "trong suốt";
+        const r = c.r / 255, g = c.g / 255, b = c.b / 255;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
+        let h = 0, s = 0;
+        if (d > 0) {
+            s = d / (1 - Math.abs(2 * l - 1));
+            if (max === r) h = ((g - b) / d) % 6; else if (max === g) h = (b - r) / d + 2; else h = (r - g) / d + 4;
+            h *= 60; if (h < 0) h += 360;
+        }
+        let name;
+        if (l > 0.94 && d < 0.03) name = "trắng";
+        else if (l < 0.1) name = "đen";
+        else if (s < 0.12) name = l > 0.72 ? "xám nhạt" : l < 0.3 ? "xám đậm" : "xám";
+        else {
+            let base;
+            if (h < 15 || h >= 345) base = l > 0.75 ? "hồng" : "đỏ";
+            else if (h < 45) base = l < 0.42 ? "nâu" : "cam";
+            else if (h < 65) base = l < 0.36 ? "nâu" : "vàng";
+            else if (h < 165) base = "xanh lá";
+            else if (h < 255) base = "xanh dương";
+            else if (h < 290) base = "tím";
+            else base = "hồng";
+            name = base === "nâu" ? base : base + (l > 0.9 ? " rất nhạt" : l > 0.78 ? " nhạt" : l < 0.28 ? " đậm" : "");
+        }
+        return name + (c.a < 1 ? " (hơi trong suốt)" : "");
+    }
+    function colorText(css) {
+        const c = parseRgb(css);
+        return c ? "**" + colorName(c) + "** (" + bt(toHex(c)) + ")" : bt(css);
+    }
+
+    // Giá trị có var(--x) thì nêu thêm giá trị thật đang hiển thị
+    const usesVar = (v) => /var\(\s*--/.test(v);
+    const MEANING = (name) => CSS_VI[name] || firstSentence(((knowledge.cssProps || {})[name]) || "").replace(/\.$/, "");
+
+    // ----- trích mã JavaScript liên quan tới thẻ -----
+    const CREATE_RE = /createElement|innerHTML|insertAdjacentHTML|cloneNode|createTextNode|\.append\(|appendChild/;
+
+    function indentOf(s) { return /^[ \t]*/.exec(s)[0].length; }
+
+    // Hàm bao quanh một dòng + sự kiện (nếu dòng nằm trong addEventListener)
+    function enclosingOf(file, idx) {
+        let fn = "", ev = "";
+        const own = /addEventListener\(\s*["'](\w+)["']/.exec(file.lines[idx]);
+        if (own) ev = own[1];
+        let limit = indentOf(file.lines[idx]) + (own ? 1 : 0);
+        for (let i = idx - 1; i >= 0 && !fn; i--) {
+            const t = file.lines[i];
+            if (!t.trim()) continue;
+            const n = indentOf(t);
+            if (n >= limit) continue;
+            limit = n;
+            let m;
+            if (!ev && (m = /addEventListener\(\s*["'](\w+)["']/.exec(t))) ev = m[1];
+            if ((m = /function\s+(\w+)\s*\(/.exec(t)) || (m = /(?:const|let|var)\s+(\w+)\s*=\s*(?:async\s*)?(?:function\b|\([^)]*\)\s*=>|\w+\s*=>)/.exec(t))) fn = m[1];
+        }
+        return { fn, ev };
+    }
+
+    // Dòng tạo thẻ (createElement("li")...) nằm ngay phía trên một dòng gán class
+    function findCreateLine(file, idx, tag) {
+        const re = new RegExp("createElement\\(\\s*[\"']" + tag + "[\"']|innerHTML|insertAdjacentHTML");
+        for (let i = idx; i >= Math.max(0, idx - 25); i--) if (re.test(file.lines[i])) return i;
+        return -1;
+    }
+    function nearCreate(file, idx) {
+        for (let i = Math.max(0, idx - 15); i <= Math.min(file.lines.length - 1, idx + 15); i++) if (CREATE_RE.test(file.lines[i])) return true;
+        return false;
+    }
+
+    // Các dòng JS nhắc tới thẻ, xếp: bộ xử lý sự kiện > dòng nằm trong sự kiện > dòng tạo thẻ > nhắc tới thông thường
+    function jsInfo(el) {
+        let refs = [];
+        try { refs = jsRefs(el, 60); } catch (e) {}
+        const stable = refs.filter((r) => !/^is-/.test(r.token));        // class trạng thái (is-liked, is-selected...) do JS bật/tắt, dễ khớp nhầm chỗ khác
+        if (stable.length) refs = stable;
+        [...el.attributes].filter((a) => /^data-/.test(a.name)).forEach((a) => {
+            const camel = a.name.slice(5).replace(/-(\w)/g, (m, c) => c.toUpperCase());
+            Object.keys(files).filter((f) => /\.js$/.test(f) && !BOT_FILE.test(f)).forEach((f) => files[f].lines.forEach((text, i) => {
+                if (text.indexOf("dataset." + camel) >= 0 && !refs.some((r) => r.file === f && r.line === i + 1)) refs.push({ file: f, line: i + 1, text: text.trim(), token: a.name });
+            }));
+        });
+        const out = [], seen = new Set();
+        const push = (file, line, kind) => {
+            const k = file + ":" + line;
+            if (seen.has(k)) return;
+            seen.add(k);
+            const f = files[file], en = enclosingOf(f, line - 1);
+            out.push({ file, line, text: f.lines[line - 1].trim(), kind, fn: en.fn, ev: en.ev });
+        };
+        refs.forEach((r) => {
+            const f = files[r.file];
+            if (/addEventListener|\.on[a-z]+\s*=/.test(r.text)) { push(r.file, r.line, "handler"); return; }
+            const m = /(?:const|let|var)\s+(\w+)\s*=/.exec(r.text);
+            if (m) {
+                const re = new RegExp("\\b" + m[1] + "\\.(?:addEventListener|on[a-z]+\\s*=)");
+                f.lines.forEach((t, i) => { if (re.test(t)) push(r.file, i + 1, "handler"); });
+            }
+            const makes = CREATE_RE.test(r.text) || (/\.className\s*=|classList\.add\(/.test(r.text) && nearCreate(f, r.line - 1));
+            push(r.file, r.line, makes ? "create" : "ref");
+        });
+        const rank = (x) => x.kind === "handler" ? 0 : (x.kind === "ref" && x.ev) ? 1 : x.kind === "create" ? 2 : 3;
+        return out.map((x, i) => ({ x, i })).sort((a, b) => rank(a.x) - rank(b.x) || a.i - b.i).map((o) => o.x);
+    }
+
+    function codeBlock(lang, lines) { return "```" + lang + "\n" + lines.join("\n") + "\n```"; }
+    function jsSpot(r) { return bt(r.file) + " dòng " + r.line + (r.fn ? ", trong hàm " + bt(r.fn) : "") + (r.ev ? ", khi sự kiện " + bt(r.ev) + " xảy ra" : ""); }
+
+    // ----- Tab "Là gì" -----
+    function originAnswer(el) {
+        if (!hasSource()) return null;
+        let loc = null;
+        try { loc = locate(el); } catch (e) {}
+        if (loc) return "Có sẵn trong file " + bt(loc.file) + " dòng " + loc.line + ", mở trang là thấy.";
+        const made = jsInfo(el).filter((r) => r.kind === "create");
+        let s = "Thẻ này do JavaScript tạo: trang mở ra chưa có, JavaScript thêm vào sau (ví dụ khi bấm nút hoặc gửi bình luận).";
+        if (made.length) {
+            const r = made[0], f = files[r.file];
+            const ci = findCreateLine(f, r.line - 1, el.localName);
+            const line = ci >= 0 ? ci + 1 : r.line;
+            const en = enclosingOf(f, line - 1);
+            s += " Mã tạo nó nằm ở " + bt(r.file) + " dòng " + line + (en.fn ? ", trong hàm " + bt(en.fn) : "") + ": " + bt(clip(f.lines[line - 1].trim(), 80));
+        }
+        return s;
+    }
+
+    // ----- Tab "Trông thế nào" -----
+    function sizeAnswer(el, dm) {
+        const r = el.getBoundingClientRect();
+        let s = "Rộng " + px(r.width) + ", cao " + px(r.height) + " (đo thật bằng " + bt("getBoundingClientRect") + "). ";
+        const w = ["width", "max-width", "min-width"].map((n) => dm.get(n)).filter(Boolean);
+        const h = ["height", "min-height", "max-height"].map((n) => dm.get(n)).filter(Boolean);
+        const ar = dm.get("aspect-ratio");
+        const wa = el.getAttribute("width"), ha = el.getAttribute("height");
+        s += w.length ? "Chiều rộng đặt bằng " + w.map((d) => kv(d.name, d.value)).join(", ") + ". "
+            : wa ? "Chiều rộng đặt bằng thuộc tính " + bt("width=\"" + wa + "\"") + ". " : "Chiều rộng tự theo khung ngoài. ";
+        s += h.length ? "Chiều cao đặt bằng " + h.map((d) => kv(d.name, d.value)).join(", ") + "."
+            : ar ? "Chiều cao suy ra từ " + kv(ar.name, ar.value) + "."
+            : ha ? "Chiều cao đặt bằng thuộc tính " + bt("height=\"" + ha + "\"") + "." : "Chiều cao tự động theo nội dung.";
+        return s;
+    }
+
+    const hasOwnText = (el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim());
+    const isTextual = (el) => hasOwnText(el) || /^(input|textarea|select)$/.test(el.localName);
+
+    function fontAnswer(el, dm, cs) {
+        const wnum = parseInt(cs.fontWeight, 10) || 400;
+        const family = cs.fontFamily.split(",")[0].replace(/["']/g, "").trim();
+        const s1 = "Cỡ chữ thật **" + cs.fontSize + "**: " + (dm.get("font-size") ? kv("font-size", dm.get("font-size").value) : bt("font-size") + " thừa hưởng từ khung ngoài") +
+            "; độ đậm **" + cs.fontWeight + "** (" + (wnum >= 600 ? "đậm" : "thường") + "): " + (dm.get("font-weight") ? kv("font-weight", dm.get("font-weight").value) : bt("font-weight") + (/^(h[1-6]|b|strong|th)$/.test(el.localName) ? " là mặc định của thẻ này" : " thừa hưởng từ khung ngoài")) + ".";
+        const s2 = "Kiểu chữ " + (cs.fontStyle === "italic" ? "**nghiêng**" : "**thường**") + ": " + (dm.get("font-style") ? kv("font-style", dm.get("font-style").value) : bt("font-style") + " thừa hưởng từ khung ngoài") +
+            "; họ chữ **" + family + "**: " + (dm.get("font-family") ? kv("font-family", dm.get("font-family").value) : bt("font-family") + " thừa hưởng từ khung ngoài") + ".";
+        return s1 + " " + s2;
+    }
+
+    function textColorAnswer(el, dm, cs) {
+        const d = dm.get("color");
+        return "Chữ màu " + colorText(cs.color) + (d ? " đặt bằng " + kv("color", d.value) + (usesVar(d.value) ? " (biến màu lấy từ " + bt("css/theme.css") + ")" : "") + "." : ", thừa hưởng từ khung ngoài (" + bt("color") + " của thẻ cha).");
+    }
+
+    function bgAnswer(el, dm, cs) {
+        const decls = anyDecl(dm, /^background/);
+        if (!decls.length) return null;
+        const c = parseRgb(cs.backgroundColor), hasColor = c && c.a > 0, img = cs.backgroundImage;
+        const hasImg = img && img !== "none";
+        if (!hasColor && !hasImg) return null;
+        const main = dm.get("background") || dm.get("background-color") || decls[0];
+        let what;
+        if (hasImg) what = /gradient/.test(img) ? "**dải màu chuyển** (gradient)" : "**hình ảnh**" + (hasColor ? " trên nền " + colorText(cs.backgroundColor) : "");
+        else what = colorText(cs.backgroundColor);
+        return "Nền là " + what + ", đặt bằng " + kv(main.name, main.value) + (usesVar(main.value) ? " (biến màu lấy từ " + bt("css/theme.css") + ", đổi theo giao diện)." : ".");
+    }
+
+    function borderLines(el, dm, cs) {
+        const lines = [];
+        const bd = anyDecl(dm, /^border(?!-(radius|spacing|collapse|image)|-top-(left|right)|-bottom-(left|right))/);
+        if (bd.length) {
+            const sides = ["top", "right", "bottom", "left"].filter((s) => parseFloat(cs["border" + s[0].toUpperCase() + s.slice(1) + "Width"]) > 0 && cs["border" + s[0].toUpperCase() + s.slice(1) + "Style"] !== "none");
+            if (sides.length) {
+                const S = sides[0][0].toUpperCase() + sides[0].slice(1);
+                const vi = { top: "trên", right: "phải", bottom: "dưới", left: "trái" };
+                const style = { solid: "nét liền", dashed: "nét đứt", dotted: "nét chấm", double: "nét đôi" }[cs["border" + S + "Style"]] || cs["border" + S + "Style"];
+                lines.push("Viền dày **" + cs["border" + S + "Width"] + "**, " + style + ", màu " + colorText(cs["border" + S + "Color"]) +
+                    (sides.length < 4 ? ", chỉ ở cạnh " + sides.map((x) => vi[x]).join(", ") : "") + " (" + kv(bd[bd.length - 1].name, bd[bd.length - 1].value) + ").");
+            }
+        }
+        const rad = anyDecl(dm, /^border(-\w+)*-radius$/);
+        if (rad.length) {
+            const real = cs.borderTopLeftRadius;
+            const num = parseFloat(real) || 0, r = el.getBoundingClientRect();
+            const round = /%/.test(real) ? num >= 50 : num >= Math.min(r.width, r.height) / 2 - 0.5 && num > 0;
+            if (num > 0) lines.push("Bo góc **" + real + "**" + (round ? " (bo tròn hẳn)" : "") + " (" + kv(rad[0].name, rad[0].value) + ").");
+        }
+        const sh = dm.get("box-shadow");
+        if (sh && cs.boxShadow && cs.boxShadow !== "none") {
+            const col = /rgba?\([^)]*\)/.exec(cs.boxShadow), nums = (cs.boxShadow.replace(/rgba?\([^)]*\)/, "").match(/-?[\d.]+px/g) || []);
+            const down = parseFloat(nums[1]) || 0, blur = parseFloat(nums[2]) || 0;
+            lines.push("Đổ bóng" + (col ? " màu " + colorText(col[0]) : "") + (nums.length ? ", lệch xuống " + px(down) + ", nhòe " + px(blur) : "") + " (" + kv("box-shadow", sh.value) + ").");
+        }
+        return lines;
+    }
+
+    function marginAuto(dm) {
+        const mi = dm.get("margin-inline");
+        if (mi && /\bauto\b/.test(mi.value)) return mi;
+        const ml = dm.get("margin-left"), mr = dm.get("margin-right");
+        if (ml && mr && /auto/.test(ml.value) && /auto/.test(mr.value)) return ml;
+        const m = dm.get("margin");
+        if (m && !usesVar(m.value)) {
+            const t = m.value.trim().split(/\s+/);
+            if ((t.length === 1 && t[0] === "auto") || (t.length >= 2 && t[1] === "auto" && (t.length < 4 || t[3] === "auto"))) return m;
+        }
+        return null;
+    }
+
+    function layoutAnswer(el, dm, cs) {
+        const disp = dm.get("display"), flexy = disp && /^(inline-)?flex$/.test(disp.value.trim()), grid = disp && /^(inline-)?grid$/.test(disp.value.trim());
+        const jc = dm.get("justify-content"), ai = dm.get("align-items"), gap = firstDecl(dm, ["gap", "column-gap", "row-gap"]);
+        const ta = dm.get("text-align"), auto = marginAuto(dm);
+        if (!flexy && !grid && !jc && !ai && !gap && !ta && !auto) return null;
+        const lines = [];
+        const col = flexy && /column/.test(cs.flexDirection);
+        if (flexy) lines.push("Các phần bên trong xếp thành " + (col ? "**cột dọc**" : "**hàng ngang**") + " (" + kv("display", disp.value) + (dm.get("flex-direction") ? ", " + kv("flex-direction", dm.get("flex-direction").value) : "") + ").");
+        else if (grid) {
+            const cols = (cs.gridTemplateColumns || "").split(/\s+/).filter((x) => x && x !== "none").length;
+            lines.push("Các phần bên trong xếp thành **lưới**" + (cols ? " " + cols + " cột" : "") + " (" + kv("display", disp.value) + (dm.get("grid-template-columns") ? ", " + kv("grid-template-columns", dm.get("grid-template-columns").value) : "") + ").");
+        }
+        // justify-content và align-items đi cùng nhau: một cái lo chiều ngang, một cái lo chiều dọc (đảo lại khi xếp cột)
+        const jAxis = col ? "dọc" : "ngang", aAxis = col ? "ngang" : "dọc";
+        const jc0 = jc && jc.value.trim(), ai0 = ai && ai.value.trim();
+        if (jc0 === "center" && ai0 === "center") {
+            lines.push("Nội dung được **căn giữa cả ngang lẫn dọc** nhờ hai thuộc tính đi cùng: " + kv("justify-content", "center") + " (căn giữa " + jAxis + ") và " + kv("align-items", "center") + " (căn giữa " + aAxis + ").");
+        } else {
+            const one = (d, axis, other, otherAxis) => {
+                const v = d.value.trim(), nice = ((knowledge.cssValues || {})[d.name] || {})[v];
+                if (v === "center") return "Căn giữa theo chiều " + axis + " (" + kv(d.name, v) + "); muốn căn giữa cả chiều " + otherAxis + " thì cần thêm " + bt(other + ": center") + ".";
+                return "Căn theo chiều " + axis + " (" + kv(d.name, v) + (nice && d.name === "justify-content" ? ": " + nice : "") + ").";
+            };
+            if (jc) lines.push(one(jc, jAxis, "align-items", aAxis));
+            if (ai) lines.push(one(ai, aAxis, "justify-content", jAxis));
+        }
+        const extra = [];
+        if (gap) extra.push("khoảng cách giữa các phần " + kv(gap.name, gap.value));
+        if (ta) extra.push("chữ " + (({ center: "căn giữa", right: "căn phải", left: "căn trái", justify: "căn đều hai bên" })[ta.value.trim()] || "căn theo") + " (" + kv("text-align", ta.value) + ")");
+        if (auto) extra.push("khối tự căn giữa ngang nhờ " + kv(auto.name, auto.value));
+        if (extra.length) lines.push(extra.join("; ").replace(/^./, (c) => c.toUpperCase()) + ".");
+        return lines.join(" ");
+    }
+
+    function positionAnswer(el, dm, cs) {
+        const p = dm.get("position");
+        const v = p && p.value.trim();
+        if (!/^(fixed|sticky|absolute)$/.test(v || "") || cs.position !== v) return null;
+        const mean = { fixed: "đứng yên trên màn hình khi cuộn trang", sticky: "cuộn tới thì dính lại, không trôi đi nữa", absolute: "được đặt đè lên, tính vị trí theo khung cha gần nhất có `position`" }[v];
+        const at = ["top", "right", "bottom", "left", "inset"].map((n) => dm.get(n)).filter(Boolean).map((d) => kv(d.name, d.value));
+        const z = dm.get("z-index");
+        return "Vị trí đặc biệt: **" + mean + "** (" + kv("position", v) + ")." + (at.length ? " Đặt tại " + at.join(", ") + "." : "") + (z ? " Lớp chồng " + kv("z-index", z.value) + " (số lớn nằm trên)." : "");
+    }
+
+    function mediaAnswer(el) {
+        let rules = [];
+        try { rules = cssFor(el).filter((r) => r.media && !r.note); } catch (e) {}
+        const out = [];
+        rules.slice(0, 3).forEach((r) => {
+            const m = /@media\s*([^@]*)/.exec(r.media);
+            if (!m) return;
+            const cond = m[1].trim();
+            let desc = bt("@media " + cond);
+            const mm = /^\(\s*(max|min)-(width|height)\s*:\s*([\d.]+)(rem|em|px)\s*\)$/.exec(cond);
+            if (mm) {
+                const n = parseFloat(mm[3]), pxv = mm[4] === "px" ? n : n * 16;      // @media tính rem theo cỡ chữ gốc của trình duyệt (16px)
+                desc = "màn hình " + (mm[2] === "width" ? "rộng" : "cao") + " " + (mm[1] === "max" ? "tối đa " : "tối thiểu ") + mm[3] + mm[4] + (mm[4] === "px" ? "" : " (~" + Math.round(pxv) + "px)");
+            }
+            let on = false;
+            try { on = window.matchMedia(cond).matches; } catch (e) {}
+            const ds = declsOf(r.text).slice(0, 4).map((d) => kv(d.name, d.value) + (MEANING(d.name) ? " — " + MEANING(d.name) : ""));
+            if (!ds.length) return;
+            out.push("Khi " + desc + ": " + ds.join("; ") + ". Hiện " + (on ? "**đang áp dụng**" : "**chưa áp dụng**") + " ở cỡ màn hình này (" + where(r) + ").");
+        });
+        return out.length ? out.join("\n\n") : null;
+    }
+
+    // ----- Tab "Làm gì" -----
+    // Đoạn mã của một hàm xử lý: từ dòng mở tới khi ngoặc ( { đóng hết (tối đa 14 dòng). Dòng nhắc thường thì chỉ lấy đúng dòng đó.
+    function blockAt(file, idx, whole) {
+        if (!whole) return [file.lines[idx]];
+        const strip = (s) => s.replace(/(["'`])(?:\\.|(?!\1).)*\1/g, "").replace(/\/\/.*$/, "");
+        const out = [];
+        let bal = 0;
+        for (let i = idx; i < file.lines.length && out.length < 14; i++) {
+            out.push(file.lines[i]);
+            const s = strip(file.lines[i]);
+            bal += (s.match(/[({\[]/g) || []).length - (s.match(/[)}\]]/g) || []).length;
+            if (bal <= 0) break;
+        }
+        return out;
+    }
+
+    function jsAnswer(el, buttonLike) {
+        const info = jsInfo(el);
+        if (!info.length) return null;
+        const main = info[0], f = files[main.file];
+        const lead = main.kind === "handler" || main.ev
+            ? (buttonLike ? "Bấm vào thì chạy mã ở " : "JavaScript xử lý thẻ này ở ")
+            : (buttonLike ? "JavaScript nhắc tới nút này ở " : "JavaScript điều khiển thẻ này ở ");
+        let s = lead + jsSpot(main) + ".";
+        s += "\n\n" + codeBlock("js", dedent(blockAt(f, main.line - 1, main.kind === "handler" || !!main.ev)));
+        const more = info.slice(1, 3).map((r) => bt(r.file) + " dòng " + r.line + (r.fn ? " (hàm " + bt(r.fn) + ")" : ""));
+        if (more.length) s += "\n\nCòn nhắc tới ở: " + more.join(", ") + (info.length > 3 ? " và " + (info.length - 3) + " chỗ khác." : ".");
+        return s;
+    }
+
+    function linkAnswer(el) {
+        const href = el.getAttribute("href");
+        if (href === null) return null;
+        let s;
+        if (href.charAt(0) === "#") {
+            const target = href.length > 1 ? document.getElementById(href.slice(1)) : null;
+            s = href === "#" ? "Bấm vào chỉ nhảy lên đầu trang (" + kv("href", href) + ")." : "Bấm vào thì **nhảy trong trang** tới phần tử " + bt(href) + (target ? " (một " + knowledge.nameOf(target).name + ")" : "") + " (" + kv("href", href) + ").";
+        } else if (/^(https?:)?\/\//i.test(href)) {
+            let host = href;
+            try { host = new URL(href, location.href).host; } catch (e) {}
+            s = "Bấm vào thì **mở trang web ngoài** " + bt(host) + " (" + kv("href", href) + ").";
+        } else if (/^mailto:/i.test(href)) s = "Bấm vào thì mở ứng dụng thư để gửi tới " + bt(href.slice(7)) + " (" + kv("href", href) + ").";
+        else if (/^tel:/i.test(href)) s = "Bấm vào thì gọi số " + bt(href.slice(4)) + " (" + kv("href", href) + ").";
+        else if (/\.html?(#|\?|$)/i.test(href)) {
+            const [file, frag] = href.split("#");
+            s = "Bấm vào thì **chuyển sang trang** " + bt(file) + (frag ? ", tới vị trí " + bt("#" + frag) : "") + " (" + kv("href", href) + ").";
+        } else s = "Bấm vào thì mở hoặc tải " + bt(href) + " (" + kv("href", href) + ").";
+        if (el.getAttribute("target") === "_blank") s += " Mở trong **tab mới** (" + kv("target", "_blank") + ").";
+        return s;
+    }
+
+    function hoverAnswer(el) {
+        let rules = [];
+        try { rules = cssFor(el).filter((r) => /:hover/.test(r.selector) && !r.media); } catch (e) {}
+        if (!rules.length) return null;
+        const map = new Map();
+        rules.forEach((r) => declsOf(r.text).forEach((d) => map.set(d.name, d)));
+        const decls = [...map.values()].slice(0, 5);
+        if (!decls.length) return null;
+        let s = "Khi rê chuột vào thì đổi: " + decls.map((d) => kv(d.name, d.value) + (MEANING(d.name) ? " (" + MEANING(d.name) + ")" : "")).join("; ") + " (" + where(rules[0]) + ").";
+        const tr = declaredOf(el).get("transition");
+        if (tr) s += " Đổi mượt, không giật nhờ " + kv("transition", tr.value) + ".";
+        return s;
+    }
+
+    function ariaStateAnswer(el) {
+        const out = [];
+        const p = el.getAttribute("aria-pressed"), x = el.getAttribute("aria-expanded");
+        if (p !== null) out.push("Nút bật/tắt: " + bt("aria-pressed=\"" + p + "\"") + " nghĩa là hiện đang **" + (p === "true" ? "bật" : "tắt") + "**. JavaScript đổi giá trị này mỗi lần bấm.");
+        if (x !== null) out.push("Khối mở/đóng: " + bt("aria-expanded=\"" + x + "\"") + " nghĩa là phần liên quan hiện đang **" + (x === "true" ? "mở" : "đóng") + "**.");
+        return out.length ? out.join(" ") : null;
+    }
+
+    function labelStateAnswer(el) {
+        const out = [];
+        const al = el.getAttribute("aria-label");
+        if (al) out.push("Tên đọc cho người dùng trình đọc màn hình: “" + al + "” (" + bt("aria-label") + ").");
+        if (el.hasAttribute("disabled")) out.push("Đang **bị khóa**, bấm không được (" + bt("disabled") + ").");
+        return out.length ? out.join(" ") : null;
+    }
+
+    function inputAnswer(el) {
+        const tag = el.localName;
+        if (!/^(input|textarea|select)$/.test(tag)) return null;
+        const n = knowledge.nameOf(el);
+        if (n.type === "hidden") return null;
+        const bits = [];
+        if (tag === "input") bits.push("Đây là " + n.name + " (" + bt("type=\"" + n.type + "\"") + ")");
+        else if (tag === "select") bits.push("Đây là " + n.name + " với " + el.options.length + " lựa chọn");
+        else bits.push("Đây là " + n.name);
+        const ml = el.getAttribute("maxlength"), ph = el.getAttribute("placeholder");
+        if (ml) bits.push("gõ tối đa " + ml + " ký tự (" + bt("maxlength=\"" + ml + "\"") + ")");
+        if (ph) bits.push("chữ gợi ý mờ “" + ph + "” (" + bt("placeholder") + ")");
+        if (el.hasAttribute("required")) bits.push("**bắt buộc** điền (" + bt("required") + ")");
+        return bits.join(", ") + ".";
+    }
+
+    function formAnswer(el) {
+        if (el.localName !== "form") return null;
+        const fields = [...el.querySelectorAll("input,textarea,select")].filter((f) => !/^(hidden|submit|button|reset|image)$/.test(f.type));
+        let s = "Biểu mẫu có " + fields.length + " ô nhập";
+        const action = el.getAttribute("action");
+        let js = [];
+        if (hasSource()) {
+            js = jsInfo(el).filter((r) => r.ev === "submit");
+            if (!js.length) {
+                Object.keys(files).filter((f) => /\.js$/.test(f) && !BOT_FILE.test(f)).forEach((f) => files[f].lines.forEach((t, i) => {
+                    if (/["']submit["']/.test(t) && js.length < 1) js.push({ file: f, line: i + 1, fn: enclosingOf(files[f], i).fn });
+                }));
+            }
+        }
+        if (action) return s + ". Khi gửi thì dữ liệu đi tới " + bt(action) + " (" + kv("action", action) + ").";
+        if (js.length) {
+            const r = js[0], f = files[r.file];
+            const prevent = f.lines.slice(r.line - 1, r.line + 4).some((t) => /preventDefault/.test(t));
+            return s + ". Khi gửi, JavaScript tự bắt sự kiện " + bt("submit") + " ở " + bt(r.file) + " dòng " + r.line + (r.fn ? ", hàm " + bt(r.fn) : "") + (prevent ? " và chặn trang tải lại (" + bt("preventDefault") + ")" : "") + ".";
+        }
+        return s + ".";
+    }
+
+    function imageAnswer(el) {
+        if (el.localName !== "img") return null;
+        const src = el.getAttribute("src");
+        let s = "Ảnh lấy từ " + (src ? bt(src) + " (" + bt("src") + ")" : "đường dẫn trong " + bt("src"));
+        const r = el.getBoundingClientRect();
+        if (el.complete && el.naturalWidth) s += ", kích thước gốc " + el.naturalWidth + "×" + el.naturalHeight + "px, đang hiện " + Math.round(r.width) + "×" + Math.round(r.height) + "px";
+        else if (el.complete && src) s += ", nhưng **ảnh bị lỗi** (file chưa tải được, kiểm tra lại đường dẫn)";
+        s += ".";
+        const alt = el.getAttribute("alt");
+        if (alt) s += " Chữ thay thế: “" + alt + "” (" + bt("alt") + ").";
+        else if (alt === "") s += " " + bt("alt=\"\"") + " báo đây là ảnh trang trí.";
+        if (el.getAttribute("loading") === "lazy") s += " " + bt("loading=\"lazy\"") + ": cuộn gần tới mới tải.";
+        return s;
+    }
+
+    function mediaTagAnswer(el) {
+        if (!/^(video|audio)$/.test(el.localName)) return null;
+        const src = el.getAttribute("src") || ((el.querySelector("source") || {}).getAttribute && el.querySelector("source").getAttribute("src"));
+        const name = el.localName === "video" ? "video" : "âm thanh";
+        let s = "Phát " + name + (src ? " từ " + bt(src) : "") + ".";
+        const flags = [["controls", "hiện thanh phát/dừng"], ["autoplay", "tự phát khi mở"], ["loop", "phát lặp lại"], ["muted", "tắt tiếng sẵn"]].filter((f) => el.hasAttribute(f[0]));
+        if (flags.length) s += " " + flags.map((f) => bt(f[0]) + ": " + f[1]).join("; ") + ".";
+        if (el.getAttribute("poster")) s += " Ảnh bìa " + bt(el.getAttribute("poster")) + " (" + bt("poster") + ").";
+        return s;
+    }
+
+    function iframeAnswer(el) {
+        if (el.localName !== "iframe") return null;
+        const src = el.getAttribute("src") || "";
+        const yt = /youtube(?:-nocookie)?\.com\/embed\/([\w-]{6,})/.exec(src);
+        let s;
+        if (yt) s = "Nhúng video YouTube mã " + bt(yt[1]) + " (" + bt("src") + ").";
+        else if (src) { let host = src; try { host = new URL(src, location.href).host || src; } catch (e) {} s = "Nhúng trang " + bt(host) + " vào trang này (" + bt("src") + ")."; }
+        else return null;
+        if (el.hasAttribute("allowfullscreen")) s += " Cho xem toàn màn hình (" + bt("allowfullscreen") + ").";
+        return s;
+    }
+
+    function listAnswer(el) {
+        const tag = el.localName;
+        if (tag === "ul" || tag === "ol") {
+            const n = [...el.children].filter((c) => c.localName === "li").length;
+            return "Danh sách " + (tag === "ol" ? "có xếp thứ tự" : "không xếp thứ tự") + " này có **" + n + " mục** (mỗi mục là một thẻ " + bt("li") + ").";
+        }
+        if (tag === "li" && el.parentElement && /^(ul|ol|menu)$/.test(el.parentElement.localName)) {
+            const sibs = [...el.parentElement.children].filter((c) => c.localName === "li");
+            return "Đây là **mục thứ " + (sibs.indexOf(el) + 1) + "** trong " + sibs.length + " mục của " + knowledge.nameOf(el.parentElement).name + ".";
+        }
+        return null;
+    }
+
+    function tableAnswer(el) {
+        const tag = el.localName;
+        if (tag === "table") {
+            const rows = el.rows.length, cols = Math.max(0, ...[...el.rows].map((r) => r.cells.length));
+            return "Bảng có **" + rows + " hàng**, nhiều nhất " + cols + " ô mỗi hàng.";
+        }
+        if (tag === "tr") {
+            const t = el.closest("table");
+            return "Đây là **hàng thứ " + (el.rowIndex + 1) + "**" + (t ? " trong " + t.rows.length + " hàng" : "") + " của bảng, gồm " + el.cells.length + " ô.";
+        }
+        if (tag === "td" || tag === "th") {
+            const tr = el.parentElement;
+            let s = "Đây là ô ở **hàng " + (tr.rowIndex + 1) + ", cột " + (el.cellIndex + 1) + "** của bảng.";
+            if (el.colSpan > 1) s += " Ô gộp " + el.colSpan + " cột (" + bt("colspan=\"" + el.colSpan + "\"") + ").";
+            if (el.rowSpan > 1) s += " Ô gộp " + el.rowSpan + " hàng (" + bt("rowspan=\"" + el.rowSpan + "\"") + ").";
+            return s;
+        }
+        return null;
+    }
+
+    function navAnswer(el) {
+        if (el.localName !== "nav") return null;
+        const links = [...el.querySelectorAll("a")];
+        if (!links.length) return null;
+        const label = (a) => (a.textContent || "").replace(/\s+/g, " ").trim();
+        let s = "Menu có " + links.length + " mục: " + links.map((a) => "**" + label(a) + "**").join(", ") + ".";
+        const cur = links.find((a) => a.hasAttribute("aria-current"));
+        if (cur) s += " Mục đang sáng: **" + label(cur) + "** (" + bt("aria-current=\"" + cur.getAttribute("aria-current") + "\"") + ").";
+        return s;
+    }
+
+    function detailsAnswer(el) {
+        if (el.localName !== "details") return null;
+        const sum = el.querySelector("summary");
+        return "Khối đang **" + (el.open ? "mở" : "đóng") + "** (" + bt("open") + (el.open ? " đang bật" : " chưa bật") + "). Bấm dòng " + bt("summary") + (sum ? " “" + clip((sum.textContent || "").replace(/\s+/g, " ").trim(), 40) + "”" : "") + " để đổi.";
+    }
+
+    function dataAnswer(el) {
+        const attrs = [...el.attributes].filter((a) => /^data-/.test(a.name));
+        if (!attrs.length) return null;
+        let s = "Thẻ mang dữ liệu: " + attrs.slice(0, 4).map((a) => bt(a.name + "=\"" + clip(a.value, 24) + "\"")).join(", ") + ".";
+        if (hasSource()) {
+            const spots = [];
+            attrs.forEach((a) => {
+                const camel = a.name.slice(5).replace(/-(\w)/g, (m, c) => c.toUpperCase());
+                Object.keys(files).filter((f) => /\.js$/.test(f) && !BOT_FILE.test(f)).forEach((f) => files[f].lines.forEach((t, i) => {
+                    if ((t.indexOf("dataset." + camel) >= 0 || t.indexOf(a.name) >= 0) && spots.length < 3) spots.push(bt(f) + " dòng " + (i + 1) + " (" + bt(t.indexOf("dataset." + camel) >= 0 ? "dataset." + camel : a.name) + ")");
+                }));
+            });
+            if (spots.length) s += " JavaScript đọc ở " + spots.join(", ") + ".";
+        }
+        return s;
+    }
+
+    function projectAnswer(el) {
+        const hits = [];
+        (knowledge.sections || []).forEach((sec) => {
+            try {
+                const rank = el.matches(sec.selector) ? 0 : el.closest(sec.selector) ? 1 : -1;
+                if (rank >= 0) hits.push({ sec, rank, i: hits.length });
+            } catch (e) {}
+        });
+        if (!hits.length) return null;
+        hits.sort((a, b) => a.rank - b.rank || a.i - b.i);
+        return hits.slice(0, 3).map((h) => "• " + (h.rank ? "Nằm trong vùng " : "Vùng ") + bt(h.sec.selector) + ": " + h.sec.text).join("\n");
+    }
+
+    // ----- Tab "Sửa & mã" -----
+    // Quy tắc CSS nên chỉ cho người xem: ưu tiên selector có class/id, bỏ :hover và @media
+    function mainRules(el, max) {
+        let rules = [];
+        try { rules = cssFor(el).filter((r) => !r.note && !r.media); } catch (e) {}
+        const score = (r) => (/[.#\[]/.test(r.selector) ? 1 : 0);
+        return rules.map((r, i) => ({ r, i })).sort((a, b) => score(b.r) - score(a.r) || a.i - b.i).slice(0, max).map((x) => x.r);
+    }
+
+    function editAnswer(el, dm) {
+        if (!hasSource()) return null;
+        const out = [];
+        let loc = null;
+        try { loc = locate(el); } catch (e) {}
+        const info = jsInfo(el);
+        if (loc) out.push("Muốn đổi **chữ hoặc thẻ**: sửa trong " + bt(loc.file) + " dòng " + loc.line + (loc.endLine > loc.line ? "-" + loc.endLine : "") + ".");
+        else {
+            const made = info.find((r) => r.kind === "create");
+            if (made) {
+                const f = files[made.file], ci = findCreateLine(f, made.line - 1, el.localName), line = ci >= 0 ? ci + 1 : made.line;
+                out.push("Thẻ này do JavaScript tạo nên **chữ và thẻ** sửa ở chỗ tạo: " + bt(made.file) + " dòng " + line + (made.fn ? ", hàm " + bt(made.fn) : "") + ".");
+            }
+        }
+        const rules = mainRules(el, 3);
+        if (rules.length) out.push("Muốn đổi **màu, cỡ chữ, bố cục**: sửa quy tắc " + rules.map((r) => bt(r.selector) + " (" + where(r) + ")").join(", ") + ".");
+        const vars = new Set();
+        dm.forEach((d) => { (d.value.match(/var\(\s*(--[\w-]+)/g) || []).forEach((v) => vars.add(v.replace(/var\(\s*/, ""))); });
+        if (vars.size) {
+            const spots = [];
+            [...vars].slice(0, 3).forEach((v) => {
+                const esc = v.replace(/[-]/g, "\\-");
+                const re = new RegExp("^\\s*" + esc + "\\s*:");
+                const names = Object.keys(files).filter((f) => /\.css$/.test(f) && !BOT_FILE.test(f)).sort((a, b) => (/theme\.css$/.test(b) ? 1 : 0) - (/theme\.css$/.test(a) ? 1 : 0));
+                for (const f of names) {
+                    const ls = [];
+                    files[f].lines.forEach((t, i) => { if (re.test(t)) ls.push(i + 1); });
+                    if (ls.length) { spots.push(bt(v) + " ở " + bt(f) + " dòng " + ls.slice(0, 4).join(", ") + (ls.length > 4 ? "…" : "") + (ls.length > 1 ? " (mỗi giao diện một dòng)" : "")); break; }
+                }
+            });
+            if (spots.length) out.push("Màu lấy từ biến nên muốn đổi màu thì sửa giá trị biến: " + spots.join("; ") + ".");
+        }
+        const act = info.find((r) => r.kind === "handler" || r.ev);
+        if (act) out.push("Muốn đổi **hành vi**: sửa JavaScript ở " + jsSpot(act) + ".");
+        return out.length ? out.join("\n\n") : null;
+    }
+
+    function removeAnswer(el) {
+        const all = el.querySelectorAll("*").length;
+        const cs = getComputedStyle(el);
+        const out = [];
+        let s = "Thẻ biến mất cùng " + all + " thẻ con bên trong";
+        const r = el.getBoundingClientRect();
+        const inFlow = cs.display !== "none" && !/^(absolute|fixed)$/.test(cs.position) && r.height > 0;
+        if (inFlow) {
+            const mt = parseFloat(cs.marginTop) || 0, mb = parseFloat(cs.marginBottom) || 0;
+            s += "; phần bên dưới dịch lên khoảng " + px(r.height + mt + mb);
+        }
+        out.push(s + ".");
+        const ids = [el.id].concat([...el.querySelectorAll("[id]")].map((x) => x.id)).filter(Boolean);
+        let anchors = 0;
+        ids.forEach((id) => { anchors += document.querySelectorAll('a[href="#' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]').length; });
+        if (anchors) out.push(anchors + " liên kết " + bt("a[href=\"#...\"]") + " trỏ tới thẻ này sẽ mất đích đến.");
+        if (hasSource()) {
+            const info = jsInfo(el).filter((x) => x.kind !== "create");
+            if (info.length) out.push("JavaScript đang tìm thẻ này (" + info.slice(0, 2).map((x) => bt(x.file) + " dòng " + x.line).join(", ") + ") nên có thể báo lỗi nếu thẻ mất.");
+            let made = false;
+            try { made = !locate(el); } catch (e) {}
+            if (made) out.push("Thẻ này do JavaScript tạo, không nằm trong file HTML nên muốn bỏ hẳn thì phải sửa chỗ tạo trong JavaScript.");
+        }
+        const classes = userClasses(el);
+        const shared = classes.filter((c) => document.querySelectorAll("." + (window.CSS && CSS.escape ? CSS.escape(c) : c)).length > 1);
+        if (shared.length) out.push("CSS của class " + shared.slice(0, 3).map((c) => bt(c)).join(", ") + " vẫn còn dùng cho thẻ khác nên quy tắc đó vẫn được giữ.");
+        else if (classes.length) out.push("CSS của class " + classes.slice(0, 3).map((c) => bt(c)).join(", ") + " chỉ thẻ này dùng, xóa thẻ thì quy tắc đó thành thừa.");
+        out.push("(Đây là suy luận từ mã, chưa chạy thử.)");
+        return out.join(" ");
+    }
+
+    function codeAnswer(el) {
+        return function () {
+            const h = htmlOf(el);
+            const parts = [];
+            const shown = h.lines.length > MAX_HTML_LINES ? h.lines.slice(0, MAX_HTML_LINES).concat(["…(còn " + (h.lines.length - MAX_HTML_LINES) + " dòng nữa)"]) : h.lines;
+            parts.push("**HTML**" + (h.where ? " (" + h.where + ")" : " (do JavaScript tạo, lấy từ trang đang chạy)") + "\n\n" + codeBlock("html", shown));
+            const rules = mainRules(el, 4);
+            if (rules.length) {
+                rules.forEach((r) => {
+                    const code = prettyRule(r.text);
+                    parts.push("**CSS** " + bt(r.selector) + " (" + where(r) + ")\n\n" + codeBlock("css", code.length > 16 ? code.slice(0, 16).concat(["  …"]) : code));
+                });
+            } else parts.push("**CSS**: thẻ này thừa hưởng kiểu chữ và màu từ thẻ cha, chưa có quy tắc riêng.");
+            return parts.join("\n\n");
+        };
+    }
+
     function questionsFor(el) {
         const list = [];
-        const n = knowledge.nameOf ? knowledge.nameOf(el) : { tag: el.localName, name: "thẻ " + el.localName, single: false, type: "" };
+        const add = (tab, id, label, make) => {
+            let answer = null;
+            try { answer = make(); } catch (e) { answer = null; }
+            if (answer) list.push({ tab, id, label, answer });
+        };
+        const n = knowledge.nameOf ? knowledge.nameOf(el) : { tag: el.localName, name: "thẻ " + el.localName, single: VOID.has(el.localName), type: "" };
         const form = n.single ? "thẻ đơn: không có thẻ đóng" : "thẻ đôi: `<" + n.tag + ">…</" + n.tag + ">`";
         const type = n.type ? " với `type=\"" + n.type + "\"`" : "";
-        list.push({ tab: "what", id: "what", label: "Đây là gì", answer: "Đây là **" + n.name + "**, dùng thẻ `" + n.tag + "`" + type + " (" + form + ")." });
+        const tag = el.localName;
+        const dm = declaredOf(el);
+        let cs;
+        try { cs = getComputedStyle(el); } catch (e) { cs = null; }
+        const buttonLike = tag === "button" || tag === "summary" || el.getAttribute("role") === "button" || (tag === "input" && /^(button|submit|reset)$/.test(el.type));
+
+        // --- Là gì ---
+        add("what", "what", "Đây là gì", () => "Đây là **" + n.name + "**, dùng thẻ `" + n.tag + "`" + type + " (" + form + ").");
+        add("what", "origin", "Có sẵn hay tự sinh ra?", () => originAnswer(el));
+
+        // --- Trông thế nào ---
+        add("look", "size", "Kích thước", () => sizeAnswer(el, dm));
+        if (cs) {
+            add("look", "font", "Cỡ chữ, kiểu chữ", () => isTextual(el) ? fontAnswer(el, dm, cs) : null);
+            add("look", "color", "Màu chữ", () => isTextual(el) ? textColorAnswer(el, dm, cs) : null);
+            add("look", "bg", "Màu nền", () => bgAnswer(el, dm, cs));
+            add("look", "border", "Viền, bo góc, bóng", () => borderLines(el, dm, cs).join("\n") || null);
+            add("look", "layout", "Căn chỉnh, bố cục", () => layoutAnswer(el, dm, cs));
+            add("look", "position", "Vị trí đặc biệt", () => positionAnswer(el, dm, cs));
+        }
+        add("look", "media", "Màn hình nhỏ thì sao", () => mediaAnswer(el));
+
+        // --- Làm gì ---
+        if (hasSource()) add("do", buttonLike ? "click" : "js", buttonLike ? "Bấm vào thì làm gì" : "JavaScript điều khiển thẻ này", () => jsAnswer(el, buttonLike));
+        add("do", "goto", "Bấm đi đâu", () => tag === "a" ? linkAnswer(el) : null);
+        add("do", "hover", "Rê chuột vào thì sao", () => hoverAnswer(el));
+        add("do", "toggle", "Bật / tắt, mở / đóng", () => ariaStateAnswer(el));
+        add("do", "aria", "Nhãn và trạng thái khóa", () => labelStateAnswer(el));
+        add("do", "input", "Ô nhập nhận gì", () => inputAnswer(el));
+        add("do", "form", "Gửi biểu mẫu", () => formAnswer(el));
+        add("do", "image", "Thông tin ảnh", () => imageAnswer(el));
+        add("do", "media-tag", "Video / âm thanh", () => mediaTagAnswer(el));
+        add("do", "iframe", "Khung nhúng", () => iframeAnswer(el));
+        add("do", "list", tag === "li" ? "Mục thứ mấy" : "Danh sách có mấy mục", () => listAnswer(el));
+        add("do", "table", "Vị trí trong bảng", () => tableAnswer(el));
+        add("do", "nav", "Các mục menu", () => navAnswer(el));
+        add("do", "details", "Mở / đóng", () => detailsAnswer(el));
+        add("do", "data", "Dữ liệu gắn trên thẻ", () => dataAnswer(el));
+        add("do", "project", "Trong dự án này", () => projectAnswer(el));
+
+        // --- Sửa & mã ---
+        add("edit", "where", "Muốn đổi thì sửa ở đâu", () => editAnswer(el, dm));
+        add("edit", "remove", "Nếu xóa thẻ này thì sao", () => removeAnswer(el));
+        add("edit", "code", "Xem mã", () => codeAnswer(el));
         return list;
     }
 

@@ -99,8 +99,8 @@ window.BOT_KNOWLEDGE = {
             "js/knowledge.js": "Kho kiến thức viết sẵn cho trợ lý (giải thích thẻ, thuộc tính, vùng) và mô tả dự án này.",
             "js/source-reader.js": "Giúp trợ lý ĐỌC MÃ NGUỒN: tải các file, tìm phần tử đang chọn nằm ở dòng nào, CSS nào áp dụng, JS nào nhắc tới, và chọn đoạn mã liên quan để gửi cho AI.",
             "js/ai-client.js": "Gọi Gemini; tự đổi model/key khi hết hạn mức hoặc lỗi.",
-            "js/bot.js": "Giao diện trợ lý: nút kéo thả, chế độ chọn vùng, khung chat, ghép câu hỏi + mã nguồn rồi gửi cho AI.",
-            "js/config.js": "Cấu hình trợ lý: API key và danh sách model."
+            "js/bot.js": "Giao diện trợ lý: nút kéo thả, chế độ chọn 1 thẻ (lớp phủ khung màu), các nút câu hỏi trả lời ngay, khung chat, hỏi tự do gửi cho AI.",
+            "js/config.js": "Cấu hình trợ lý: API key do người dùng tự nhập (lưu trong trình duyệt của họ, không có trong mã nguồn) và danh sách model."
         },
         flows: [
             "GIAO DIỆN: thẻ <script> nhỏ trong <head> đọc localStorage và đặt data-theme/data-size cho <html> ngay từ đầu (tránh nháy màu). theme.css có khối [data-theme=\"dark\"] {...} định nghĩa biến màu; style.css dùng var(--tên-biến) nên đổi data-theme là đổi toàn bộ màu.",
@@ -137,7 +137,7 @@ window.BOT_KNOWLEDGE = {
         { say: ["do rong", "chieu rong", "chieu cao", "kich thuoc"], code: ["width", "height", "max-width", "aspect-ratio"] },
         { say: ["dien thoai", "man hinh nho", "responsive", "co gian"], code: ["@media", "viewport", "clamp", "max-width"] },
         { say: ["tro ly", "bot", "chatbot", "ai", "gemini", "mini ai"], code: ["bot-root", "bot-panel", "askGemini", "AIClient", "SourceReader"] },
-        { say: ["chon vung", "che do chon", "giai thich"], code: ["selecting", "selected", "bot-selected", "explainSelection"] },
+        { say: ["chon the", "chon vung", "che do chon", "khung mau"], code: ["selecting", "bot-overlay", "setSelected", "questionsFor", "bot-q"] },
         { say: ["thong bao", "toast"], code: ["toast", "is-visible"] },
         { say: ["su kien", "bam", "click", "nhap chuot"], code: ["addEventListener", "click", "onclick"] },
         { say: ["bien", "variable", "custom property"], code: ["--bg", "--text", "--accent", "var(--", ":root"] }
@@ -260,7 +260,7 @@ window.BOT_KNOWLEDGE.project.brief =
     "Các file: css/style.css (bố cục, thẻ bài đăng, reels, hồ sơ), css/theme.css (biến màu cho 4 giao diện sáng, dịu, tối vừa, tối), js/theme.js (thanh đổi giao diện, cỡ chữ, toàn màn hình), js/feed.js (Thích, Bình luận, Trả lời, Chia sẻ), " +
     "js/reels.js (chỉ video đang xem mới nạp iframe, dùng IntersectionObserver), js/utils.js (hàm dùng chung), và bot.js, ai-client.js, source-reader.js, knowledge.js là của trợ lý AI này.\n" +
     "Cách hoạt động chính: đổi giao diện = đổi thuộc tính data-theme trên thẻ html, CSS dùng var(--biến màu). Reels dùng scroll-snap-type: y mandatory để mỗi lần cuộn dừng đúng một video. " +
-    "Nút Thích/Bình luận/Chia sẻ do feed.js gắn sự kiện click rồi ghi vào localStorage. Trợ lý AI: chọn vùng rồi bấm Giải thích thì trả lời ngay từ kho có sẵn, câu hỏi tự do thì hỏi Gemini.";
+    "Nút Thích/Bình luận/Chia sẻ do feed.js gắn sự kiện click rồi ghi vào localStorage. Trợ lý AI: bật chế độ chọn, bấm một thẻ rồi bấm nút câu hỏi thì trả lời ngay từ kho có sẵn, câu hỏi tự do thì hỏi Gemini.";
 
 // ===== TÊN GỌI CỦA THẺ (dùng cho nhãn khi rê chuột, dòng "Đang chọn", và câu trả lời "Đây là gì") =====
 // names: tên tiếng Việt thường gọi, theo đúng cách nhóm muốn gọi. Thẻ li, input được chỉnh thêm trong nameOf() bên dưới.
