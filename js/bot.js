@@ -37,6 +37,7 @@
             <div id="bot-header">
                 <span>Trợ lý AI</span>
                 <span id="bot-header-actions">
+                    <button id="bot-key" type="button" title="API key Gemini của bạn" aria-label="API key Gemini của bạn">🔑</button>
                     <button id="bot-new" type="button" title="Xóa cuộc trò chuyện" aria-label="Xóa cuộc trò chuyện">🗑</button>
                     <button id="bot-close" type="button" title="Đóng" aria-label="Đóng">✕</button>
                 </span>
@@ -45,6 +46,22 @@
                 <button type="button" id="bot-select-toggle" aria-pressed="false">Bật chế độ chọn</button>
                 <button type="button" id="bot-explain" hidden>Giải thích</button>
                 <button type="button" id="bot-clear" hidden>Bỏ chọn</button>
+            </div>
+            <div id="bot-keybox" hidden>
+                <p id="bot-key-info"></p>
+                <div id="bot-key-row">
+                    <input id="bot-key-input" type="password" placeholder="Dán API key Gemini (AIza... hoặc AQ....)" autocomplete="off" spellcheck="false">
+                    <button type="button" id="bot-key-save">Lưu</button>
+                </div>
+                <div id="bot-key-model" hidden>
+                    <label for="bot-model-select">Model:</label>
+                    <select id="bot-model-select"></select>
+                </div>
+                <div id="bot-key-msg"></div>
+                <div id="bot-key-links">
+                    <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Lấy key miễn phí</a>
+                    <button type="button" id="bot-key-remove" hidden>Xóa key khỏi trình duyệt này</button>
+                </div>
             </div>
             <div id="bot-hint"></div>
             <div id="bot-messages"></div>
@@ -459,6 +476,67 @@
         addMessage("bot", lines.join("\n"));
     }
 
+    // ---------- 8b. API KEY CỦA NGƯỜI DÙNG ----------
+    // Key do người dùng tự nhập, chỉ lưu trong localStorage của trình duyệt họ; không có key nào trong mã nguồn.
+    const keyBox = $("#bot-keybox"), keyInput = $("#bot-key-input"), keyMsg = $("#bot-key-msg");
+    const modelRow = $("#bot-key-model"), modelSelect = $("#bot-model-select"), keyRemove = $("#bot-key-remove");
+
+    function setKeyMsg(text, bad) { keyMsg.textContent = text || ""; keyMsg.classList.toggle("is-bad", !!bad); }
+
+    function fillModels(models) {
+        const current = AIClient.getPreferredModel();
+        modelSelect.innerHTML = "";
+        const auto = document.createElement("option");
+        auto.value = ""; auto.textContent = "Tự động (khuyên dùng)";
+        modelSelect.appendChild(auto);
+        (models || []).forEach((m) => {
+            const o = document.createElement("option");
+            o.value = m; o.textContent = m;
+            modelSelect.appendChild(o);
+        });
+        modelSelect.value = current && (models || []).includes(current) ? current : "";
+        modelRow.hidden = !(models && models.length);
+    }
+
+    function refreshKeyBox() {
+        const has = AIClient.hasUserKey();
+        $("#bot-key-info").textContent = has
+            ? "Đang dùng key của bạn (" + AIClient.maskedKey() + "). Key chỉ lưu trong trình duyệt này, không gửi đi đâu ngoài Google."
+            : "Để hỏi AI, hãy nhập API key Gemini của bạn. Key chỉ lưu trong trình duyệt này, không gửi đi đâu ngoài Google.";
+        keyRemove.hidden = !has;
+        keyInput.value = "";
+        keyInput.placeholder = has ? "Dán key mới để thay" : "Dán API key Gemini (AIza... hoặc AQ....)";
+        if (has) AIClient.listModels().then(fillModels); else fillModels([]);
+    }
+
+    function toggleKeyBox(open) {
+        keyBox.hidden = open === undefined ? !keyBox.hidden : !open;
+        setKeyMsg("");
+        if (!keyBox.hidden) { refreshKeyBox(); keyInput.focus(); }
+    }
+
+    async function saveKey() {
+        const btn = $("#bot-key-save");
+        btn.disabled = true;
+        setKeyMsg("Đang kiểm tra key...");
+        const r = await AIClient.setKey(keyInput.value);
+        btn.disabled = false;
+        if (!r.ok) { setKeyMsg(r.error, true); return; }
+        refreshKeyBox();
+        setKeyMsg("✅ Key hợp lệ, đã lưu. Bạn có thể hỏi AI ngay.");
+        setTimeout(() => { if (!keyBox.hidden && AIClient.hasKey()) { keyBox.hidden = true; setKeyMsg(""); } }, 1200);
+    }
+
+    $("#bot-key").addEventListener("click", () => toggleKeyBox());
+    $("#bot-key-save").addEventListener("click", saveKey);
+    keyInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); saveKey(); } });
+    modelSelect.addEventListener("change", () => AIClient.setPreferredModel(modelSelect.value));
+    keyRemove.addEventListener("click", () => {
+        AIClient.clearKey();
+        refreshKeyBox();
+        setKeyMsg("Đã xóa key khỏi trình duyệt này.");
+    });
+
     // ---------- 9. HỎI AI ----------
     let busy = false;
 
@@ -511,6 +589,7 @@
             return;
         }
         live.remove();
+        if (reply.needKey) toggleKeyBox(true);       // chưa có key hoặc key bị từ chối: mở ô nhập key
         // AI không dùng được: nếu đang chọn vùng thì vẫn đưa bản giải thích có sẵn (không cần AI)
         let local = "";
         if (elements && elements.length) { try { local = await SourceReader.explainRegions(elements); } catch (e) {} }
@@ -560,6 +639,12 @@
         }
         if (question === "/clear") { clearChat(); return; }
         if (question === "/speed") { addMessage("user", question); showSpeed(); return; }
+        if (!AIClient.hasKey()) {      // chưa có key: mở ô nhập key, giữ câu hỏi lại trong ô chat để gửi sau khi nhập key
+            toggleKeyBox(true);
+            addMessage("bot", "Bạn cần nhập API key Gemini của mình (nút 🔑) trước khi hỏi AI. Key miễn phí, lấy ở aistudio.google.com/apikey. Chế độ chọn vùng và **Giải thích** vẫn dùng được không cần key.");
+            $("#bot-input").value = question;
+            return;
+        }
         addMessage("user", question);
         chat.pending = question;       // nếu người dùng chuyển trang khi chưa có câu trả lời, trang mới sẽ báo và cho hỏi lại
         chatSave();

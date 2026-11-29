@@ -1,15 +1,12 @@
 // ===== CẤU HÌNH TRỢ LÝ AI =====
-// Điền API key lấy từ https://aistudio.google.com/apikey
-// LƯU Ý: file này nằm trên trình duyệt nên ai mở "Xem mã nguồn" cũng thấy key.
-// Hãy giới hạn key theo địa chỉ web (HTTP referrer) trong Google Cloud, và KHÔNG đưa lên GitHub công khai.
+// API key KHÔNG ghi ở đây. Mỗi người dùng tự nhập key của mình trong khung chat (nút 🔑),
+// key chỉ lưu trong trình duyệt của họ (localStorage), không nằm trong mã nguồn hay trên GitHub.
+// Lấy key miễn phí tại https://aistudio.google.com/apikey
 window.BOT_CONFIG = {
-    // Có thể điền 1 hoặc nhiều key. Mỗi key thuộc một dự án Google riêng có hạn mức riêng,
-    // nên khi key đầu hết lượt, trợ lý tự dùng key tiếp theo.
-    GEMINI_API_KEYS: [
-        "AQ.Ab8RN6LoiVYYXiOuU1KNErYa7LqLa0HIUmo0cXHPL2MEdr1DMw"
-    ],
+    // Để trống. (Nếu thật sự cần, có thể điền key dự phòng ở đây, nhưng KHÔNG đưa lên GitHub vì Google sẽ tự khóa key.)
+    GEMINI_API_KEYS: [],
 
-    // Danh sách model, xếp từ MẠNH/ƯU TIÊN nhất đến yếu nhất.
+    // Danh sách model gợi ý, xếp từ MẠNH/ƯU TIÊN nhất đến yếu nhất (người dùng cũng có thể chọn model riêng trong nút 🔑).
     // Model nào lỗi (hết hạn mức, quá tải, đã ngừng) thì tự chuyển sang model kế tiếp.
     // Tên không tồn tại cũng không sao: trợ lý tự bỏ qua và nhớ để lần sau khỏi thử lại.
     MODELS: [

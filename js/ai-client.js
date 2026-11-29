@@ -1,6 +1,7 @@
 // ===== AI CLIENT: gọi Gemini, TỰ ĐỔI MODEL / ĐỔI KEY khi gặp lỗi =====
 // Cách hoạt động:
-//   1. Lấy danh sách model theo thứ tự ưu tiên (config.js), bỏ qua model đang "nghỉ" (cooldown).
+//   0. API key do người dùng nhập (nút 🔑 trong khung chat), lưu trong localStorage của họ.
+//   1. Lấy danh sách model theo thứ tự ưu tiên (model người dùng chọn, rồi config.js), bỏ qua model đang "nghỉ" (cooldown).
 //   2. Gọi thử. Thành công thì trả kết quả. Thất bại thì phân loại lỗi:
 //        404 -> model không còn tồn tại        -> nghỉ 24 giờ
 //        429 -> hết hạn mức                     -> nghỉ theo thời gian Google báo (hoặc 60 giây)
@@ -31,9 +32,25 @@ window.AIClient = (function () {
         return force ? c.kind === "dead" : true;     // force: chỉ tôn trọng model đã chết hẳn
     }
 
+    // ---------- Key và model do NGƯỜI DÙNG nhập (lưu trong trình duyệt của họ, không nằm trong mã nguồn) ----------
+    const USER_KEY = "bot-user-api-key", USER_MODEL = "bot-user-model";
+    function lsGet(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
+    function lsSet(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
+
     function getKeys() {
         const list = Array.isArray(cfg.GEMINI_API_KEYS) ? cfg.GEMINI_API_KEYS : [cfg.GEMINI_API_KEY];
-        return list.filter((k) => k && typeof k === "string" && !k.startsWith("YOUR_"));
+        const keys = list.filter((k) => k && typeof k === "string" && !k.startsWith("YOUR_"));
+        const mine = lsGet(USER_KEY);
+        return mine ? [mine].concat(keys.filter((k) => k !== mine)) : keys;     // key của người dùng được dùng trước
+    }
+    function hasKey() { return getKeys().length > 0; }
+    function hasUserKey() { return !!lsGet(USER_KEY); }
+    function maskedKey() { const k = lsGet(USER_KEY); return k ? k.slice(0, 4) + "…" + k.slice(-4) : ""; }
+    function getPreferredModel() { return lsGet(USER_MODEL); }
+    function setPreferredModel(m) { lsSet(USER_MODEL, m || ""); }
+    function clearKey() {
+        lsSet(USER_KEY, ""); lsSet(USER_MODEL, "");
+        state = { cooldown: {}, badKeys: {}, discovered: null, lastGood: null, thinking: {} }; saveState();
     }
     function keyUsable(i) { const until = state.badKeys[i]; return !until || until <= Date.now(); }
 
@@ -201,8 +218,8 @@ window.AIClient = (function () {
         return tier + (100 - parseFloat(m[1]) * 10);       // thấp hơn = ưu tiên hơn
     }
 
-    async function discover(key) {
-        if (state.discovered && Date.now() - state.discovered.at < 12 * HOUR) return state.discovered.models;
+    async function discover(key, force) {
+        if (!force && state.discovered && Date.now() - state.discovered.at < 12 * HOUR) return state.discovered.models;
         try {
             const res = await fetch(`${API}/models?pageSize=200&key=${key}`);
             if (!res.ok) return [];
@@ -219,13 +236,37 @@ window.AIClient = (function () {
         } catch (e) { return []; }
     }
 
+    // Kiểm tra key người dùng vừa nhập: hỏi Google danh sách model key đó dùng được.
+    // Trả về { ok, models } hoặc { ok:false, error }. Key đúng thì được lưu lại và dùng từ giờ về sau.
+    async function setKey(key) {
+        key = String(key || "").trim();
+        if (!key) return { ok: false, error: "Chưa nhập key." };
+        if (/\s/.test(key)) return { ok: false, error: "Key không được có dấu cách." };
+        let res;
+        try { res = await fetch(`${API}/models?pageSize=200&key=${encodeURIComponent(key)}`); }
+        catch (e) { return { ok: false, error: "Không kết nối được tới Google. Kiểm tra mạng rồi thử lại." }; }
+        if (res.status === 400 || res.status === 401 || res.status === 403) {
+            return { ok: false, error: "Key không đúng, đã hết hạn hoặc bị khóa. Hãy tạo key mới ở aistudio.google.com/apikey." };
+        }
+        if (!res.ok) return { ok: false, error: "Google trả lỗi " + res.status + ", hãy thử lại sau." };
+        lsSet(USER_KEY, key);
+        state = { cooldown: {}, badKeys: {}, discovered: null, lastGood: null, thinking: {} }; saveState();   // key mới: xóa trạng thái "nghỉ" của key cũ
+        return { ok: true, models: await discover(key, true) };
+    }
+
+    // Danh sách model key hiện tại dùng được (để người dùng chọn)
+    async function listModels() {
+        const key = getKeys()[0];
+        return key ? discover(key, false) : [];
+    }
+
     // ---------- Hàm chính ----------
     // opts: { system, history: [{role:"user"|"model", text}], prompt, onStatus(text), onText(textSoFar) }
     // Trả về { ok, text, model, attempts } hoặc { ok:false, error, attempts }
     async function generateImpl(opts, run) {
         const keys = getKeys();
         const say = opts.onStatus || function () {};
-        if (!keys.length) return { ok: false, error: "Chưa có API key. Hãy điền khóa vào js/config.js.", attempts: [] };
+        if (!keys.length) return { ok: false, needKey: true, error: "Bạn chưa nhập API key. Bấm nút 🔑 ở đầu khung chat để nhập key Gemini của bạn (miễn phí tại aistudio.google.com/apikey).", attempts: [] };
         if (typeof navigator !== "undefined" && navigator.onLine === false) {
             return { ok: false, error: "Máy đang mất kết nối mạng.", attempts: [] };
         }
@@ -274,8 +315,11 @@ window.AIClient = (function () {
         }
 
         let configured = (cfg.MODELS && cfg.MODELS.length ? cfg.MODELS : DEFAULT_MODELS).slice();
+        // Model do người dùng chọn thì thử trước tiên (hỏng thì vẫn tự chuyển sang các model còn lại)
+        const preferred = getPreferredModel();
+        if (preferred) configured = [preferred].concat(configured.filter((m) => m !== preferred));
         // Model vừa trả lời thành công lần trước thì thử trước: khỏi mất thời gian gõ cửa các model hỏng hoặc chưa có
-        if (state.lastGood && configured.includes(state.lastGood) && !cooling(state.lastGood, false)) {
+        if (!preferred && state.lastGood && configured.includes(state.lastGood) && !cooling(state.lastGood, false)) {
             configured = [state.lastGood].concat(configured.filter((m) => m !== state.lastGood));
         }
 
@@ -299,7 +343,7 @@ window.AIClient = (function () {
             if (result) return result;
         }
 
-        return { ok: false, error: explainFailure(attempts, keys), attempts };
+        return { ok: false, needKey: attempts.length > 0 && attempts.every((a) => a.kind === "key"), error: explainFailure(attempts, keys), attempts };
     }
 
     function skipReason(id) {
@@ -318,7 +362,7 @@ window.AIClient = (function () {
     function explainFailure(attempts, keys) {
         if (!attempts.length) return "Không có model nào khả dụng lúc này.";
         const allKey = attempts.every((a) => a.kind === "key");
-        if (allKey) return "API key bị từ chối (sai, hết hạn hoặc bị khóa). Hãy tạo key mới ở aistudio.google.com/apikey và dán vào js/config.js.";
+        if (allKey) return "API key bị từ chối (sai, hết hạn hoặc bị khóa). Hãy tạo key mới ở aistudio.google.com/apikey rồi nhập lại bằng nút 🔑 ở đầu khung chat.";
         if (attempts.every((a) => a.kind === "network")) return "Không kết nối được tới Gemini. Kiểm tra mạng.";
         const waits = Object.values(state.cooldown).filter((c) => c.until > Date.now() && c.kind !== "dead").map((c) => c.until - Date.now());
         const soon = waits.length ? Math.ceil(Math.min.apply(null, waits) / SEC) : null;
@@ -342,5 +386,5 @@ window.AIClient = (function () {
 
     function reset() { state = { cooldown: {}, badKeys: {}, discovered: null, lastGood: null, thinking: {} }; saveState(); }
 
-    return { generate, status, reset, lastModel: () => state.lastGood, lastRun: () => lastRun };
+    return { generate, status, reset, hasKey, hasUserKey, maskedKey, setKey, clearKey, listModels, getPreferredModel, setPreferredModel, lastModel: () => state.lastGood, lastRun: () => lastRun };
 })();
