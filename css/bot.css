@@ -25,10 +25,10 @@
     width: var(--bot-size);
     height: var(--bot-size);
     padding: 0;
-    border: 2px solid var(--border);
+    border: none(--border);
     border-radius: 50%;
-    background: var(--panel-bg);
-    box-shadow: var(--shadow);
+    background: transparent(--panel-bg);
+    box-shadow: none(--shadow);
     cursor: grab;
     touch-action: none;
     font-size: calc(var(--bot-size) * 0.5);
