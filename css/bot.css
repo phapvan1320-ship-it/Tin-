@@ -276,3 +276,52 @@
     align-items: center;
     gap: 0.25rem;
 }
+
+/* Ô nhập API key của người dùng (nút 🔑 ở đầu khung chat) */
+#bot-keybox {
+    padding: 0.625rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel-alt);
+    font-size: 0.8125rem;
+}
+#bot-keybox[hidden] { display: none; }
+#bot-key-info { margin: 0 0 0.5rem; color: var(--text-muted); line-height: 1.4; }
+#bot-key-row { display: flex; gap: 0.375rem; }
+#bot-key-input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.375rem 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background: var(--panel-bg);
+    color: var(--surface-text);
+    font: inherit;
+}
+#bot-key-save {
+    padding: 0.375rem 0.75rem;
+    border: none;
+    border-radius: 0.5rem;
+    background: var(--accent);
+    color: var(--accent-text);
+    font: inherit;
+    cursor: pointer;
+}
+#bot-key-save:disabled { opacity: 0.5; cursor: wait; }
+#bot-key-model { display: flex; align-items: center; gap: 0.375rem; margin-top: 0.5rem; }
+#bot-key-model[hidden] { display: none; }
+#bot-model-select {
+    flex: 1;
+    min-width: 0;
+    padding: 0.25rem 0.375rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background: var(--panel-bg);
+    color: var(--surface-text);
+    font: inherit;
+}
+#bot-key-msg { margin-top: 0.375rem; min-height: 1em; color: var(--text-muted); }
+#bot-key-msg.is-bad { color: #d93025; }
+#bot-key-links { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-top: 0.25rem; }
+#bot-key-links a { color: var(--accent); }
+#bot-key-remove { background: none; border: none; padding: 0; color: var(--text-muted); font: inherit; text-decoration: underline; cursor: pointer; }
+#bot-key-remove[hidden] { display: none; }
