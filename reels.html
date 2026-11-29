@@ -1,233 +1,329 @@
 <!DOCTYPE html>
-<!-- lang="vi": Khai báo ngôn ngữ trang web là tiếng Việt -->
 <html lang="vi">
 <head>
-    <!-- charset="UTF-8": Hiển thị tiếng Việt có dấu không bị lỗi font -->
-    <meta charset="UTF-8">
+    <script>try{var d=document.documentElement,s=localStorage;d.setAttribute("data-theme",s.getItem("site-theme")||"light");d.setAttribute("data-size",s.getItem("site-size")||"md");}catch(e){}</script>
+
+        <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Mạng xã hội</title>
     <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/sang.css">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/bot.css">
 </head>
 
-<!-- class="trang-reels": Gắn tên cho trang này để CSS chỉ tác động lên bảng và video của trang Reels -->
-<body class="trang-reels">
+<body class="page-reels">
 
-    <!-- id="top": Điểm neo ở đầu trang để bấm nút quay về đầu trang -->
-    <a id="top"></a>
+        <a id="top"></a>
 
-    <!-- THANH MENU ĐIỀU HƯỚNG -->
-    <nav>
-        <a href="index.html">Trang chủ</a> |
-        <!-- b: In đậm mục hiện tại (Reels) -->
-        <a href="reels.html"><b>Reels</b></a> |
-        <a href="profile.html">Trang cá nhân</a> |
-        <a href="about.html">Thông tin web</a>
-    </nav>
+        <header class="site-header">
+        <nav class="site-nav">
+            <a href="index.html">Trang chủ</a>
+            <a href="reels.html" aria-current="page"><b>Reels</b></a>
+            <a href="profile.html">Trang cá nhân</a>
+            <a href="about.html">Thông tin web</a>
+        </nav>
+    </header>
 
-    <hr size="2" color="gray">
+    <h1 class="visually-hidden">Tổng hợp video hay từ YouTube</h1>
 
-    <!-- TIÊU ĐỀ TRANG -->
-    <!-- align="center": Căn giữa tiêu đề h1 -->
-    <h1 align="center">TỔNG HỢP VIDEO HAY TỪ YOUTUBE</h1>
-    <br>
+    <main class="reel-feed" id="reel-feed" aria-label="Danh sách reel">
+        <section class="reel-slide" data-video-id="JeGZAnu1MFU" aria-label="Reel 1 trên 18">
+            <div class="reel-stage">
+                <div class="reel-frame is-paused">
+                    <img class="reel-poster" src="https://i.ytimg.com/vi/JeGZAnu1MFU/hqdefault.jpg" alt="" loading="lazy">
+                    <button type="button" class="reel-shield" aria-label="Phát hoặc tạm dừng"><span class="reel-state-icon" aria-hidden="true">▶</span></button>
+                    <span class="reel-counter">1 / 18</span>
+                </div>
+                <div class="reel-actions">
+                    <button type="button" class="reel-action reel-like" aria-pressed="false" title="Thích"><span class="reel-action-icon">❤</span><span class="reel-action-count">0</span></button>
+                    <button type="button" class="reel-action reel-share" title="Chia sẻ"><span class="reel-action-icon">➦</span><span class="reel-action-count">0</span></button>
+                    <button type="button" class="reel-action reel-sound" aria-pressed="false" title="Bật tiếng"><span class="reel-action-icon">🔇</span></button>
+                    <button type="button" class="reel-action reel-prev" title="Reel trước"><span class="reel-action-icon">▲</span></button>
+                    <button type="button" class="reel-action reel-next" title="Reel sau"><span class="reel-action-icon">▼</span></button>
+                </div>
+            </div>
+        </section>
+        <section class="reel-slide" data-video-id="56C79hlrTVo" aria-label="Reel 2 trên 18">
+            <div class="reel-stage">
+                <div class="reel-frame is-paused">
+                    <img class="reel-poster" src="https://i.ytimg.com/vi/56C79hlrTVo/hqdefault.jpg" alt="" loading="lazy">
+                    <button type="button" class="reel-shield" aria-label="Phát hoặc tạm dừng"><span class="reel-state-icon" aria-hidden="true">▶</span></button>
+                    <span class="reel-counter">2 / 18</span>
+                </div>
+                <div class="reel-actions">
+                    <button type="button" class="reel-action reel-like" aria-pressed="false" title="Thích"><span class="reel-action-icon">❤</span><span class="reel-action-count">0</span></button>
+                    <button type="button" class="reel-action reel-share" title="Chia sẻ"><span class="reel-action-icon">➦</span><span class="reel-action-count">0</span></button>
+                    <button type="button" class="reel-action reel-sound" aria-pressed="false" title="Bật tiếng"><span class="reel-action-icon">🔇</span></button>
+                    <button type="button" class="reel-action reel-prev" title="Reel trước"><span class="reel-action-icon">▲</span></button>
+                    <button type="button" class="reel-action reel-next" title="Reel sau"><span class="reel-action-icon">▼</span></button>
+                </div>
+            </div>
+        </section>
+        <section class="reel-slide" data-video-id="JebQynKHW38" aria-label="Reel 3 trên 18">
+            <div class="reel-stage">
+                <div class="reel-frame is-paused">
+                    <img class="reel-poster" src="https://i.ytimg.com/vi/JebQynKHW38/hqdefault.jpg" alt="" loading="lazy">
+                    <button type="button" class="reel-shield" aria-label="Phát hoặc tạm dừng"><span class="reel-state-icon" aria-hidden="true">▶</span></button>
+                    <span class="reel-counter">3 / 18</span>
+                </div>
+                <div class="reel-actions">
+                    <button type="button" class="reel-action reel-like" aria-pressed="false" title="Thích"><span class="reel-action-icon">❤</span><span class="reel-action-count">0</span></button>
+                    <button type="button" class="reel-action reel-share" title="Chia sẻ"><span class="reel-action-icon">➦</span><span class="reel-action-count">0</span></button>
+                    <button type="button" class="reel-action reel-sound" aria-pressed="false" title="Bật tiếng"><span class="reel-action-icon">🔇</span></button>
+                    <button type="button" class="reel-action reel-prev" title="Reel trước"><span class="reel-action-icon">▲</span></button>
+                    <button type="button" class="reel-action reel-next" title="Reel sau"><span class="reel-action-icon">▼</span></button>
+                </div>
+            </div>
+        </section>
+        <section class="reel-slide" data-video-id="8_KWoc4dZYA" aria-label="Reel 4 trên 18">
+            <div class="reel-stage">
+                <div class="reel-frame is-paused">
+                    <img class="reel-poster" src="https://i.ytimg.com/vi/8_KWoc4dZYA/hqdefault.jpg" alt="" loading="lazy">
+                    <button type="button" class="reel-shield" aria-label="Phát hoặc tạm dừng"><span class="reel-state-icon" aria-hidden="true">▶</span></button>
+                    <span class="reel-counter">4 / 18</span>
+                </div>
+                <div class="reel-actions">
+                    <button type="button" class="reel-action reel-like" aria-pressed="false" title="Thích"><span class="reel-action-icon">❤</span><span class="reel-action-count">0</span></button>
+                    <button type="button" class="reel-action reel-share" title="Chia sẻ"><span class="reel-action-icon">➦</span><span class="reel-action-count">0</span></button>
+                    <button type="button" class="reel-action reel-sound" aria-pressed="false" title="Bật tiếng"><span class="reel-action-icon">🔇</span></button>
+                    <button type="button" class="reel-action reel-prev" title="Reel trước"><span class="reel-action-icon">▲</span></button>
+                    <button type="button" class="reel-action reel-next" title="Reel sau"><span class="reel-action-icon">▼</span></button>
+                </div>
+            </div>
+        </section>
+        <section class="reel-slide" data-video-id="IVho4U5_4-I" aria-label="Reel 5 trên 18">
+            <div class="reel-stage">
+                <div class="reel-frame is-paused">
+                    <img class="reel-poster" src="https://i.ytimg.com/vi/IVho4U5_4-I/hqdefault.jpg" alt="" loading="lazy">
+                    <button type="button" class="reel-shield" aria-label="Phát hoặc tạm dừng"><span class="reel-state-icon" aria-hidden="true">▶</span></button>
+                    <span class="reel-counter">5 / 18</span>
+                </div>
+                <div class="reel-actions">
+                    <button type="button" class="reel-action reel-like" aria-pressed="false" title="Thích"><span class="reel-action-icon">❤</span><span class="reel-action-count">0</span></button>
+                    <button type="button" class="reel-action reel-share" title="Chia sẻ"><span class="reel-action-icon">➦</span><span class="reel-action-count">0</span></button>
+                    <button type="button" class="reel-action reel-sound" aria-pressed="false" title="Bật tiếng"><span class="reel-action-icon">🔇</span></button>
+                    <button type="button" class="reel-action reel-prev" title="Reel trước"><span class="reel-action-icon">▲</span></button>
+                    <button type="button" class="reel-action reel-next" title="Reel sau"><span class="reel-action-icon">▼</span></button>
+                </div>
+            </div>
+        </section>
+        <section class="reel-slide" data-video-id="D-J8OWGYBCM" aria-label="Reel 6 trên 18">
+            <div class="reel-stage">
+                <div class="reel-frame is-paused">
+                    <img class="reel-poster" src="https://i.ytimg.com/vi/D-J8OWGYBCM/hqdefault.jpg" alt="" loading="lazy">
+                    <button type="button" class="reel-shield" aria-label="Phát hoặc tạm dừng"><span class="reel-state-icon" aria-hidden="true">▶</span></button>
+                    <span class="reel-counter">6 / 18</span>
+                </div>
+                <div class="reel-actions">
+                    <button type="button" class="reel-action reel-like" aria-pressed="false" title="Thích"><span class="reel-action-icon">❤</span><span class="reel-action-count">0</span></button>
+                    <button type="button" class="reel-action reel-share" title="Chia sẻ"><span class="reel-action-icon">➦</span><span class="reel-action-count">0</span></button>
+                    <button type="button" class="reel-action reel-sound" aria-pressed="false" title="Bật tiếng"><span class="reel-action-icon">🔇</span></button>
+                    <button type="button" class="reel-action reel-prev" title="Reel trước"><span class="reel-action-icon">▲</span></button>
+                    <button type="button" class="reel-action reel-next" title="Reel sau"><span class="reel-action-icon">▼</span></button>
+                </div>
+            </div>
+        </section>
+        <section class="reel-slide" data-video-id="7g10JwTVGb8" aria-label="Reel 7 trên 18">
+            <div class="reel-stage">
+                <div class="reel-frame is-paused">
+                    <img class="reel-poster" src="https://i.ytimg.com/vi/7g10JwTVGb8/hqdefault.jpg" alt="" loading="lazy">
+                    <button type="button" class="reel-shield" aria-label="Phát hoặc tạm dừng"><span class="reel-state-icon" aria-hidden="true">▶</span></button>
+                    <span class="reel-counter">7 / 18</span>
+                </div>
+                <div class="reel-actions">
+                    <button type="button" class="reel-action reel-like" aria-pressed="false" title="Thích"><span class="reel-action-icon">❤</span><span class="reel-action-count">0</span></button>
+                    <button type="button" class="reel-action reel-share" title="Chia sẻ"><span class="reel-action-icon">➦</span><span class="reel-action-count">0</span></button>
+                    <button type="button" class="reel-action reel-sound" aria-pressed="false" title="Bật tiếng"><span class="reel-action-icon">🔇</span></button>
+                    <button type="button" class="reel-action reel-prev" title="Reel trước"><span class="reel-action-icon">▲</span></button>
+                    <button type="button" class="reel-action reel-next" title="Reel sau"><span class="reel-action-icon">▼</span></button>
+                </div>
+            </div>
+        </section>
+        <section class="reel-slide" data-video-id="Y_uOh2eyrK4" aria-label="Reel 8 trên 18">
+            <div class="reel-stage">
+                <div class="reel-frame is-paused">
+                    <img class="reel-poster" src="https://i.ytimg.com/vi/Y_uOh2eyrK4/hqdefault.jpg" alt="" loading="lazy">
+                    <button type="button" class="reel-shield" aria-label="Phát hoặc tạm dừng"><span class="reel-state-icon" aria-hidden="true">▶</span></button>
+                    <span class="reel-counter">8 / 18</span>
+                </div>
+                <div class="reel-actions">
+                    <button type="button" class="reel-action reel-like" aria-pressed="false" title="Thích"><span class="reel-action-icon">❤</span><span class="reel-action-count">0</span></button>
+                    <button type="button" class="reel-action reel-share" title="Chia sẻ"><span class="reel-action-icon">➦</span><span class="reel-action-count">0</span></button>
+                    <button type="button" class="reel-action reel-sound" aria-pressed="false" title="Bật tiếng"><span class="reel-action-icon">🔇</span></button>
+                    <button type="button" class="reel-action reel-prev" title="Reel trước"><span class="reel-action-icon">▲</span></button>
+                    <button type="button" class="reel-action reel-next" title="Reel sau"><span class="reel-action-icon">▼</span></button>
+                </div>
+            </div>
+        </section>
+        <section class="reel-slide" data-video-id="-pcQo49dR8M" aria-label="Reel 9 trên 18">
+            <div class="reel-stage">
+                <div class="reel-frame is-paused">
+                    <img class="reel-poster" src="https://i.ytimg.com/vi/-pcQo49dR8M/hqdefault.jpg" alt="" loading="lazy">
+                    <button type="button" class="reel-shield" aria-label="Phát hoặc tạm dừng"><span class="reel-state-icon" aria-hidden="true">▶</span></button>
+                    <span class="reel-counter">9 / 18</span>
+                </div>
+                <div class="reel-actions">
+                    <button type="button" class="reel-action reel-like" aria-pressed="false" title="Thích"><span class="reel-action-icon">❤</span><span class="reel-action-count">0</span></button>
+                    <button type="button" class="reel-action reel-share" title="Chia sẻ"><span class="reel-action-icon">➦</span><span class="reel-action-count">0</span></button>
+                    <button type="button" class="reel-action reel-sound" aria-pressed="false" title="Bật tiếng"><span class="reel-action-icon">🔇</span></button>
+                    <button type="button" class="reel-action reel-prev" title="Reel trước"><span class="reel-action-icon">▲</span></button>
+                    <button type="button" class="reel-action reel-next" title="Reel sau"><span class="reel-action-icon">▼</span></button>
+                </div>
+            </div>
+        </section>
+        <section class="reel-slide" data-video-id="6IiC7aBiLD0" aria-label="Reel 10 trên 18">
+            <div class="reel-stage">
+                <div class="reel-frame is-paused">
+                    <img class="reel-poster" src="https://i.ytimg.com/vi/6IiC7aBiLD0/hqdefault.jpg" alt="" loading="lazy">
+                    <button type="button" class="reel-shield" aria-label="Phát hoặc tạm dừng"><span class="reel-state-icon" aria-hidden="true">▶</span></button>
+                    <span class="reel-counter">10 / 18</span>
+                </div>
+                <div class="reel-actions">
+                    <button type="button" class="reel-action reel-like" aria-pressed="false" title="Thích"><span class="reel-action-icon">❤</span><span class="reel-action-count">0</span></button>
+                    <button type="button" class="reel-action reel-share" title="Chia sẻ"><span class="reel-action-icon">➦</span><span class="reel-action-count">0</span></button>
+                    <button type="button" class="reel-action reel-sound" aria-pressed="false" title="Bật tiếng"><span class="reel-action-icon">🔇</span></button>
+                    <button type="button" class="reel-action reel-prev" title="Reel trước"><span class="reel-action-icon">▲</span></button>
+                    <button type="button" class="reel-action reel-next" title="Reel sau"><span class="reel-action-icon">▼</span></button>
+                </div>
+            </div>
+        </section>
+        <section class="reel-slide" data-video-id="EeSc3tp5PBw" aria-label="Reel 11 trên 18">
+            <div class="reel-stage">
+                <div class="reel-frame is-paused">
+                    <img class="reel-poster" src="https://i.ytimg.com/vi/EeSc3tp5PBw/hqdefault.jpg" alt="" loading="lazy">
+                    <button type="button" class="reel-shield" aria-label="Phát hoặc tạm dừng"><span class="reel-state-icon" aria-hidden="true">▶</span></button>
+                    <span class="reel-counter">11 / 18</span>
+                </div>
+                <div class="reel-actions">
+                    <button type="button" class="reel-action reel-like" aria-pressed="false" title="Thích"><span class="reel-action-icon">❤</span><span class="reel-action-count">0</span></button>
+                    <button type="button" class="reel-action reel-share" title="Chia sẻ"><span class="reel-action-icon">➦</span><span class="reel-action-count">0</span></button>
+                    <button type="button" class="reel-action reel-sound" aria-pressed="false" title="Bật tiếng"><span class="reel-action-icon">🔇</span></button>
+                    <button type="button" class="reel-action reel-prev" title="Reel trước"><span class="reel-action-icon">▲</span></button>
+                    <button type="button" class="reel-action reel-next" title="Reel sau"><span class="reel-action-icon">▼</span></button>
+                </div>
+            </div>
+        </section>
+        <section class="reel-slide" data-video-id="C2qmSKFoKok" aria-label="Reel 12 trên 18">
+            <div class="reel-stage">
+                <div class="reel-frame is-paused">
+                    <img class="reel-poster" src="https://i.ytimg.com/vi/C2qmSKFoKok/hqdefault.jpg" alt="" loading="lazy">
+                    <button type="button" class="reel-shield" aria-label="Phát hoặc tạm dừng"><span class="reel-state-icon" aria-hidden="true">▶</span></button>
+                    <span class="reel-counter">12 / 18</span>
+                </div>
+                <div class="reel-actions">
+                    <button type="button" class="reel-action reel-like" aria-pressed="false" title="Thích"><span class="reel-action-icon">❤</span><span class="reel-action-count">0</span></button>
+                    <button type="button" class="reel-action reel-share" title="Chia sẻ"><span class="reel-action-icon">➦</span><span class="reel-action-count">0</span></button>
+                    <button type="button" class="reel-action reel-sound" aria-pressed="false" title="Bật tiếng"><span class="reel-action-icon">🔇</span></button>
+                    <button type="button" class="reel-action reel-prev" title="Reel trước"><span class="reel-action-icon">▲</span></button>
+                    <button type="button" class="reel-action reel-next" title="Reel sau"><span class="reel-action-icon">▼</span></button>
+                </div>
+            </div>
+        </section>
+        <section class="reel-slide" data-video-id="dtlT4zhSiiU" aria-label="Reel 13 trên 18">
+            <div class="reel-stage">
+                <div class="reel-frame is-paused">
+                    <img class="reel-poster" src="https://i.ytimg.com/vi/dtlT4zhSiiU/hqdefault.jpg" alt="" loading="lazy">
+                    <button type="button" class="reel-shield" aria-label="Phát hoặc tạm dừng"><span class="reel-state-icon" aria-hidden="true">▶</span></button>
+                    <span class="reel-counter">13 / 18</span>
+                </div>
+                <div class="reel-actions">
+                    <button type="button" class="reel-action reel-like" aria-pressed="false" title="Thích"><span class="reel-action-icon">❤</span><span class="reel-action-count">0</span></button>
+                    <button type="button" class="reel-action reel-share" title="Chia sẻ"><span class="reel-action-icon">➦</span><span class="reel-action-count">0</span></button>
+                    <button type="button" class="reel-action reel-sound" aria-pressed="false" title="Bật tiếng"><span class="reel-action-icon">🔇</span></button>
+                    <button type="button" class="reel-action reel-prev" title="Reel trước"><span class="reel-action-icon">▲</span></button>
+                    <button type="button" class="reel-action reel-next" title="Reel sau"><span class="reel-action-icon">▼</span></button>
+                </div>
+            </div>
+        </section>
+        <section class="reel-slide" data-video-id="DwyIOrBKrJQ" aria-label="Reel 14 trên 18">
+            <div class="reel-stage">
+                <div class="reel-frame is-paused">
+                    <img class="reel-poster" src="https://i.ytimg.com/vi/DwyIOrBKrJQ/hqdefault.jpg" alt="" loading="lazy">
+                    <button type="button" class="reel-shield" aria-label="Phát hoặc tạm dừng"><span class="reel-state-icon" aria-hidden="true">▶</span></button>
+                    <span class="reel-counter">14 / 18</span>
+                </div>
+                <div class="reel-actions">
+                    <button type="button" class="reel-action reel-like" aria-pressed="false" title="Thích"><span class="reel-action-icon">❤</span><span class="reel-action-count">0</span></button>
+                    <button type="button" class="reel-action reel-share" title="Chia sẻ"><span class="reel-action-icon">➦</span><span class="reel-action-count">0</span></button>
+                    <button type="button" class="reel-action reel-sound" aria-pressed="false" title="Bật tiếng"><span class="reel-action-icon">🔇</span></button>
+                    <button type="button" class="reel-action reel-prev" title="Reel trước"><span class="reel-action-icon">▲</span></button>
+                    <button type="button" class="reel-action reel-next" title="Reel sau"><span class="reel-action-icon">▼</span></button>
+                </div>
+            </div>
+        </section>
+        <section class="reel-slide" data-video-id="iooJt80aMD8" aria-label="Reel 15 trên 18">
+            <div class="reel-stage">
+                <div class="reel-frame is-paused">
+                    <img class="reel-poster" src="https://i.ytimg.com/vi/iooJt80aMD8/hqdefault.jpg" alt="" loading="lazy">
+                    <button type="button" class="reel-shield" aria-label="Phát hoặc tạm dừng"><span class="reel-state-icon" aria-hidden="true">▶</span></button>
+                    <span class="reel-counter">15 / 18</span>
+                </div>
+                <div class="reel-actions">
+                    <button type="button" class="reel-action reel-like" aria-pressed="false" title="Thích"><span class="reel-action-icon">❤</span><span class="reel-action-count">0</span></button>
+                    <button type="button" class="reel-action reel-share" title="Chia sẻ"><span class="reel-action-icon">➦</span><span class="reel-action-count">0</span></button>
+                    <button type="button" class="reel-action reel-sound" aria-pressed="false" title="Bật tiếng"><span class="reel-action-icon">🔇</span></button>
+                    <button type="button" class="reel-action reel-prev" title="Reel trước"><span class="reel-action-icon">▲</span></button>
+                    <button type="button" class="reel-action reel-next" title="Reel sau"><span class="reel-action-icon">▼</span></button>
+                </div>
+            </div>
+        </section>
+        <section class="reel-slide" data-video-id="ug_8NAIKDkY" aria-label="Reel 16 trên 18">
+            <div class="reel-stage">
+                <div class="reel-frame is-paused">
+                    <img class="reel-poster" src="https://i.ytimg.com/vi/ug_8NAIKDkY/hqdefault.jpg" alt="" loading="lazy">
+                    <button type="button" class="reel-shield" aria-label="Phát hoặc tạm dừng"><span class="reel-state-icon" aria-hidden="true">▶</span></button>
+                    <span class="reel-counter">16 / 18</span>
+                </div>
+                <div class="reel-actions">
+                    <button type="button" class="reel-action reel-like" aria-pressed="false" title="Thích"><span class="reel-action-icon">❤</span><span class="reel-action-count">0</span></button>
+                    <button type="button" class="reel-action reel-share" title="Chia sẻ"><span class="reel-action-icon">➦</span><span class="reel-action-count">0</span></button>
+                    <button type="button" class="reel-action reel-sound" aria-pressed="false" title="Bật tiếng"><span class="reel-action-icon">🔇</span></button>
+                    <button type="button" class="reel-action reel-prev" title="Reel trước"><span class="reel-action-icon">▲</span></button>
+                    <button type="button" class="reel-action reel-next" title="Reel sau"><span class="reel-action-icon">▼</span></button>
+                </div>
+            </div>
+        </section>
+        <section class="reel-slide" data-video-id="FXAPq9u_7tM" aria-label="Reel 17 trên 18">
+            <div class="reel-stage">
+                <div class="reel-frame is-paused">
+                    <img class="reel-poster" src="https://i.ytimg.com/vi/FXAPq9u_7tM/hqdefault.jpg" alt="" loading="lazy">
+                    <button type="button" class="reel-shield" aria-label="Phát hoặc tạm dừng"><span class="reel-state-icon" aria-hidden="true">▶</span></button>
+                    <span class="reel-counter">17 / 18</span>
+                </div>
+                <div class="reel-actions">
+                    <button type="button" class="reel-action reel-like" aria-pressed="false" title="Thích"><span class="reel-action-icon">❤</span><span class="reel-action-count">0</span></button>
+                    <button type="button" class="reel-action reel-share" title="Chia sẻ"><span class="reel-action-icon">➦</span><span class="reel-action-count">0</span></button>
+                    <button type="button" class="reel-action reel-sound" aria-pressed="false" title="Bật tiếng"><span class="reel-action-icon">🔇</span></button>
+                    <button type="button" class="reel-action reel-prev" title="Reel trước"><span class="reel-action-icon">▲</span></button>
+                    <button type="button" class="reel-action reel-next" title="Reel sau"><span class="reel-action-icon">▼</span></button>
+                </div>
+            </div>
+        </section>
+        <section class="reel-slide" data-video-id="4jqwTgq8N3g" aria-label="Reel 18 trên 18">
+            <div class="reel-stage">
+                <div class="reel-frame is-paused">
+                    <img class="reel-poster" src="https://i.ytimg.com/vi/4jqwTgq8N3g/hqdefault.jpg" alt="" loading="lazy">
+                    <button type="button" class="reel-shield" aria-label="Phát hoặc tạm dừng"><span class="reel-state-icon" aria-hidden="true">▶</span></button>
+                    <span class="reel-counter">18 / 18</span>
+                </div>
+                <div class="reel-actions">
+                    <button type="button" class="reel-action reel-like" aria-pressed="false" title="Thích"><span class="reel-action-icon">❤</span><span class="reel-action-count">0</span></button>
+                    <button type="button" class="reel-action reel-share" title="Chia sẻ"><span class="reel-action-icon">➦</span><span class="reel-action-count">0</span></button>
+                    <button type="button" class="reel-action reel-sound" aria-pressed="false" title="Bật tiếng"><span class="reel-action-icon">🔇</span></button>
+                    <button type="button" class="reel-action reel-prev" title="Reel trước"><span class="reel-action-icon">▲</span></button>
+                    <button type="button" class="reel-action reel-next" title="Reel sau"><span class="reel-action-icon">▼</span></button>
+                </div>
+            </div>
+        </section>
+    </main>
 
-    <!-- 1 -->
-    <!-- table: Khung chứa một video reel, toàn bộ kiểu dáng (viền, nền đen, rộng 380px, căn giữa) nằm trong css/style.css ở mục .trang-reels table -->
-    <table>
-        <tr>
-            <!-- td: Ô chứa video, căn giữa và có đệm 6px nhờ CSS -->
-            <td>
-                <!-- iframe: Khung nhúng nội dung từ trang khác (ở đây là video YouTube) -->
-                <!-- src="...": Đường dẫn video nhúng -->
-                <!-- allowfullscreen: Cho phép bấm xem toàn màn hình -->
-                <iframe src="https://www.youtube.com/embed/JeGZAnu1MFU" allowfullscreen></iframe>
-            </td>
-        </tr>
-    </table>
-    <br><br>
-
-    <!-- 2 -->
-    <table>
-        <tr>
-            <td>
-                <iframe src="https://www.youtube.com/embed/56C79hlrTVo" allowfullscreen></iframe>
-            </td>
-        </tr>
-    </table>
-    <br><br>
-
-    <!-- 3 -->
-    <table>
-        <tr>
-            <td>
-                <iframe src="https://www.youtube.com/embed/JebQynKHW38" allowfullscreen></iframe>
-            </td>
-        </tr>
-    </table>
-    <br><br>
-
-    <!-- 4 -->
-    <table>
-        <tr>
-            <td>
-                <iframe src="https://www.youtube.com/embed/8_KWoc4dZYA" allowfullscreen></iframe>
-            </td>
-        </tr>
-    </table>
-    <br><br>
-
-    <!-- 5 -->
-    <table>
-        <tr>
-            <td>
-                <iframe src="https://www.youtube.com/embed/IVho4U5_4-I" allowfullscreen></iframe>
-            </td>
-        </tr>
-    </table>
-    <br><br>
-
-    <!-- 6 -->
-    <table>
-        <tr>
-            <td>
-                <iframe src="https://www.youtube.com/embed/D-J8OWGYBCM" allowfullscreen></iframe>
-            </td>
-        </tr>
-    </table>
-    <br><br>
-
-    <!-- 7 -->
-    <table>
-        <tr>
-            <td>
-                <iframe src="https://www.youtube.com/embed/7g10JwTVGb8" allowfullscreen></iframe>
-            </td>
-        </tr>
-    </table>
-    <br><br>
-
-    <!-- 8 -->
-    <table>
-        <tr>
-            <td>
-                <iframe src="https://www.youtube.com/embed/Y_uOh2eyrK4" allowfullscreen></iframe>
-            </td>
-        </tr>
-    </table>
-    <br><br>
-
-    <!-- 9 -->
-    <table>
-        <tr>
-            <td>
-                <iframe src="https://www.youtube.com/embed/-pcQo49dR8M" allowfullscreen></iframe>
-            </td>
-        </tr>
-    </table>
-    <br><br>
-
-    <!-- 10 -->
-    <table>
-        <tr>
-            <td>
-                <iframe src="https://www.youtube.com/embed/6IiC7aBiLD0" allowfullscreen></iframe>
-            </td>
-        </tr>
-    </table>
-    <br><br>
-
-    <!-- 11 -->
-    <table>
-        <tr>
-            <td>
-                <iframe src="https://www.youtube.com/embed/EeSc3tp5PBw" allowfullscreen></iframe>
-            </td>
-        </tr>
-    </table>
-    <br><br>
-
-    <!-- 12 -->
-    <table>
-        <tr>
-            <td>
-                <iframe src="https://www.youtube.com/embed/C2qmSKFoKok" allowfullscreen></iframe>
-            </td>
-        </tr>
-    </table>
-    <br><br>
-
-    <!-- 13 -->
-    <table>
-        <tr>
-            <td>
-                <iframe src="https://www.youtube.com/embed/dtlT4zhSiiU" allowfullscreen></iframe>
-            </td>
-        </tr>
-    </table>
-    <br><br>
-
-    <!-- 14 -->
-    <table>
-        <tr>
-            <td>
-                <iframe src="https://www.youtube.com/embed/DwyIOrBKrJQ" allowfullscreen></iframe>
-            </td>
-        </tr>
-    </table>
-    <br><br>
-
-    <!-- 15 -->
-    <table>
-        <tr>
-            <td>
-                <iframe src="https://www.youtube.com/embed/iooJt80aMD8" allowfullscreen></iframe>
-            </td>
-        </tr>
-    </table>
-    <br><br>
-
-    <!-- 16 -->
-    <table>
-        <tr>
-            <td>
-                <iframe src="https://www.youtube.com/embed/ug_8NAIKDkY" allowfullscreen></iframe>
-            </td>
-        </tr>
-    </table>
-    <br><br>
-
-    <!-- 17 -->
-    <table>
-        <tr>
-            <td>
-                <iframe src="https://www.youtube.com/embed/FXAPq9u_7tM" allowfullscreen></iframe>
-            </td>
-        </tr>
-    </table>
-    <br><br>
-
-    <!-- 18 -->
-    <table>
-        <tr>
-            <td>
-                <iframe src="https://www.youtube.com/embed/4jqwTgq8N3g" allowfullscreen></iframe>
-            </td>
-        </tr>
-    </table>
-    <br><br>
-
-    <br>
-    <!-- Link nhanh quay về đầu trang sau khi cuộn hết danh sách video -->
-    <!-- align="center": Căn giữa link -->
-    <p align="center"><a href="#top">▲ Lên đầu trang</a></p>
-
-    <hr size="2" color="gray">
-
-    <!-- CHÂN TRANG ĐỒNG BỘ VỚI CÁC TAB KHÁC -->
-    <!-- align="center": Căn giữa phần chân trang -->
-    <footer align="center">
-        <p><small>Dự án Web Tĩnh HTML Thuần - Nhóm 5</small></p>
-    </footer>
-
+<script src="js/theme.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/reels.js"></script>
+<script src="js/config.js"></script>
+<script src="js/knowledge.js"></script>
+<script src="js/source-reader.js"></script>
+<script src="js/ai-client.js"></script>
+<script src="js/bot.js"></script>
 </body>
-</html>
+                        </html>
