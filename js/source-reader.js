@@ -751,16 +751,90 @@ window.SourceReader = (function () {
         }).join("\n");
     }
 
-    async function buildContext(question, elements) {
+    // ---- Chế độ "giải thích sâu": gửi cả MÃ NGUỒN THẬT để AI đọc rồi giảng ----
+    // Khối hàm bao quanh một dòng JS: từ dòng "function ..." / "xxx = () => {" đến dòng "}" cùng mức thụt lề
+    function jsBlock(file, idx) {
+        const fnRe = /function\s+\w+\s*\(|(?:const|let|var)\s+\w+\s*=\s*(?:async\s*)?(?:function\b|\([^)]*\)\s*=>|\w+\s*=>)|addEventListener\(/;
+        let start = -1;
+        const own = indentOf(file.lines[idx]);
+        if (fnRe.test(file.lines[idx])) start = idx;
+        else {
+            let limit = own;
+            for (let i = idx - 1; i >= 0 && start < 0; i--) {
+                const t = file.lines[i];
+                if (!t.trim()) continue;
+                const n = indentOf(t);
+                if (n >= limit) continue;
+                limit = n;
+                if (fnRe.test(t)) start = i;
+                if (n === 0) break;
+            }
+        }
+        if (start < 0) return { start: Math.max(1, idx - 5 + 1), end: Math.min(file.lines.length, idx + 15 + 1) };
+        const ind = indentOf(file.lines[start]);
+        let end = start;
+        for (let i = start + 1; i < file.lines.length && i < start + 90; i++) {
+            end = i;
+            if (file.lines[i].trim() && indentOf(file.lines[i]) <= ind && /^\s*[})\]]/.test(file.lines[i])) break;
+        }
+        return { start: start + 1, end: end + 1 };
+    }
+
+    function deepCode(question, sel, budget) {
+        const out = [], blocks = [];
+        let used = 0;
+        const room = (n) => used + n <= budget;
+        const add = (text) => { if (!room(text.length)) return false; out.push(text); used += text.length; return true; };
+        const overlaps = (file, a, b) => blocks.some((x) => x.file === file && a <= x.end && b >= x.start);
+
+        sel.slice(0, 2).forEach((el, i) => {
+            let info;
+            try { info = describe(el); } catch (e) { return; }
+            add(describeForAI(info, "Vùng " + (i + 1) + ": <" + el.localName + ">"));
+            if (info.source) blocks.push({ file: info.source.file, start: info.source.line, end: info.source.endLine });
+            let js = [];
+            try { js = jsInfo(el); } catch (e) {}
+            js.slice(0, 3).forEach((r) => {
+                const f = files[r.file];
+                if (!f) return;
+                const b = jsBlock(f, r.line - 1);
+                if (overlaps(r.file, b.start, b.end)) return;
+                if (add("=== " + r.file + " (dòng " + b.start + "-" + b.end + ") — hàm/sự kiện liên quan tới vùng " + (i + 1) + " ===\n" + numbered(f, b.start, b.end, 70))) {
+                    blocks.push({ file: r.file, start: b.start, end: b.end });
+                }
+            });
+        });
+
+        // Phần còn lại của ngân sách: các đoạn mã liên quan tới nội dung câu hỏi
+        let picked = [];
+        try {
+            const scored = search(question).filter((s) => !overlaps(s.chunk.file, s.chunk.start, s.chunk.end));
+            picked = pickChunks(scored, Math.max(0, budget - used));
+        } catch (e) {}
+        picked.forEach((p) => add(formatChunk(p)));
+        if (!out.length) add("Dàn ý các file:\n" + outline());
+        return out.join("\n\n");
+    }
+
+    async function buildContext(question, elements, opts) {
+        const deep = !!(opts && opts.deep);
         const p = knowledge.project || {};
         const pageNote = p.pages && p.pages[currentPage()] ? "\nTrang đang xem (" + currentPage() + "): " + p.pages[currentPage()] : "";
-        const parts = ["## DỰ ÁN (chỉ là tóm tắt, bạn không có mã nguồn)\n" + (p.brief || p.summary || "") + pageNote];
+        const parts = deep
+            ? [projectMap() + pageNote]
+            : ["## DỰ ÁN (chỉ là tóm tắt, bạn không có mã nguồn)\n" + (p.brief || p.summary || "") + pageNote];
         const sel = elements || [];
         if (sel.length) parts.push("## NGƯỜI DÙNG ĐANG CHỈ VÀO (trang " + currentPage() + ")\n" + pointedAt(sel));
         const explicit = [];
         sel.forEach((el) => { userClasses(el).forEach((c) => explicit.push(c)); if (el.id) explicit.push(el.id); });
         const facts = factsForQuestion(question, explicit);
         if (facts.length) parts.push("## GHI CHÚ CỦA NHÓM\n" + facts.map((f) => "- " + f).join("\n"));
+        if (deep) {
+            await ready();
+            const cfg = window.BOT_CONFIG || {};
+            const code = deepCode(question, sel, cfg.DEEP_CODE_CHARS || 16000);
+            if (code) parts.push("## MÃ NGUỒN THẬT CỦA DỰ ÁN (số đầu dòng là số dòng trong file)\n" + code);
+        }
         return parts.join("\n\n");
     }
 

@@ -85,7 +85,8 @@ window.AIClient = (function () {
     //   Gemini 2.5       -> thinkingConfig.thinkingBudget = 0 (tắt hẳn)
     // Mỗi đời model chỉ nhận đúng một kiểu tham số (gửi sai là lỗi 400), nên trả về DANH SÁCH để thử lần lượt:
     // model từ chối mức này thì thử mức kế, cuối cùng là không gửi gì (null). Mức nào chạy được sẽ được nhớ lại.
-    function thinkingOptions(model) {
+    function thinkingOptions(model, deep) {
+        if (deep) return deepThinkingOptions(model);
         const opts = [];
         const m = /^gemini-(\d+)(?:\.(\d+))?-(flash-lite|flash|pro)/.exec(model);
         if (m) {
@@ -103,11 +104,27 @@ window.AIClient = (function () {
         return opts;
     }
 
+    // Chế độ "giải thích sâu": cho model suy nghĩ nhiều hơn (Gemini 3: medium, Gemini 2.5: có ngân sách token)
+    function deepThinkingOptions(model) {
+        const opts = [];
+        const budget = cfg.DEEP_THINKING_BUDGET || 2048;
+        const m = /^gemini-(\d+)(?:\.(\d+))?-(flash-lite|flash|pro)/.exec(model);
+        if (m) {
+            const major = parseInt(m[1], 10), minor = m[2], pro = m[3] === "pro";
+            if (major >= 3) opts.push(pro ? { thinkingLevel: "high" } : { thinkingLevel: "medium" }, { thinkingLevel: "low" });
+            else if (major === 2 && minor === "5") opts.push({ thinkingBudget: pro ? budget * 2 : budget });
+        } else if (/^gemini-(flash|flash-lite|pro)-latest$/.test(model)) {
+            opts.push(/pro/.test(model) ? { thinkingLevel: "high" } : { thinkingLevel: "medium" }, { thinkingLevel: "low" });
+        }
+        opts.push(null);
+        return opts;
+    }
+
     // ---------- 1 lần gọi API (streaming) ----------
     // onText(textSoFar) được gọi mỗi khi có thêm chữ. Hai mốc chờ:
     //   REQUEST_TIMEOUT_MS: chờ chữ ĐẦU TIÊN (mặc định 20 giây). IDLE: khoảng lặng tối đa giữa hai đoạn chữ.
-    async function callOnce(model, key, body, onText) {
-        const FIRST = cfg.REQUEST_TIMEOUT_MS || 20 * SEC;
+    async function callOnce(model, key, body, onText, deep) {
+        const FIRST = (deep && cfg.DEEP_TIMEOUT_MS) || cfg.REQUEST_TIMEOUT_MS || 20 * SEC;
         const IDLE = 20 * SEC;
         const ctrl = new AbortController();
         let timer = null, timedOut = false;
@@ -188,19 +205,20 @@ window.AIClient = (function () {
     }
 
     // Gọi một model, tự hạ mức "suy nghĩ" nếu model báo không hỗ trợ mức đang xin
-    async function callModel(model, key, baseBody, onText) {
-        const options = thinkingOptions(model);
-        let first = state.thinking && state.thinking[model];
+    async function callModel(model, key, baseBody, onText, deep) {
+        const options = thinkingOptions(model, deep);
+        const sk = deep ? model + "|deep" : model;          // nhớ mức suy nghĩ riêng cho chế độ sâu
+        let first = state.thinking && state.thinking[sk];
         if (typeof first !== "number" || first >= options.length) first = 0;
         let last = null;
         for (let i = first; i < options.length; i++) {
             const body = Object.assign({}, baseBody, {
                 generationConfig: Object.assign({}, baseBody.generationConfig, options[i] ? { thinkingConfig: options[i] } : {})
             });
-            const r = await callOnce(model, key, body, onText);
+            const r = await callOnce(model, key, body, onText, deep);
             if (r.ok) {
                 if (!state.thinking) state.thinking = {};
-                if (state.thinking[model] !== i) { state.thinking[model] = i; saveState(); }
+                if (state.thinking[sk] !== i) { state.thinking[sk] = i; saveState(); }
                 return r;
             }
             last = r;
@@ -261,7 +279,7 @@ window.AIClient = (function () {
     }
 
     // ---------- Hàm chính ----------
-    // opts: { system, history: [{role:"user"|"model", text}], prompt, onStatus(text), onText(textSoFar) }
+    // opts: { system, history: [{role:"user"|"model", text}], prompt, deep (true = suy nghĩ sâu, trả lời dài), onStatus(text), onText(textSoFar) }
     // Trả về { ok, text, model, attempts } hoặc { ok:false, error, attempts }
     async function generateImpl(opts, run) {
         const keys = getKeys();
@@ -275,7 +293,7 @@ window.AIClient = (function () {
             systemInstruction: { parts: [{ text: opts.system }] },
             contents: (opts.history || []).map((h) => ({ role: h.role, parts: [{ text: h.text }] }))
                 .concat([{ role: "user", parts: [{ text: opts.prompt }] }]),
-            generationConfig: { maxOutputTokens: cfg.MAX_OUTPUT_TOKENS || 1024 }
+            generationConfig: { maxOutputTokens: (opts.deep && cfg.DEEP_MAX_OUTPUT_TOKENS) || cfg.MAX_OUTPUT_TOKENS || 1024 }
         };
 
         const attempts = [];                       // ghi lại từng lần thử để báo lỗi dễ hiểu
@@ -295,11 +313,11 @@ window.AIClient = (function () {
                     const r = await callModel(model, keys[ki], body, (txt) => {
                         if (firstMs === null) firstMs = Date.now() - t0;       // chữ đầu tiên xuất hiện sau bao lâu
                         if (opts.onText) opts.onText(txt);
-                    });
-                    const used = thinkingOptions(model)[(state.thinking && state.thinking[model]) || 0];
+                    }, !!opts.deep);
+                    const used = thinkingOptions(model, !!opts.deep)[(state.thinking && state.thinking[opts.deep ? model + "|deep" : model]) || 0];
                     run.attempts.push({ model, ms: Date.now() - t0, firstMs, ok: r.ok, reason: r.ok ? "" : (r.reason || r.kind), detail: r.ok ? "" : String(r.message || "").slice(0, 100), thinking: used ? JSON.stringify(used) : "không gửi" });
                     if (r.ok) {
-                        state.lastGood = model; saveState();
+                        state[opts.deep ? "lastGoodDeep" : "lastGood"] = model; saveState();
                         return { ok: true, text: r.text, model, attempts };
                     }
                     attempts.push({ model, kind: r.kind, reason: r.reason, message: r.message });
@@ -315,12 +333,17 @@ window.AIClient = (function () {
         }
 
         let configured = (cfg.MODELS && cfg.MODELS.length ? cfg.MODELS : DEFAULT_MODELS).slice();
+        // Chế độ sâu: model mạnh (bản Pro) đứng trước để hiểu và giải thích mã cho đúng; không có thì rơi xuống danh sách thường
+        if (opts.deep && cfg.DEEP_MODELS && cfg.DEEP_MODELS.length) {
+            configured = cfg.DEEP_MODELS.concat(configured.filter((m) => !cfg.DEEP_MODELS.includes(m)));
+        }
         // Model do người dùng chọn thì thử trước tiên (hỏng thì vẫn tự chuyển sang các model còn lại)
         const preferred = getPreferredModel();
         if (preferred) configured = [preferred].concat(configured.filter((m) => m !== preferred));
         // Model vừa trả lời thành công lần trước thì thử trước: khỏi mất thời gian gõ cửa các model hỏng hoặc chưa có
-        if (!preferred && state.lastGood && configured.includes(state.lastGood) && !cooling(state.lastGood, false)) {
-            configured = [state.lastGood].concat(configured.filter((m) => m !== state.lastGood));
+        const goodKey = opts.deep ? "lastGoodDeep" : "lastGood";
+        if (!preferred && state[goodKey] && configured.includes(state[goodKey]) && !cooling(state[goodKey], false)) {
+            configured = [state[goodKey]].concat(configured.filter((m) => m !== state[goodKey]));
         }
 
         // Lượt 1: theo danh sách cấu hình, bỏ qua model đang nghỉ
