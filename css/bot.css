@@ -2,14 +2,20 @@
 
 /* Wrapper: fixed to the bottom-right by default; JS switches to left/top while dragging */
 #bot-root {
-    --bot-size: clamp(3.25rem, 12vw, 4.5rem);
+    --bot-size: clamp(52px, 12vw, 72px);
     position: fixed;
-    right: 1rem;
-    bottom: 1rem;
+    right: 16px;
+    bottom: 16px;
     z-index: 1000;
+    /* COMPLETELY isolated from page rem/font scaling */
     font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
-    font-size: 0.9375rem;
+    font-size: 15px !important;
     color: var(--surface-text);
+}
+
+/* Ensure all children use the fixed 15px base, not html's rem */
+#bot-root * {
+    font-size: inherit;
 }
 
 /* The hidden attribute always wins, even when another display is set */
@@ -55,21 +61,97 @@
 }
 
 /* Chat panel: ALWAYS above-left of the button (right edges aligned).
-   Width and height (75% of the screen) are set by JS so it never leaves the screen. */
+   Width and height are set by JS so it never leaves the screen. */
 #bot-panel {
     position: absolute;
     right: 0;
-    bottom: calc(100% + 0.75rem);
-    width: var(--panel-width, min(21.25rem, calc(100vw - 1rem)));
+    bottom: calc(100% + 12px);
+    width: var(--panel-width, min(340px, calc(100vw - 16px)));
     height: var(--panel-height, 75vh);
     display: flex;
     flex-direction: column;
     background: var(--panel-bg);
     color: var(--surface-text);
     border: 1px solid var(--border);
-    border-radius: 1rem;
+    border-radius: 1em;
     box-shadow: var(--shadow);
     overflow: hidden;
+}
+
+#bot-panel.is-below {
+    top: calc(100% + 12px);
+    bottom: auto;
+}
+
+#bot-panel.is-picking {
+    display: none !important;
+}
+
+/* Màn hình chức năng ảo riêng: gắn trong #bot-root nên di chuyển theo khi kéo icon */
+#bot-func-win {
+    position: absolute;
+    right: calc(var(--panel-width, 340px) + 12px);
+    bottom: calc(100% + 12px);
+    width: var(--func-width, 280px);
+    max-height: var(--func-height, 75vh);
+    display: flex;
+    flex-direction: column;
+    background: var(--panel-bg);
+    color: var(--surface-text);
+    border: 1px solid var(--border);
+    border-radius: 1em;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    z-index: 3;
+}
+
+#bot-func-win.is-below {
+    top: calc(100% + 12px);
+    bottom: auto;
+}
+
+#bot-func-win.is-right {
+    right: auto;
+    left: calc(100% + 12px);
+}
+
+#bot-func-win.is-solo {
+    right: 0;
+    left: auto;
+    width: min(300px, calc(100vw - 16px));
+}
+
+#bot-func-win.is-docked {
+    right: 0;
+    left: auto;
+    width: var(--panel-width, min(340px, calc(100vw - 16px)));
+    height: var(--panel-height, 75vh);
+    max-height: var(--panel-height, 75vh);
+}
+
+#bot-func-win .bot-screen-head {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-bottom: none;
+    padding: 8.5px 12px;
+}
+
+#bot-func-win .bot-screen-close {
+    color: inherit;
+}
+
+#bot-func-win .bot-screen-close:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: inherit;
+}
+
+/* Desktop: taller panel (90% viewport height minus button), wider (30vw) */
+@media (min-width: 641px) {
+    #bot-panel {
+        width: var(--panel-width, 30vw);
+        height: var(--panel-height, calc(100vh - var(--bot-size) - 3em));
+        max-height: calc(100vh - var(--bot-size) - 3em);
+    }
 }
 
 #bot-header {
@@ -77,7 +159,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0.625rem 0.875rem;
+    padding: 9.375px 13.125px;
     background: var(--accent);
     color: var(--accent-text);
     font-weight: 600;
@@ -87,62 +169,237 @@
     background: none;
     border: none;
     color: inherit;
-    font-size: 1.125rem;
+    font-size: 18px;
+    padding: 2px 5px;
+    border-radius: 6px;
+    line-height: 1.2;
     cursor: pointer;
 }
 
-#bot-modes {
+#bot-header button:hover { background: rgba(255, 255, 255, 0.16); }
+#bot-header button.is-active { background: rgba(255, 255, 255, 0.28); }
+
+/* Phần thân khung chat: chứa vùng chat chiếm toàn bộ chiều cao và các màn hình phụ phủ lên trên */
+#bot-stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.bot-screen {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    background: var(--panel-bg);
+}
+
+.bot-screen-head {
+    flex: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel-alt);
+    font-size: 14px;
+}
+
+.bot-screen-close {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 16px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.bot-screen-close:hover { background: var(--pill-hover); color: var(--surface-text); }
+
+.bot-screen-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.bot-func-card {
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--panel-alt);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.bot-func-desc {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.45;
+}
+
+#bot-modes,
+.bot-pick-actions {
     flex: none;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.375rem;
-    padding: 0.625rem;
+    gap: 5.625px;
 }
 
 #bot-modes button,
+.bot-pick-actions button,
+.bot-func-btn,
 #bot-input-row button {
-    padding: 0.375rem 0.75rem;
+    padding: 5.625px 11.25px;
     border: none;
-    border-radius: 0.5rem;
+    border-radius: 7.5px;
     background: var(--pill-hover);
     color: var(--surface-text);
     font: inherit;
     cursor: pointer;
 }
 
+.bot-func-btn {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    text-align: left;
+    font-weight: 600;
+}
+
+.bot-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.14);
+}
+
+.bot-func-btn.is-active .bot-badge {
+    background: rgba(255, 255, 255, 0.24);
+}
+
 #bot-modes button.is-active,
+.bot-pick-actions button.is-active,
+.bot-func-btn.is-active,
 #bot-input-row button {
     background: var(--accent);
     color: var(--accent-text);
 }
 
 #bot-clear { background: transparent !important; border: 1px solid var(--border) !important; }
+#bot-confirm { background: var(--accent) !important; color: var(--accent-text) !important; font-weight: 600; }
 
 #bot-hint {
     flex: none;
-    padding: 0 0.625rem 0.5rem;
-    font-size: 0.8125rem;
+    font-size: 13px;
     color: var(--text-muted);
 }
 
 #bot-hint:empty { display: none; }
+
+.bot-aspect-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin: 6px 0 4px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+}
+
+.bot-aspect-quick {
+    display: flex;
+    gap: 4px;
+}
+
+.bot-aspect-quick button {
+    padding: 2px 7px;
+    font-size: 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--panel-bg);
+    color: var(--surface-text);
+    cursor: pointer;
+}
+
+.bot-aspect-quick button:hover { background: var(--pill-hover); }
+
+.bot-aspect-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+}
+
+.bot-aspect-btn {
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel-bg);
+    color: var(--surface-text);
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.bot-aspect-btn:hover { background: var(--pill-hover); }
+
+.bot-aspect-btn[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: var(--accent);
+    font-weight: 600;
+}
+
+#bot-explain-go {
+    margin-top: 8px;
+    width: 100%;
+    padding: 7px 10px;
+    border: none;
+    border-radius: 8px;
+    background: var(--accent);
+    color: var(--accent-text);
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#bot-explain-go:disabled { opacity: 0.45; cursor: not-allowed; }
+
+#bot-input:disabled { opacity: 0.65; cursor: not-allowed; }
 
 /* Messages: takes the remaining height and scrolls inside the panel */
 #bot-messages {
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
-    padding: 0.625rem;
+    padding: 9.375px;
     background: var(--panel-alt);
 }
 
 .msg-bot,
 .msg-user {
     overflow-wrap: anywhere;
-    margin: 0.375rem 0;
-    padding: 0.5rem 0.625rem;
-    border-radius: 0.75rem;
-    font-size: 0.875rem;
+    margin: 0.375em 0;
+    padding: 7.5px 9.375px;
+    border-radius: 11.25px;
+    font-size: 14px;
     line-height: 1.5;
 }
 
@@ -162,17 +419,17 @@
 #bot-input-row {
     flex: none;
     display: flex;
-    gap: 0.375rem;
-    padding: 0.625rem;
+    gap: 5.625px;
+    padding: 9.375px;
     border-top: 1px solid var(--border);
 }
 
 #bot-input {
     flex: 1;
     min-width: 0;
-    padding: 0.5rem;
+    padding: 0.5em;
     border: 1px solid var(--border);
-    border-radius: 0.5rem;
+    border-radius: 7.5px;
     background: var(--panel-alt);
     color: var(--surface-text);
     font: inherit;
@@ -197,6 +454,9 @@ body.bot-selecting audio { pointer-events: none; }
 #bot-overlay {
     position: fixed;
     inset: 0;
+    margin: 0;
+    padding: 0;
+    max-width: none;
     z-index: 999;
     pointer-events: none;
     overflow: hidden;
@@ -230,68 +490,65 @@ body.bot-selecting audio { pointer-events: none; }
 #bot-overlay .bot-label {
     position: absolute;
     max-width: 90vw;
-    padding: 0.125rem 0.5rem;
-    border-radius: 0.375rem;
+    padding: 0.125em 0.5em;
+    border-radius: 5.625px;
     box-shadow: 0 0 0 1px #ffffff;
-    font: 600 0.75rem/1.4 Consolas, "Courier New", monospace;
+    font: 600 12px/1.4 Consolas, "Courier New", monospace;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     pointer-events: none;
 }
 
-/* Khung câu hỏi cho thẻ đang chọn (nằm trong khung chat, phía trên các tin nhắn) */
+/* Khung câu hỏi cho thẻ đang chọn (nằm bên trong màn hình Chức năng) */
 #bot-q {
     flex: none;
-    max-height: 42%;
-    overflow-y: auto;
-    padding: 0.5rem 0.625rem;
+    padding-top: 8px;
     border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
-    background: var(--panel-bg);
 }
 
-#bot-q-title { font-size: 0.8125rem; font-weight: 600; margin-bottom: 0.375rem; overflow-wrap: anywhere; }
+#bot-q-title { font-size: 13px; font-weight: 600; margin-bottom: 0.375em; overflow-wrap: anywhere; }
 
-#bot-q-tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-bottom: 0.375rem; }
+#bot-q-tabs { display: flex; flex-wrap: wrap; gap: 0.25em; margin-bottom: 0.375em; }
 
 #bot-q-tabs:empty { display: none; }
 
 .bot-q-tab {
-    padding: 0.25rem 0.625rem;
+    padding: 3.75px 9.375px;
     border: 1px solid var(--border);
     border-radius: 999px;
     background: var(--panel-alt);
     color: var(--surface-text);
     font: inherit;
-    font-size: 0.8125rem;
+    font-size: 13px;
     cursor: pointer;
 }
 
 .bot-q-tab[aria-selected="true"] { background: var(--accent); color: var(--accent-text); border-color: transparent; }
 
-#bot-q-list { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+#bot-q-list { display: flex; flex-wrap: wrap; gap: 0.25em; }
 
 .bot-q-btn {
-    padding: 0.3125rem 0.625rem;
+    padding: 4.6875px 9.375px;
     border: 1px solid var(--border);
-    border-radius: 0.625rem;
+    border-radius: 9.375px;
     background: var(--panel-alt);
     color: var(--surface-text);
     font: inherit;
-    font-size: 0.8125rem;
+    font-size: 13px;
     text-align: left;
     cursor: pointer;
 }
 
 .bot-q-btn:hover { background: var(--pill-hover); }
 
-#bot-modes button:disabled { opacity: 0.45; cursor: default; }
+#bot-modes button:disabled,
+.bot-pick-actions button:disabled { opacity: 0.45; cursor: default; }
 
 /* Nhãn model đang dùng trên đầu khung chat (bấm để xem trạng thái) */
 #bot-header small {
-    margin-left: 0.375rem;
-    font-size: 0.6875rem;
+    margin-left: 0.375em;
+    font-size: 11px;
     font-weight: 400;
     opacity: 0.85;
     cursor: pointer;
@@ -302,22 +559,22 @@ body.bot-selecting audio { pointer-events: none; }
 
 /* Nội dung câu trả lời: đoạn văn, mã, gạch đầu dòng */
 .msg-user { white-space: pre-wrap; }
-.msg-bot p { margin: 0 0 0.5rem; }
+.msg-bot p { margin: 0 0 0.5em; }
 .msg-bot p:last-child { margin-bottom: 0; }
 
 .msg-bot code {
-    padding: 0.05rem 0.3rem;
-    border-radius: 0.3rem;
+    padding: 0.75px 4.5px;
+    border-radius: 4.5px;
     background: var(--pill-hover);
     font-family: Consolas, "Courier New", monospace;
-    font-size: 0.8125rem;
+    font-size: 13px;
 }
 
 .msg-bot pre {
-    margin: 0.375rem 0;
-    padding: 0.5rem 0.625rem;
+    margin: 0.375em 0;
+    padding: 7.5px 9.375px;
     border: 1px solid var(--border);
-    border-radius: 0.5rem;
+    border-radius: 7.5px;
     background: var(--panel-alt);
     overflow-x: auto;
 }
@@ -325,15 +582,15 @@ body.bot-selecting audio { pointer-events: none; }
 .msg-bot pre code {
     padding: 0;
     background: none;
-    font-size: 0.78rem;
+    font-size: 12.5px;
     line-height: 1.45;
     white-space: pre-wrap;      /* dòng mã dài tự xuống dòng, giữ nguyên thụt đầu dòng, khán giả đọc được hết */
     overflow-wrap: anywhere;
 }
 
 .msg-meta {
-    margin-top: 0.375rem;
-    font-size: 0.6875rem;
+    margin-top: 0.375em;
+    font-size: 11px;
     color: var(--text-muted);
 }
 
@@ -341,18 +598,18 @@ body.bot-selecting audio { pointer-events: none; }
 .msg-suggestions {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
-    margin-top: 0.5rem;
+    gap: 0.25em;
+    margin-top: 0.5em;
 }
 
 .msg-suggestions button {
-    padding: 0.375rem 0.625rem;
+    padding: 5.625px 9.375px;
     border: 1px solid var(--border);
-    border-radius: 0.625rem;
+    border-radius: 9.375px;
     background: var(--panel-alt);
     color: var(--surface-text);
     font: inherit;
-    font-size: 0.8125rem;
+    font-size: 13px;
     text-align: left;
     cursor: pointer;
 }
@@ -361,58 +618,54 @@ body.bot-selecting audio { pointer-events: none; }
 
 #bot-input-row button:disabled { opacity: 0.5; cursor: wait; }
 
-/* Cụm nút (xóa chat, đóng) ở góc phải đầu khung chat */
+/* Cụm nút (chức năng, gợi ý, key, xóa chat, đóng) ở góc phải đầu khung chat */
 #bot-header-actions {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: 2px;
 }
 
-/* Ô nhập API key của người dùng (nút 🔑 ở đầu khung chat) */
+/* Màn hình nhập API key của người dùng (nút 🔑 ở đầu khung chat) */
 #bot-keybox {
-    padding: 0.625rem 0.75rem;
-    border-bottom: 1px solid var(--border);
-    background: var(--panel-alt);
-    font-size: 0.8125rem;
+    font-size: 13px;
 }
-#bot-keybox[hidden] { display: none; }
-#bot-key-info { margin: 0 0 0.5rem; color: var(--text-muted); line-height: 1.4; }
-#bot-key-row { display: flex; gap: 0.375rem; }
+#bot-key-info { margin: 0; color: var(--text-muted); line-height: 1.45; }
+#bot-key-row { display: flex; gap: 5.625px; }
 #bot-key-input {
     flex: 1;
     min-width: 0;
-    padding: 0.375rem 0.5rem;
+    padding: 5.625px 7.5px;
     border: 1px solid var(--border);
-    border-radius: 0.5rem;
+    border-radius: 7.5px;
     background: var(--panel-bg);
     color: var(--surface-text);
     font: inherit;
 }
 #bot-key-save {
-    padding: 0.375rem 0.75rem;
+    padding: 5.625px 11.25px;
     border: none;
-    border-radius: 0.5rem;
+    border-radius: 7.5px;
     background: var(--accent);
     color: var(--accent-text);
     font: inherit;
     cursor: pointer;
 }
 #bot-key-save:disabled { opacity: 0.5; cursor: wait; }
-#bot-key-model { display: flex; align-items: center; gap: 0.375rem; margin-top: 0.5rem; }
+#bot-key-model { display: flex; align-items: center; gap: 5.625px; margin-top: 0.5em; }
 #bot-key-model[hidden] { display: none; }
 #bot-model-select {
     flex: 1;
     min-width: 0;
-    padding: 0.25rem 0.375rem;
+    padding: 3.75px 5.625px;
     border: 1px solid var(--border);
-    border-radius: 0.5rem;
+    border-radius: 7.5px;
     background: var(--panel-bg);
     color: var(--surface-text);
     font: inherit;
 }
-#bot-key-msg { margin-top: 0.375rem; min-height: 1em; color: var(--text-muted); }
+#bot-key-msg { margin-top: 0.375em; min-height: 1em; color: var(--text-muted); }
 #bot-key-msg.is-bad { color: #d93025; }
-#bot-key-links { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-top: 0.25rem; }
+#bot-key-links { display: flex; justify-content: space-between; align-items: center; gap: 0.5em; margin-top: 0.25em; }
 #bot-key-links a { color: var(--accent); }
 #bot-key-remove { background: none; border: none; padding: 0; color: var(--text-muted); font: inherit; text-decoration: underline; cursor: pointer; }
 #bot-key-remove[hidden] { display: none; }

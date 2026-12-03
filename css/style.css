@@ -68,35 +68,59 @@ audio { vertical-align: middle; max-width: 100%; }
     box-shadow: var(--shadow);
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
+    /* COMPLETELY isolated from rem scaling */
+    font-size: 15px !important;
+}
+
+/* Ensure all header children use the fixed 15px base */
+.site-header * {
+    font-size: inherit;
+}
+
+/* On desktop: toolbar + nav side by side on one row */
+@media (min-width: 641px) {
+    .site-header {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+    }
+    .site-nav {
+        flex: 1;
+    }
 }
 
 .site-toolbar {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
-    gap: 0.25rem 1rem;
-    padding: 0.4rem 0.75rem 0;
+    gap: 3.75px 15px;
+    padding: 6px 11.25px;
+    flex-shrink: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
 }
+
+.site-toolbar::-webkit-scrollbar { display: none; }
 
 .theme-switch,
 .size-switch {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 6px;
 }
 
 .toolbar-label {
-    font-size: 0.8125rem;
+    font-size: 13px;
     color: var(--text-muted);
-    margin-right: 0.125rem;
+    margin-right: 1.875px;
 }
 
 .size-switch button {
-    min-width: 1.75rem;
-    height: 1.75rem;
-    padding: 0 0.25rem;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 3.75px;
     border: 1px solid var(--border);
-    border-radius: 0.5rem;
+    border-radius: 7.5px;
     background: transparent;
     color: var(--surface-text);
     font: inherit;
@@ -105,15 +129,15 @@ audio { vertical-align: middle; max-width: 100%; }
 }
 
 .size-switch button:hover { background: var(--pill-hover); }
-.size-switch button[data-size-id="sm"] { font-size: 0.6875rem; }
-.size-switch button[data-size-id="md"] { font-size: 0.8125rem; }
-.size-switch button[data-size-id="lg"] { font-size: 0.9375rem; }
-.size-switch button[data-size-id="xl"] { font-size: 1.0625rem; }
+.size-switch button[data-size-id="sm"] { font-size: 11px; }
+.size-switch button[data-size-id="md"] { font-size: 13px; }
+.size-switch button[data-size-id="lg"] { font-size: 15px; }
+.size-switch button[data-size-id="xl"] { font-size: 17px; }
 .size-switch button.is-selected { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
 
 .theme-switch button {
-    width: 1.75rem;
-    height: 1.75rem;
+    width: 28px;
+    height: 28px;
     padding: 0;
     border: 2px solid var(--border);
     border-radius: 50%;
@@ -139,13 +163,12 @@ audio { vertical-align: middle; max-width: 100%; }
     flex-wrap: wrap;
     justify-content: center;
     align-items: center;
-    gap: 0.25rem 0.5rem;
-    padding: 0.4rem 0.75rem 0.6rem;
-    font-size: 1rem;
+    gap: 3.75px 7.5px;
+    padding: 6px 11.25px 6px;
 }
 
 .site-nav a {
-    padding: 0.35rem 1rem;
+    padding: 5.25px 15px;
     border-radius: 999px;
     color: var(--surface-text);
     transition: background 0.2s;
@@ -159,8 +182,8 @@ audio { vertical-align: middle; max-width: 100%; }
 }
 
 /* Keep page content readable and centered */
-.page-about > :not(.site-header):not(script):not(table):not(a),
-.page-profile > :not(.site-header):not(script):not(table):not(a) {
+.page-about > :not(.site-header):not(script):not(table):not(a):not(#bot-root):not(#bot-overlay):not(#zp-overlay),
+.page-profile > :not(.site-header):not(script):not(table):not(a):not(#bot-root):not(#bot-overlay):not(#zp-overlay) {
     max-width: var(--content-width);
     margin-inline: auto;
     padding-inline: 1rem;
@@ -191,7 +214,7 @@ audio { vertical-align: middle; max-width: 100%; }
 
 /* ===== HOME PAGE (news feed) ===== */
 .page-home h1 { text-align: center; margin: 2rem 0 1.5rem; }
-.page-home table { width: min(92%, 40rem); }
+.page-home table { width: min(92%, 52rem, 860px); }
 .page-home p { margin: 0.5rem 0; }
 
 .page-home .avatar {
@@ -351,7 +374,7 @@ html:has(.page-reels) { overflow: hidden; }
 .reel-sound[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
 
 /* Phones: the frame uses the full width and the buttons sit on top of the video */
-@media (max-width: 40rem) {
+@media (max-width: 640px) {
     .reel-slide { padding: 0.5rem; }
     .reel-frame { width: min(calc(100vw - 1rem), calc((var(--feed-height) - 1rem) * 9 / 16)); }
     .reel-actions {
@@ -392,8 +415,8 @@ html:has(.page-reels) { overflow: hidden; }
 footer { padding: 1rem 0 2rem; color: var(--text-muted); }
 
 /* ===== SMALL SCREENS ===== */
-@media (max-width: 40rem) {
-    .site-nav a { padding: 0.3rem 0.7rem; font-size: 0.9375rem; }
+@media (max-width: 640px) {
+    .site-nav a { padding: 4.5px 10.5px; }
     .page-profile .avatar-cell { width: auto; display: block; border-bottom: 0; }
     .page-about .info-table td { display: block; width: auto; }
 }
@@ -496,7 +519,45 @@ footer { padding: 1rem 0 2rem; color: var(--text-muted); }
     cursor: pointer;
 }
 
-/* ===== TOAST + HELPERS ===== */
+/* ===== ZOOM PREVIEW (chuột phải vào ảnh) ===== */
+#zp-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+}
+
+#zp-overlay.zp-visible {
+    display: flex;
+}
+
+#zp-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.82);
+}
+
+#zp-box {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    user-select: none;
+}
+
+#zp-img {
+    display: block;
+    border-radius: 0.75rem;
+    box-shadow: 0 0.5rem 3rem rgba(0, 0, 0, 0.6);
+    object-fit: contain;
+    -webkit-user-drag: none;
+}
+
+
 .toast {
     position: fixed;
     left: 50%;
@@ -529,20 +590,19 @@ footer { padding: 1rem 0 2rem; color: var(--text-muted); }
 }
 
 /* ===== COMPACT HEADER ON PHONES ===== */
-@media (max-width: 40rem) {
+@media (max-width: 640px) {
     html[data-size="sm"] { font-size: 13px; }
     html[data-size="md"] { font-size: 15px; }
     html[data-size="lg"] { font-size: 17px; }
     html[data-size="xl"] { font-size: 19px; }
 
-    .site-toolbar { gap: 0.25rem 0.5rem; padding: 0.3rem 0.5rem 0; }
+    .site-toolbar { gap: 3.75px 7.5px; padding: 4.5px 7.5px; }
     .toolbar-label { display: none; }
     .theme-switch,
-    .size-switch { gap: 0.25rem; }
-    .theme-switch button { width: 1.5rem; height: 1.5rem; }
-    .size-switch button { min-width: 1.5rem; height: 1.5rem; }
-    .site-nav { padding: 0.25rem 0.5rem 0.4rem; }
-    .site-nav a { padding: 0.25rem 0.6rem; font-size: 0.875rem; }
+    .size-switch { gap: 3.75px; }
+    .theme-switch button { width: 24px; height: 24px; }
+    .size-switch button { min-width: 24px; height: 24px; }
+    .site-nav { padding: 3.75px 7.5px 6px; }
 }
 
 /* ===== COMMENT REPLIES ===== */
