@@ -29,13 +29,17 @@
         iframe.title = slide.getAttribute("aria-label") || "Reel";
         iframe.allow = "autoplay; encrypted-media; picture-in-picture; web-share";
         iframe.referrerPolicy = "strict-origin-when-cross-origin";
+        const originParam = /^https?:$/.test(location.protocol) && location.origin && location.origin !== "null"
+            ? `&origin=${encodeURIComponent(location.origin)}` : "";
         iframe.src = `https://www.youtube.com/embed/${id}?autoplay=1&mute=${muted ? 1 : 0}` +
-            `&controls=0&playsinline=1&rel=0&modestbranding=1&loop=1&playlist=${id}&enablejsapi=1`;
+            `&controls=0&playsinline=1&rel=0&modestbranding=1&loop=1&playlist=${id}&enablejsapi=1${originParam}`;
         iframe.addEventListener("load", () => {
             slide.querySelector(".reel-poster").hidden = true;
-            slide.querySelector(".reel-frame").classList.remove("is-paused");
+            if (muted) slide.querySelector(".reel-frame").classList.remove("is-paused");
             // Ask the player to report play/pause changes
-            iframe.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*");
+            if (iframe.contentWindow) {
+                iframe.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*");
+            }
         });
         slide.querySelector(".reel-frame").insertBefore(iframe, slide.querySelector(".reel-shield"));
     }
@@ -67,7 +71,9 @@
 
     // Play/pause state reported by the player
     window.addEventListener("message", (e) => {
-        if (!/youtube\.com$/.test(new URL(e.origin).hostname)) return;
+        let host = "";
+        try { host = new URL(e.origin).hostname; } catch (err) { return; }
+        if (!/(^|\.)youtube\.com$/.test(host)) return;
         let data;
         try { data = typeof e.data === "string" ? JSON.parse(e.data) : e.data; } catch (err) { return; }
         const state = data.event === "onStateChange" ? data.info : data.info && data.info.playerState;
@@ -76,7 +82,9 @@
             const iframe = s.querySelector(".reel-video");
             return iframe && iframe.contentWindow === e.source;
         });
-        if (slide) slide.querySelector(".reel-frame").classList.toggle("is-paused", state === 2);
+        if (slide && (state === 1 || state === 2 || state === -1 || state === 5)) {
+            slide.querySelector(".reel-frame").classList.toggle("is-paused", state !== 1);
+        }
     });
 
     // ---------- Per-reel controls ----------

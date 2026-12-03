@@ -33,10 +33,56 @@
         mark(".theme-switch button", "themeId", id);
     }
 
-    function applySize(id) {
+    function findCenterAnchor(centerX, centerY) {
+        const ignore = (el) => !el || el === document.body || el === document.documentElement ||
+            el.closest(".site-header, #bot-root, #bot-overlay, #zp-overlay");
+        const direct = document.elementFromPoint(centerX, centerY);
+        if (!ignore(direct)) return direct;
+        for (const dy of [-20, 20, -44, 44, -80, 80]) {
+            const y = Math.min(window.innerHeight - 4, Math.max(4, centerY + dy));
+            const cand = document.elementFromPoint(centerX, y);
+            if (!ignore(cand)) return cand;
+        }
+        let best = null, bestDist = Infinity;
+        document.querySelectorAll("table, h1, h2, p, ul, footer").forEach((node) => {
+            if (ignore(node)) return;
+            const r = node.getBoundingClientRect();
+            if (r.height === 0) return;
+            const dist = centerY < r.top ? r.top - centerY : centerY > r.bottom ? centerY - r.bottom : 0;
+            if (dist < bestDist) { bestDist = dist; best = node; }
+        });
+        return best;
+    }
+
+    function applySize(id, preserveScroll) {
+        const prev = document.documentElement.getAttribute("data-size");
+        let anchor = null, rel = 0.5, centerY = window.innerHeight / 2;
+        if (preserveScroll && prev !== id && window.scrollY > 2) {
+            const header = document.querySelector(".site-header");
+            const headerBottom = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+            centerY = headerBottom + (window.innerHeight - headerBottom) / 2;
+            anchor = findCenterAnchor(window.innerWidth / 2, centerY);
+            if (anchor) {
+                const r = anchor.getBoundingClientRect();
+                rel = r.height > 0 ? Math.min(1, Math.max(0, (centerY - r.top) / r.height)) : 0.5;
+            }
+        }
+
         document.documentElement.setAttribute("data-size", id);
         try { localStorage.setItem(SIZE_KEY, id); } catch (e) {}
         mark(".size-switch button", "sizeId", id);
+
+        if (!anchor) return;
+        const restore = () => {
+            if (!anchor.isConnected) return;
+            const after = anchor.getBoundingClientRect();
+            const delta = (after.top + rel * after.height) - centerY;
+            if (Math.abs(delta) > 0.5) {
+                window.scrollTo({ top: Math.max(0, window.scrollY + delta), behavior: "instant" });
+            }
+        };
+        restore();
+        requestAnimationFrame(restore);
     }
 
     // Keep --header-height in sync so anchors and reels fit under the sticky header
@@ -69,7 +115,7 @@
         toolbar.querySelectorAll(".theme-switch button").forEach((btn) =>
             btn.addEventListener("click", () => applyTheme(btn.dataset.themeId)));
         toolbar.querySelectorAll(".size-switch button[data-size-id]").forEach((btn) =>
-            btn.addEventListener("click", () => applySize(btn.dataset.sizeId)));
+            btn.addEventListener("click", () => applySize(btn.dataset.sizeId, true)));
 
         // Fullscreen (hidden where the browser does not support it, e.g. iPhone Safari)
         const fsButton = toolbar.querySelector(".fullscreen-toggle");

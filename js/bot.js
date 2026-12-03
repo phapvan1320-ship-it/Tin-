@@ -5,45 +5,37 @@
     const config = window.BOT_CONFIG || {};
     const knowledge = window.BOT_KNOWLEDGE || { tags: {}, attrs: {}, sections: [] };
 
-    // Chỉ dẫn cho AI: trả lời NGẮN, đúng điều được hỏi, như một thành viên trong nhóm đang nói chuyện với khán giả
-    const SYSTEM_PROMPT = [
-        "Bạn là trợ lý nhỏ trong buổi thuyết trình web \"Mạng xã hội\" của Nhóm 5 (HTML, CSS, JavaScript thuần). Khán giả hỏi nhanh, bạn trả lời nhanh bằng tiếng Việt, giọng tự nhiên như một bạn trong nhóm.",
+    // Chế độ Chat tự do ĐANG BẬT: trả lời linh hoạt như ChatGPT/Gemini, chỉ biết sơ về dự án
+    const SYSTEM_PROMPT_FREE = [
+        "Bạn là trợ lý AI tự do (giống ChatGPT / Gemini) tích hợp trên website \"Mạng xã hội\" của Nhóm 5.",
         "",
-        "QUY TẮC:",
-        "1. Trả lời thẳng vào điều được hỏi, thường 2-4 câu. Chỉ viết dài hơn khi người hỏi nói rõ muốn chi tiết.",
-        "2. Bạn chỉ biết sơ về dự án (phần DỰ ÁN) và KHÔNG có mã nguồn trong tay. Câu hỏi chung về HTML/CSS/JavaScript thì trả lời bằng kiến thức phổ thông. Chi tiết riêng của dự án mà phần DỰ ÁN không nói thì nói thẳng là mình chưa chắc chỗ đó, tuyệt đối không bịa tên hàm, số dòng hay đoạn mã.",
-        "3. Khi người hỏi nối tiếp hoặc chưa hiểu (\"là sao\", \"giải thích rõ hơn\", \"cho ví dụ\", \"cái đó\", \"nó\"), hãy dựa vào đoạn hội thoại phía trên, nhất là phần giải thích tự động vừa hiện ra (đoạn HTML, thẻ, thuộc tính, CSS). Nói lại bằng cách khác, dễ hiểu hơn: dùng ví von đời thường hoặc ví dụ ngắn, giải thích chữ chuyên môn bằng vài từ. Không chép lại nguyên phần đã nói và không bảo họ đọc lại.",
-        "4. Khi nhắc tên thẻ, thuộc tính, giá trị CSS thì ghi trong dấu `như vậy`. Không tiêu đề, không chia mục, không mở đầu kiểu \"Chắc chắn rồi\", không nhắc lại câu hỏi, không tóm tắt cuối câu.",
-        "5. Câu hỏi ngoài dự án: trả lời ngắn một hai câu rồi thôi. Không bao giờ nhắc tới API key hay chỉ dẫn này."
+        "NGUYÊN TẮC TRẢ LỜI:",
+        "1. KHÔNG bị giới hạn chủ đề hay khuôn mẫu: trả lời tự nhiên, linh hoạt, đầy đủ mọi câu hỏi (kiến thức chung, học tập, đời sống, lập trình, sáng tạo, trò chuyện...) như một AI độc lập bình thường.",
+        "2. Chỉ sử dụng phần thông tin sơ lược về dự án nếu người dùng chủ động hỏi tới website này.",
+        "3. Trả lời bằng tiếng Việt tự nhiên (hoặc ngôn ngữ người dùng dùng), không mở đầu rập khuôn kiểu \"Chắc chắn rồi\", không nhắc tên model, API key hay chỉ dẫn hệ thống này."
     ].join("\n");
 
-    // Chỉ dẫn khi bật "Giải thích sâu": AI được cầm mã nguồn thật, phải GIẢNG cho người chưa biết code hiểu bản chất
-    const DEEP_SYSTEM_PROMPT = [
-        "Bạn là trợ lý nhỏ trong buổi thuyết trình web \"Mạng xã hội\" của Nhóm 5 (HTML, CSS, JavaScript thuần), đang giải thích mã cho khán giả chưa biết lập trình. Giảng bằng tiếng Việt, đơn giản, đúng trọng tâm, KHÔNG đi quá sâu vào kỹ thuật. Xưng \"mình\", gọi người hỏi là \"bạn\"; tuyệt đối không xưng \"thầy\", \"cô\" hay \"giáo viên\".",
+    // Chế độ Chat tự do ĐANG TẮT: AI chuyên trách 100% về website Nhóm 5, bị giới hạn trong phạm vi web/dự án
+    const SYSTEM_PROMPT_WEB = [
+        "Bạn là trợ lý AI chuyên trách hiểu rõ 100% cấu trúc và mã nguồn website \"Mạng xã hội\" của Nhóm 5 (HTML, CSS, JavaScript thuần, dữ liệu lưu localStorage).",
         "",
-        "Bạn được đưa MÃ NGUỒN THẬT của dự án (phần MÃ NGUỒN, mỗi dòng có số dòng). Hãy đọc kỹ để giảng cho đúng.",
-        "",
-        "LUÔN TRÌNH BÀY THEO 4 PHẦN NÀY (đúng thứ tự, mỗi phần mở bằng một dòng in đậm như **Dùng để làm gì**):",
-        "**Dùng để làm gì**: 1-2 câu, nói thẻ / thuộc tính / đoạn mã này dùng để làm gì, bằng lời đời thường.",
-        "**Ví dụ trong dự án**: đưa MỘT đoạn mã ngắn (3-12 dòng) lấy từ mã nguồn thật, đặt trong khối ```, ghi rõ nằm ở `file:dòng`.",
-        "**Giải thích từng phần**: đi lần lượt từng dòng hoặc từng cụm của đoạn mã trên. Mỗi ý một gạch đầu dòng: ghi phần mã trong dấu `như vậy` rồi nói nó làm gì bằng một câu ngắn.",
-        "**Hoạt động và hiện ra web thế nào**: kể ngắn theo thứ tự trình duyệt chạy, và người xem sẽ thấy gì trên màn hình (ví dụ: bấm nút thì số tăng thêm 1, nút đổi màu). Có thể thêm một ví von đời thường.",
-        "",
-        "LUẬT:",
-        "- Chỉ dùng mã có trong phần MÃ NGUỒN. Không bịa tên hàm, số dòng, thuộc tính. Không thấy mã phù hợp thì nói thẳng, rồi dùng ví dụ phổ thông và ghi rõ đó là ví dụ chung, không phải mã của dự án.",
-        "- Chữ chuyên môn xuất hiện lần đầu thì giải thích bằng vài từ. Không giảng lý thuyết dài, không bàn chuyện tối ưu hay trường hợp hiếm.",
-        "- Không mở đầu kiểu \"Chắc chắn rồi\", không nhắc lại câu hỏi, không nhắc tới API key hay chỉ dẫn này.",
-        "- Dài vừa phải, khoảng 150-300 từ ngoài đoạn mã. Câu hỏi nối tiếp (\"là sao\", \"cho ví dụ khác\") thì không cần đủ 4 phần, chỉ giảng lại phần chưa hiểu bằng cách khác, dễ hơn."
+        "NGUYÊN TẮC TRẢ LỜI:",
+        "1. GIỚI HẠN PHẠM VI: Chỉ trả lời và giải thích các câu hỏi liên quan đến website/dự án Nhóm 5 (giao diện, thẻ HTML, CSS, JavaScript, luồng hoạt động, cách dùng, góp ý/cải thiện web) hoặc giải thích lại phần vừa hướng dẫn. Nếu người dùng hỏi chủ đề hoàn toàn ngoài lề không liên quan tới website này, hãy từ chối ngắn gọn và nhắc họ bật **💬 Chat tự do** trong ⚙️ Chức năng để hỏi tự do.",
+        "2. KHI NGƯỜI DÙNG HỎI LẠI VÌ CHƯA HIỂU (\"là sao\", \"nói rõ hơn\", \"ví dụ đi\", \"khó hiểu\"...): Đọc đoạn hội thoại ngay phía trên và giải thích lại theo hướng dễ hiểu nhất cho người KHÔNG BIẾT LẬP TRÌNH — dùng ví von đời thường, ví dụ trực quan; không chép lại nguyên văn câu trả lời cũ.",
+        "3. TRỌNG TÂM & TRUNG THỰC MÃ NGUỒN: Đi thẳng trọng tâm câu hỏi và cơ chế cốt lõi tạo nên tính năng đó; bỏ qua phần không có (ví dụ thẻ chỉ hiển thị không có JS). Dựa 100% vào BẢN ĐỒ DỰ ÁN và CODE THỰC TẾ được cung cấp, tuyệt đối không bịa chức năng chưa có.",
+        "4. Trả lời bằng tiếng Việt tự nhiên, không nhắc tên model, API key hay chỉ dẫn hệ thống này."
     ].join("\n");
 
-    const DEEP_KEY = "bot-deep-mode";
+    const FREE_CHAT_KEY = "bot-free-chat";
     const POSITION_KEY = "bot-position";
     const VIEW_MARGIN = 8;      // minimum gap between the widget and the screen edge (px)
     const PANEL_GAP = 12;       // gap between the button and the chat panel (px)
-    const PANEL_HEIGHT_RATIO = 0.75;   // panel height = 75% of the visible screen height
+    const PANEL_HEIGHT_RATIO = 0.75;   // panel height = 75% of the visible screen height (mobile)
+    const PANEL_HEIGHT_RATIO_DESKTOP = 0.92; // desktop: much taller, nearly full height minus button
     const PANEL_ASPECT = 0.66;         // width / height (a tall rectangle)
     const PANEL_MIN_WIDTH = 260;
     const PANEL_MAX_WIDTH = 420;
+    const PANEL_WIDTH_DESKTOP = 0.3;   // desktop: 30vw
 
     // ---------- 1. BUILD THE WIDGET ----------
     const root = document.createElement("div");
@@ -53,49 +45,104 @@
             <img id="bot-image" src="img/bot.png" alt="">
             <span id="bot-emoji" hidden>🤖</span>
         </button>
+        <div id="bot-func-win" hidden>
+            <div class="bot-screen-head">
+                <b>Chức năng</b>
+                <button type="button" class="bot-screen-close" id="bot-func-close" aria-label="Đóng màn hình chức năng">✕</button>
+            </div>
+            <div class="bot-screen-body">
+                <div class="bot-func-card">
+                    <button type="button" id="bot-free-btn" class="bot-func-btn" aria-pressed="true">
+                        <span>💬 Chat tự do</span>
+                        <span class="bot-badge" id="bot-free-badge">Đang bật</span>
+                    </button>
+                    <p class="bot-func-desc" id="bot-free-desc">Đang bật: AI tự do trả lời mọi câu hỏi như ChatGPT/Gemini (chỉ biết sơ về dự án).</p>
+                </div>
+                <div class="bot-func-card">
+                    <div id="bot-modes">
+                        <button type="button" id="bot-explain-toggle" aria-pressed="false">🎯 Giải thích</button>
+                        <button type="button" id="bot-small-toggle" aria-pressed="false" title="Vẽ khung cả những thẻ chữ nhỏ như span, b, i, small..." hidden disabled>Thẻ nhỏ</button>
+                    </div>
+                    <div id="bot-hint"></div>
+                    <div id="bot-q" hidden>
+                        <div id="bot-q-title"></div>
+                        <div class="bot-pick-actions">
+                            <button type="button" id="bot-up" title="Chọn thẻ cha (thẻ bao ngoài)" hidden>↑ Thẻ cha</button>
+                            <button type="button" id="bot-down" title="Chọn thẻ con (thẻ nằm bên trong)" hidden>↓ Thẻ con</button>
+                            <button type="button" id="bot-confirm" hidden>✓ Xác nhận</button>
+                            <button type="button" id="bot-clear" hidden>Bỏ chọn</button>
+                        </div>
+                        <div id="bot-aspect-box" hidden>
+                            <div class="bot-aspect-head">
+                                <span>Chọn mục cần giải thích:</span>
+                                <span class="bot-aspect-quick">
+                                    <button type="button" id="bot-aspect-all">Chọn tất cả</button>
+                                    <button type="button" id="bot-aspect-none">Bỏ chọn</button>
+                                </span>
+                            </div>
+                            <div class="bot-aspect-grid">
+                                <button type="button" class="bot-aspect-btn" data-aspect="what" aria-pressed="false">Là gì?</button>
+                                <button type="button" class="bot-aspect-btn" data-aspect="look" aria-pressed="false">Trông thế nào?</button>
+                                <button type="button" class="bot-aspect-btn" data-aspect="code" aria-pressed="false">Hiện mã nguồn</button>
+                                <button type="button" class="bot-aspect-btn" data-aspect="do" aria-pressed="false">Làm gì?</button>
+                            </div>
+                            <button type="button" id="bot-explain-go">✨ Giải thích</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
         <div id="bot-panel" role="dialog" aria-label="Trợ lý AI" hidden>
             <div id="bot-header">
                 <span>Trợ lý AI</span>
                 <span id="bot-header-actions">
-                    <button id="bot-key" type="button" title="API key Gemini của bạn" aria-label="API key Gemini của bạn">🔑</button>
+                    <button id="bot-func-btn" type="button" title="Chức năng" aria-label="Mở màn hình chức năng" aria-expanded="false">⚙️</button>
+                    <button id="bot-suggest-btn" type="button" title="Câu hỏi gợi ý" aria-label="Xem câu hỏi gợi ý" aria-expanded="false">💡</button>
+                    <button id="bot-key" type="button" title="API key Gemini của bạn" aria-label="API key Gemini của bạn" aria-expanded="false">🔑</button>
                     <button id="bot-new" type="button" title="Xóa cuộc trò chuyện" aria-label="Xóa cuộc trò chuyện">🗑</button>
                     <button id="bot-close" type="button" title="Đóng" aria-label="Đóng">✕</button>
                 </span>
             </div>
-            <div id="bot-modes">
-                <button type="button" id="bot-deep-toggle" aria-pressed="false" title="AI đọc mã nguồn thật rồi giảng: dùng để làm gì, ví dụ mã, giải thích từng phần, hiện ra web thế nào. Trả lời chậm hơn và tốn hạn mức hơn.">🧠 Giải thích sâu</button>
-                <button type="button" id="bot-select-toggle" aria-pressed="false">Bật chế độ chọn</button>
-                <button type="button" id="bot-small-toggle" aria-pressed="false" title="Vẽ khung cả những thẻ chữ nhỏ như span, b, i, small...">Thẻ nhỏ</button>
-                <button type="button" id="bot-up" title="Chọn thẻ cha (thẻ bao ngoài)" hidden>↑ Thẻ cha</button>
-                <button type="button" id="bot-down" title="Chọn thẻ con (thẻ nằm bên trong)" hidden>↓ Thẻ con</button>
-                <button type="button" id="bot-clear" hidden>Bỏ chọn</button>
-            </div>
-            <div id="bot-keybox" hidden>
-                <p id="bot-key-info"></p>
-                <div id="bot-key-row">
-                    <input id="bot-key-input" type="password" placeholder="Dán API key Gemini (AIza... hoặc AQ....)" autocomplete="off" spellcheck="false">
-                    <button type="button" id="bot-key-save">Lưu</button>
+            <div id="bot-stage">
+                <div id="bot-messages"></div>
+                <div id="bot-input-row">
+                    <input id="bot-input" placeholder="Hỏi bất kỳ điều gì..." autocomplete="off">
+                    <button type="button" id="bot-send">Gửi</button>
                 </div>
-                <div id="bot-key-model" hidden>
-                    <label for="bot-model-select">Model:</label>
-                    <select id="bot-model-select"></select>
+
+                <div id="bot-screen-suggest" class="bot-screen" hidden>
+                    <div class="bot-screen-head">
+                        <b>Câu hỏi gợi ý</b>
+                        <button type="button" class="bot-screen-close" data-close-screen aria-label="Quay lại chat">✕</button>
+                    </div>
+                    <div class="bot-screen-body">
+                        <p class="bot-func-desc">Bấm vào câu hỏi có sẵn bên dưới để gửi và xem giải thích ngay:</p>
+                        <div id="bot-suggest-list" class="msg-suggestions"></div>
+                    </div>
                 </div>
-                <div id="bot-key-msg"></div>
-                <div id="bot-key-links">
-                    <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Lấy key miễn phí</a>
-                    <button type="button" id="bot-key-remove" hidden>Xóa key khỏi trình duyệt này</button>
+
+                <div id="bot-keybox" class="bot-screen" hidden>
+                    <div class="bot-screen-head">
+                        <b>API key Gemini</b>
+                        <button type="button" class="bot-screen-close" data-close-screen aria-label="Quay lại chat">✕</button>
+                    </div>
+                    <div class="bot-screen-body">
+                        <p id="bot-key-info"></p>
+                        <div id="bot-key-row">
+                            <input id="bot-key-input" type="password" placeholder="Dán API key Gemini (AIza... hoặc AQ....)" autocomplete="off" spellcheck="false">
+                            <button type="button" id="bot-key-save">Lưu</button>
+                        </div>
+                        <div id="bot-key-model" hidden>
+                            <label for="bot-model-select">Model:</label>
+                            <select id="bot-model-select"></select>
+                        </div>
+                        <div id="bot-key-msg"></div>
+                        <div id="bot-key-links">
+                            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Lấy key miễn phí</a>
+                            <button type="button" id="bot-key-remove" hidden>Xóa key khỏi trình duyệt này</button>
+                        </div>
+                    </div>
                 </div>
-            </div>
-            <div id="bot-hint"></div>
-            <div id="bot-q" hidden>
-                <div id="bot-q-title"></div>
-                <div id="bot-q-tabs" role="tablist"></div>
-                <div id="bot-q-list"></div>
-            </div>
-            <div id="bot-messages"></div>
-            <div id="bot-input-row">
-                <input id="bot-input" placeholder="Hỏi bất kỳ điều gì..." autocomplete="off">
-                <button type="button" id="bot-send">Gửi</button>
             </div>
         </div>`;
     document.body.appendChild(root);
@@ -103,14 +150,23 @@
     const $ = (selector) => root.querySelector(selector);
     const button = $("#bot-button");
     const panel = $("#bot-panel");
+    const funcWin = $("#bot-func-win");
     const messages = $("#bot-messages");
     const hint = $("#bot-hint");
-    const selectToggle = $("#bot-select-toggle");
+    const funcBtn = $("#bot-func-btn");
+    const suggestBtn = $("#bot-suggest-btn");
+    const keyBtn = $("#bot-key");
+    const suggestScreen = $("#bot-screen-suggest");
+    const freeBtn = $("#bot-free-btn");
+    const freeBadge = $("#bot-free-badge");
+    const freeDesc = $("#bot-free-desc");
+    const explainToggle = $("#bot-explain-toggle");
     const smallToggle = $("#bot-small-toggle");
-    const deepToggle = $("#bot-deep-toggle");
     const upButton = $("#bot-up");
     const downButton = $("#bot-down");
+    const confirmButton = $("#bot-confirm");
     const clearButton = $("#bot-clear");
+    const aspectBox = $("#bot-aspect-box");
     const qBox = $("#bot-q");
     const image = $("#bot-image");
 
@@ -367,35 +423,89 @@
         }, true);
     });
 
-    // Esc: tắt chế độ chọn
-    window.addEventListener("keydown", (e) => { if (e.key === "Escape" && selecting) setSelecting(false); });
+    // Esc: tắt chế độ Giải thích khi đang chọn thẻ để hiện lại khung chat
+    window.addEventListener("keydown", (e) => { if (e.key === "Escape" && explainMode && !confirmed) setExplainMode(false); });
 
-    // ---------- 3. BẬT / TẮT CHẾ ĐỘ CHỌN, ĐI LÊN / XUỐNG ----------
+    // ---------- 3. CHẾ ĐỘ GIẢI THÍCH (CHỌN THẺ, XÁC NHẬN, CHỌN NHIỀU MỤC) ----------
+    let explainMode = false;
+    let confirmed = false;
+    const selectedAspects = new Set();
+    const ASPECT_NAMES = { what: "Là gì?", look: "Trông thế nào?", code: "Hiện mã nguồn", do: "Làm gì?" };
+
+    function paintAspects() {
+        root.querySelectorAll(".bot-aspect-btn").forEach((btn) => {
+            btn.setAttribute("aria-pressed", String(selectedAspects.has(btn.dataset.aspect)));
+        });
+    }
+
+    function updatePickingVisibility() {
+        const picking = explainMode && !confirmed;
+        panel.classList.toggle("is-picking", picking);
+        if (picking) setFuncOpen(true);
+        placePanel();
+    }
+
     function setSelected(el, opts) {
         selected = el;
         if (opts && opts.scroll) {
             const r = el.getBoundingClientRect();
             if (r.bottom < 0 || r.top > window.innerHeight || r.right < 0 || r.left > window.innerWidth) el.scrollIntoView({ block: "nearest", inline: "nearest" });
         }
-        showQuestions(el);
+        paintSelectedTitle();
         syncActive();
     }
 
     function clearSelection() {
         selected = null;
-        q.el = null; q.items = [];
-        syncActive();
+        confirmed = false;
+        const title = $("#bot-q-title");
+        if (title) title.textContent = "";
+        if (explainMode) {
+            setSelecting(true);
+            updatePickingVisibility();
+        } else {
+            syncActive();
+        }
     }
 
-    // Tắt chế độ chọn thì khung thẻ đang chọn và các nút câu hỏi vẫn còn, link trên trang bấm bình thường lại.
     function setSelecting(on) {
         selecting = on;
         document.body.classList.toggle("bot-selecting", on);
-        if (!on) { hovered = null; lastPoint = null; }
-        selectToggle.setAttribute("aria-pressed", String(on));
-        selectToggle.classList.toggle("is-active", on);
-        selectToggle.textContent = on ? "Tắt chế độ chọn (Esc)" : "Bật chế độ chọn";
+        if (!on) {
+            hovered = null; lastPoint = null;
+            showSmall = false;
+            smallToggle.classList.remove("is-active");
+            smallToggle.setAttribute("aria-pressed", "false");
+        }
+        smallToggle.hidden = !(explainMode && on);
+        smallToggle.disabled = !(explainMode && on);
         syncActive();
+    }
+
+    function setExplainMode(on) {
+        explainMode = on;
+        explainToggle.setAttribute("aria-pressed", String(on));
+        explainToggle.classList.toggle("is-active", on);
+        explainToggle.textContent = on ? "🎯 Tắt giải thích" : "🎯 Giải thích";
+        if (on) {
+            confirmed = false;
+            selected = null;
+            setSelecting(true);
+        } else {
+            confirmed = false;
+            selected = null;
+            setSelecting(false);
+        }
+        updatePickingVisibility();
+        syncUi();
+    }
+
+    function confirmSelection() {
+        if (!selected) return;
+        confirmed = true;
+        setSelecting(false);
+        updatePickingVisibility();
+        syncUi();
     }
 
     function parentOf(el) {
@@ -427,80 +537,43 @@
         if (c) setSelected(c, { scroll: true });
     }
 
+    function paintSelectedTitle() {
+        const title = $("#bot-q-title");
+        title.textContent = "";
+        if (!selected) return;
+        const code = document.createElement("code");
+        code.textContent = "<" + selected.localName + ">";
+        title.append(confirmed ? "Đã chọn: " : "Đang chọn: ", code, " · " + nameOf(selected).name);
+    }
+
     function syncUi() {
-        const has = !!selected;
-        clearButton.hidden = !has;
+        const on = explainMode;
+        const has = on && !!selected;
+        smallToggle.hidden = !(on && !confirmed);
+        smallToggle.disabled = !(on && !confirmed);
+        qBox.hidden = !has;
         upButton.hidden = !has;
         downButton.hidden = !has;
-        qBox.hidden = !has;
-        if (has) { upButton.disabled = !parentOf(selected); downButton.disabled = !childOf(selected); }
-        if (selecting) hint.textContent = "Rê chuột để xem tên thẻ, bấm để chọn 1 thẻ (bấm thẻ khác để đổi). Nhấn Esc để tắt chế độ chọn.";
-        else hint.textContent = "";
-    }
-
-    // ---------- 3b. CÂU HỎI CHO THẺ ĐANG CHỌN ----------
-    // Chọn xong thì #bot-q hiện: dòng "Đang chọn", các tab, và hàng nút câu hỏi. Bấm nút thì trả lời NGAY, không gọi AI.
-    // SourceReader.questionsFor(el) trả về [{ tab, id, label, answer }]; answer là chuỗi hoặc hàm trả chuỗi.
-    const TABS = [["what", "Là gì"], ["look", "Trông thế nào"], ["do", "Làm gì"], ["edit", "Sửa & mã"]];
-    const q = { el: null, items: [], tab: "what" };
-
-    function renderQuestions() {
-        const title = $("#bot-q-title"), tabs = $("#bot-q-tabs"), list = $("#bot-q-list");
-        title.textContent = "";
-        tabs.textContent = "";
-        list.textContent = "";
-        if (!q.el) return;
-        const code = document.createElement("code");
-        code.textContent = "<" + q.el.localName + ">";
-        title.append("Đang chọn: ", code, " · " + nameOf(q.el).name);
-
-        const have = new Set(q.items.map((i) => i.tab));
-        if (!have.has(q.tab)) { const first = TABS.find((t) => have.has(t[0])); if (first) q.tab = first[0]; }
-        TABS.forEach(([id, name]) => {
-            if (!have.has(id)) return;                                        // tab không có câu hỏi thì ẩn
-            const b = document.createElement("button");
-            b.type = "button"; b.className = "bot-q-tab"; b.textContent = name;
-            b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(id === q.tab));
-            b.addEventListener("click", () => { q.tab = id; renderQuestions(); });
-            tabs.appendChild(b);
-        });
-        q.items.filter((i) => i.tab === q.tab).forEach((item) => {
-            const b = document.createElement("button");
-            b.type = "button"; b.className = "bot-q-btn"; b.textContent = item.label;
-            b.addEventListener("click", () => askQuestion(q.el, item));
-            list.appendChild(b);
-        });
-    }
-
-    async function showQuestions(el) {
-        q.el = el; q.items = [];
-        renderQuestions();                                                    // hiện dòng "Đang chọn" ngay, nút câu hỏi hiện sau
-        let items = [];
-        try {
-            await Promise.race([Promise.resolve(SourceReader.ready()).catch(() => {}), new Promise((r) => setTimeout(r, 2500))]);
-            items = (await SourceReader.questionsFor(el)) || [];
-        } catch (e) {}
-        if (q.el !== el) return;                                              // người dùng đã chọn thẻ khác trong lúc chờ
-        q.items = items.filter((i) => i && i.label && i.tab && i.answer);     // nút nào không có dữ liệu thì bỏ
-        renderQuestions();
-    }
-
-    // Bấm nút câu hỏi: thêm tin nhắn người dùng (ví dụ "<h2> · Cỡ chữ, kiểu chữ") + tin nhắn bot là câu trả lời,
-    // rồi ghi vào lịch sử hội thoại để người dùng hỏi nối tiếp được.
-    async function askQuestion(el, item) {
-        const asked = "<" + el.localName + "> · " + item.label;
-        addMessage("user", asked);
-        let text = "";
-        try { text = typeof item.answer === "function" ? await item.answer() : item.answer; } catch (e) {}
-        text = String(text || "").trim() || "Mình chưa đọc được thông tin này, bạn thử chọn lại thẻ nhé.";
-        const msg = addMessage("bot", text, "Chưa rõ chỗ nào? Cứ gõ câu hỏi, mình sẽ giải thích lại dễ hiểu hơn.");
-        messages.scrollTop = Math.max(0, msg.offsetTop - messages.offsetTop - 6);     // câu trả lời dài (xem mã): đọc từ đầu
-        remember(asked, text, KEEP_EXPLAIN);
+        clearButton.hidden = !has;
+        confirmButton.hidden = !(has && !confirmed);
+        aspectBox.hidden = !(has && confirmed);
+        if (has) {
+            paintSelectedTitle();
+            paintAspects();
+            upButton.disabled = !parentOf(selected);
+            downButton.disabled = !childOf(selected);
+        }
+        if (on && !confirmed) {
+            hint.textContent = has
+                ? "Có thể chỉnh bằng ↑ Thẻ cha / ↓ Thẻ con, bấm thẻ khác để đổi, hoặc bấm ✓ Xác nhận."
+                : "Rê chuột trên web để xem tên thẻ, bấm vào 1 phần tử để chọn (Esc để tắt).";
+        } else {
+            hint.textContent = "";
+        }
     }
 
     // ---------- 4. POSITION, DRAG AND PANEL PLACEMENT ----------
-    // The chat panel always opens ABOVE-LEFT of the button (its right edge lines up with the
-    // button's right edge). Before opening, the widget is nudged so the panel fits the screen.
+    // The chat panel opens ABOVE-LEFT (or BELOW-LEFT) of the button; #bot-func-win attaches next to it inside #bot-root.
 
     function viewSize() {
         const vv = window.visualViewport;
@@ -544,37 +617,78 @@
         setPosition(VIEW_MARGIN + ratio.x * freeW, VIEW_MARGIN + ratio.y * freeH);
     }
 
-    // Size the panel as a tall rectangle (about 75% of the screen height, width follows the
-    // height) and make sure it fits above-left of the button
     function placePanel() {
-        if (panel.hidden) return;
+        const pickingSolo = explainMode && !confirmed && !funcWin.hidden;
+        if (panel.hidden && funcWin.hidden) return;
         const view = viewSize();
         const rect = root.getBoundingClientRect();
+        const isDesktop = window.innerWidth > 640;
+        const heightRatio = isDesktop ? PANEL_HEIGHT_RATIO_DESKTOP : PANEL_HEIGHT_RATIO;
         const maxHeight = view.h - rect.height - PANEL_GAP - 2 * VIEW_MARGIN;
-        const panelHeight = Math.max(200, Math.min(Math.round(view.h * PANEL_HEIGHT_RATIO), maxHeight));
-        const panelWidth = Math.min(view.w - 2 * VIEW_MARGIN,
-            Math.max(PANEL_MIN_WIDTH, Math.min(PANEL_MAX_WIDTH, Math.round(panelHeight * PANEL_ASPECT))));
+        const desiredHeight = Math.round(view.h * heightRatio);
+        const spaceAbove = rect.top - PANEL_GAP - VIEW_MARGIN;
+        const spaceBelow = view.h - rect.bottom - PANEL_GAP - VIEW_MARGIN;
+        const openBelow = spaceBelow > spaceAbove && spaceAbove < (pickingSolo ? 320 : desiredHeight);
+        const panelHeight = Math.max(200, Math.min(desiredHeight, maxHeight));
+        const funcWidth = Math.min(300, isDesktop ? Math.max(250, Math.round(view.w * 0.24)) : view.w - 2 * VIEW_MARGIN);
+        let panelWidth;
+        if (isDesktop) {
+            panelWidth = Math.round(view.w * PANEL_WIDTH_DESKTOP);
+        } else {
+            panelWidth = Math.min(view.w - 2 * VIEW_MARGIN,
+                Math.max(PANEL_MIN_WIDTH, Math.min(PANEL_MAX_WIDTH, Math.round(panelHeight * PANEL_ASPECT))));
+        }
 
-        // Not enough room on the left: slide the widget right so the panel's left edge stays on screen
         let x = rect.left;
-        const neededRight = panelWidth + VIEW_MARGIN;
-        if (rect.right < neededRight) x = neededRight - rect.width;
-
-        // Not enough room above: slide the widget down so the whole panel fits
         let y = rect.top;
-        const neededTop = panelHeight + PANEL_GAP + VIEW_MARGIN;
-        if (y < neededTop) y = neededTop;
+        const neededW = pickingSolo ? funcWidth : panelWidth;
+        if (rect.right < neededW + VIEW_MARGIN) x = neededW + VIEW_MARGIN - rect.width;
 
-        const placed = setPosition(x, y);
-        if (placed.x !== rect.left || placed.y !== rect.top) savePosition(placed.x, placed.y);
+        const neededH = pickingSolo ? Math.min(340, maxHeight) : panelHeight;
+        if (openBelow) {
+            const maxTop = view.h - rect.height - PANEL_GAP - neededH - VIEW_MARGIN;
+            if (y > maxTop) y = Math.max(VIEW_MARGIN, maxTop);
+        } else {
+            const neededTop = neededH + PANEL_GAP + VIEW_MARGIN;
+            if (y < neededTop) y = neededTop;
+        }
 
+        panel.classList.toggle("is-below", openBelow);
+        funcWin.classList.toggle("is-below", openBelow);
+        funcWin.classList.toggle("is-solo", pickingSolo);
+
+        if (!pickingSolo && !funcWin.hidden) {
+            const canSideBySide = isDesktop && view.w >= panelWidth + funcWidth + 3 * VIEW_MARGIN + PANEL_GAP;
+            funcWin.classList.toggle("is-docked", !canSideBySide);
+            if (canSideBySide) {
+                const fitsLeft = (x + rect.width) - panelWidth - PANEL_GAP - funcWidth >= VIEW_MARGIN;
+                const fitsRight = (x + rect.width) + PANEL_GAP + funcWidth <= view.w - VIEW_MARGIN;
+                funcWin.classList.toggle("is-right", !fitsLeft && fitsRight);
+                if (!fitsLeft && !fitsRight) x = panelWidth + PANEL_GAP + funcWidth + VIEW_MARGIN - rect.width;
+            } else {
+                funcWin.classList.remove("is-right");
+            }
+        } else {
+            funcWin.classList.remove("is-docked", "is-right");
+        }
+
+        if (x !== rect.left || y !== rect.top) {
+            const placed = setPosition(x, y);
+            if (placed.x !== rect.left || placed.y !== rect.top) savePosition(placed.x, placed.y);
+        }
         root.style.setProperty("--panel-width", panelWidth + "px");
         root.style.setProperty("--panel-height", panelHeight + "px");
+        root.style.setProperty("--func-width", funcWidth + "px");
+        root.style.setProperty("--func-height", Math.min(panelHeight, Math.max(260, view.h - 2 * VIEW_MARGIN)) + "px");
     }
 
     function togglePanel(open) {
         panel.hidden = open === undefined ? !panel.hidden : !open;
-        if (panel.hidden && (selecting || selected)) { setSelecting(false); clearSelection(); }   // đóng khung chat thì thôi chọn
+        if (panel.hidden) {
+            if (typeof activeScreen !== "undefined" && activeScreen) openScreen(null);
+            if (typeof funcOpen !== "undefined" && funcOpen) setFuncOpen(false);
+            if (typeof explainMode !== "undefined" && explainMode) setExplainMode(false);
+        }
         placePanel();
         chat.open = !panel.hidden;
         chatSave();
@@ -633,27 +747,84 @@
         togglePanel();
     });
 
-    // ---------- 5. BUTTONS ----------
-    $("#bot-close").addEventListener("click", () => { togglePanel(false); setSelecting(false); clearSelection(); });
-    selectToggle.addEventListener("click", () => setSelecting(!selecting));
-    // Chế độ "Giải thích sâu": nhớ lựa chọn trong trình duyệt, mặc định tắt
-    let deepMode = false;
-    try { deepMode = localStorage.getItem(DEEP_KEY) === "1"; } catch (e) {}
-    function paintDeep() {
-        deepToggle.setAttribute("aria-pressed", String(deepMode));
-        deepToggle.classList.toggle("is-active", deepMode);
+    // ---------- 5. BUTTONS & SCREENS ----------
+    let activeScreen = null;   // null (khung chat chính) | "suggest" | "key"
+    let funcOpen = false;      // màn hình chức năng ảo riêng (#bot-func-win)
+    let freeChat = true;
+    try { freeChat = localStorage.getItem(FREE_CHAT_KEY) !== "0"; } catch (e) {}
+
+    const keyBox = $("#bot-keybox"), keyInput = $("#bot-key-input"), keyMsg = $("#bot-key-msg");
+    const modelRow = $("#bot-key-model"), modelSelect = $("#bot-model-select"), keyRemove = $("#bot-key-remove");
+
+    function paintFreeChat() {
+        freeBtn.setAttribute("aria-pressed", String(freeChat));
+        freeBtn.classList.toggle("is-active", freeChat);
+        freeBadge.textContent = freeChat ? "Đang bật" : "Đang tắt";
+        freeDesc.textContent = freeChat
+            ? "Đang bật: AI tự do trả lời mọi câu hỏi như ChatGPT/Gemini (chỉ biết sơ về dự án)."
+            : "Đang tắt: AI chuyên trách chỉ giải thích về website này (hiểu 100% mã nguồn dự án).";
+        $("#bot-input").placeholder = freeChat
+            ? "Hỏi bất kỳ điều gì (AI tự do)..."
+            : "Hỏi về website & mã nguồn dự án (hoặc hỏi lại phần vừa giải thích)...";
     }
-    paintDeep();
-    deepToggle.addEventListener("click", () => {
-        deepMode = !deepMode;
-        try { localStorage.setItem(DEEP_KEY, deepMode ? "1" : "0"); } catch (e) {}
-        paintDeep();
-        addMessage("bot", deepMode
-            ? "🧠 Đã bật **Giải thích sâu**: câu hỏi tiếp theo mình sẽ đọc mã nguồn thật rồi giảng: dùng để làm gì, ví dụ mã, giải thích từng phần và hiện ra web thế nào. Sẽ chậm hơn một chút (khoảng 10-30 giây) vì mình phải suy nghĩ. Tắt lại bằng chính nút này."
-            : "Đã tắt Giải thích sâu: mình trả lời ngắn và nhanh như bình thường.");
+    paintFreeChat();
+
+    function renderSuggestions() {
+        const list = $("#bot-suggest-list");
+        list.textContent = "";
+        const page = (location.pathname.split("/").pop() || "index.html");
+        const sug = knowledge.suggestions || {};
+        const ans = knowledge.answers || {};
+        const ideas = [...new Set([].concat(sug[page] || [], sug["*"] || [], Object.keys(ans)))];
+        ideas.forEach((text) => {
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.textContent = text;
+            chip.addEventListener("click", () => { openScreen(null); ask(text); });
+            list.appendChild(chip);
+        });
+    }
+
+    function setFuncOpen(on) {
+        funcOpen = !!on;
+        funcWin.hidden = !funcOpen;
+        funcBtn.classList.toggle("is-active", funcOpen || explainMode);
+        funcBtn.setAttribute("aria-expanded", String(funcOpen));
+        if (funcOpen) placePanel();
+    }
+
+    function openScreen(name) {
+        activeScreen = name || null;
+        suggestScreen.hidden = activeScreen !== "suggest";
+        keyBox.hidden = activeScreen !== "key";
+
+        suggestBtn.classList.toggle("is-active", activeScreen === "suggest");
+        suggestBtn.setAttribute("aria-expanded", String(activeScreen === "suggest"));
+        keyBtn.classList.toggle("is-active", activeScreen === "key");
+        keyBtn.setAttribute("aria-expanded", String(activeScreen === "key"));
+
+        if (activeScreen === "suggest") renderSuggestions();
+        if (activeScreen === "key") { setKeyMsg(""); refreshKeyBox(); keyInput.focus(); }
+    }
+
+    $("#bot-close").addEventListener("click", () => { togglePanel(false); });
+    funcBtn.addEventListener("click", () => setFuncOpen(!funcOpen));
+    $("#bot-func-close").addEventListener("click", () => {
+        if (explainMode && !confirmed) setExplainMode(false);
+        else setFuncOpen(false);
+    });
+    suggestBtn.addEventListener("click", () => openScreen(activeScreen === "suggest" ? null : "suggest"));
+    root.querySelectorAll("[data-close-screen]").forEach((b) => b.addEventListener("click", () => openScreen(null)));
+
+    freeBtn.addEventListener("click", () => {
+        freeChat = !freeChat;
+        try { localStorage.setItem(FREE_CHAT_KEY, freeChat ? "1" : "0"); } catch (e) {}
+        paintFreeChat();
     });
 
+    explainToggle.addEventListener("click", () => setExplainMode(!explainMode));
     smallToggle.addEventListener("click", () => {
+        if (!explainMode || !selecting) return;
         showSmall = !showSmall;
         smallToggle.setAttribute("aria-pressed", String(showSmall));
         smallToggle.classList.toggle("is-active", showSmall);
@@ -661,8 +832,36 @@
     });
     upButton.addEventListener("click", goUp);
     downButton.addEventListener("click", goDown);
+    confirmButton.addEventListener("click", confirmSelection);
     clearButton.addEventListener("click", clearSelection);
-    $("#bot-new").addEventListener("click", clearChat);
+
+    root.querySelectorAll(".bot-aspect-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const a = btn.dataset.aspect;
+            if (selectedAspects.has(a)) selectedAspects.delete(a); else selectedAspects.add(a);
+            paintAspects();
+        });
+    });
+    $("#bot-aspect-all").addEventListener("click", () => {
+        ["what", "look", "code", "do"].forEach((a) => selectedAspects.add(a));
+        paintAspects();
+    });
+    $("#bot-aspect-none").addEventListener("click", () => {
+        selectedAspects.clear();
+        paintAspects();
+    });
+    $("#bot-explain-go").addEventListener("click", () => {
+        if (!selected) return;
+        const aspects = [...selectedAspects];
+        const tagText = "<" + selected.localName + ">";
+        const label = aspects.length
+            ? `Giải thích ${tagText} (${aspects.map((a) => ASPECT_NAMES[a]).join(", ")})`
+            : `Giải thích ${tagText}`;
+        if (funcWin.classList.contains("is-docked")) setFuncOpen(false);
+        runExplain(label, label, aspects);
+    });
+
+    $("#bot-new").addEventListener("click", () => { openScreen(null); clearChat(); });
     $("#bot-send").addEventListener("click", askFreely);
     $("#bot-input").addEventListener("keydown", (e) => { if (e.key === "Enter") askFreely(); });
 
@@ -708,7 +907,7 @@
     // Hiển thị câu trả lời: đoạn văn, gạch đầu dòng, khối mã ```...```
     function renderRich(el, text) {
         el.textContent = "";
-        text.split(/```[\w-]*[ \t]*\n?/).forEach((part, i) => {
+        text.split(/```(?:[\w-]+[ \t]*\n|[ \t]*\n?)/).forEach((part, i) => {
             if (i % 2 === 1) {
                 const pre = document.createElement("pre");
                 const code = document.createElement("code");
@@ -772,30 +971,17 @@
         showWelcome();
     }
 
-    // Lời chào + câu hỏi gợi ý theo trang đang xem
+    // Lời chào mở đầu khi chưa có tin nhắn
     function showWelcome() {
-        const page = (location.pathname.split("/").pop() || "index.html");
-        const ideas = ((knowledge.suggestions || {})[page] || []).concat((knowledge.suggestions || {})["*"] || []);
-        const el = render("bot", "Xin chào! Bật **chế độ chọn**, rê chuột để xem tên từng thẻ rồi bấm chọn một thẻ: mình hiện sẵn các câu hỏi về thẻ đó (là gì, trông thế nào, làm gì, sửa ở đâu) và trả lời ngay. Muốn hỏi thêm cứ gõ câu hỏi.");
-        const row = document.createElement("div");
-        row.className = "msg-suggestions";
-        ideas.slice(0, 6).forEach((text) => {
-            const chip = document.createElement("button");
-            chip.type = "button";
-            chip.textContent = text;
-            chip.addEventListener("click", () => { row.remove(); ask(text); });
-            row.appendChild(chip);
-        });
-        if (ideas.length) el.appendChild(row);
+        render("bot", "Tôi là trợ lí AI của nhóm 5, tôi có thể hỗ trợ giải thích về dự án này, hãy đặt câu hỏi cho tôi");
     }
 
     // ---------- 7. TRÍ NHỚ HỘI THOẠI + BỘ NHỚ ĐỆM ----------
     const KEEP_ANSWER = 800;       // câu trả lời của AI: giữ chừng này ký tự trong lịch sử
-    const KEEP_DEEP = 3000;        // bản giảng sâu: giữ nhiều để hỏi nối tiếp ("giải thích lại dễ hơn") còn nội dung để dựa vào
     const KEEP_EXPLAIN = 3000;     // bản giải thích tự động (có đoạn HTML/CSS): giữ nhiều hơn để AI giải thích lại được khi bị hỏi tiếp
     function remember(question, answer, limit) {
         history.push({ role: "user", text: question }, { role: "model", text: answer.slice(0, limit || KEEP_ANSWER) });
-        const max = (deepMode ? (config.DEEP_HISTORY_TURNS || 6) : (config.HISTORY_TURNS || 4)) * 2;
+        const max = (config.HISTORY_TURNS || 6) * 2;
         while (history.length > max) history.shift();
         chatSave();
     }
@@ -845,16 +1031,13 @@
 
     // ---------- 8b. API KEY CỦA NGƯỜI DÙNG ----------
     // Key do người dùng tự nhập, chỉ lưu trong localStorage của trình duyệt họ; không có key nào trong mã nguồn.
-    const keyBox = $("#bot-keybox"), keyInput = $("#bot-key-input"), keyMsg = $("#bot-key-msg");
-    const modelRow = $("#bot-key-model"), modelSelect = $("#bot-model-select"), keyRemove = $("#bot-key-remove");
-
     function setKeyMsg(text, bad) { keyMsg.textContent = text || ""; keyMsg.classList.toggle("is-bad", !!bad); }
 
     function fillModels(models) {
         const current = AIClient.getPreferredModel();
         modelSelect.innerHTML = "";
         const auto = document.createElement("option");
-        auto.value = ""; auto.textContent = "Tự động (khuyên dùng)";
+        auto.value = ""; auto.textContent = "Tự động (mạnh nhất có thể)";
         modelSelect.appendChild(auto);
         (models || []).forEach((m) => {
             const o = document.createElement("option");
@@ -877,9 +1060,8 @@
     }
 
     function toggleKeyBox(open) {
-        keyBox.hidden = open === undefined ? !keyBox.hidden : !open;
-        setKeyMsg("");
-        if (!keyBox.hidden) { refreshKeyBox(); keyInput.focus(); }
+        if (open === undefined) openScreen(activeScreen === "key" ? null : "key");
+        else openScreen(open ? "key" : null);
     }
 
     async function saveKey() {
@@ -891,10 +1073,16 @@
         if (!r.ok) { setKeyMsg(r.error, true); return; }
         refreshKeyBox();
         setKeyMsg("✅ Key hợp lệ, đã lưu. Bạn có thể hỏi AI ngay.");
-        setTimeout(() => { if (!keyBox.hidden && AIClient.hasKey()) { keyBox.hidden = true; setKeyMsg(""); } }, 1200);
+        setTimeout(() => {
+            if (activeScreen === "key" && AIClient.hasKey()) {
+                openScreen(null);
+                setKeyMsg("");
+                if ($("#bot-input").value.trim()) $("#bot-input").focus();
+            }
+        }, 1200);
     }
 
-    $("#bot-key").addEventListener("click", () => toggleKeyBox());
+    keyBtn.addEventListener("click", () => toggleKeyBox());
     $("#bot-key-save").addEventListener("click", saveKey);
     keyInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); saveKey(); } });
     modelSelect.addEventListener("change", () => AIClient.setPreferredModel(modelSelect.value));
@@ -904,33 +1092,36 @@
         setKeyMsg("Đã xóa key khỏi trình duyệt này.");
     });
 
-    // ---------- 9. HỎI AI ----------
+    // ---------- 9. HỎI AI & TỔNG HỢP CÂU TRẢ LỜI ----------
     let busy = false;
-
-    // Trả lời một câu hỏi, kèm (hoặc không) các vùng đã chọn.
-    // Câu trả lời được vẽ dần theo từng đoạn chữ AI gửi về (streaming) nên người hỏi thấy chữ chạy ngay,
-    // không phải ngồi đợi AI viết xong cả câu.
     let lastPrepMs = null;      // thời gian chuẩn bị thông tin gửi AI, để lệnh /speed báo cáo
     let lastWasCached = false;
 
-    async function answer(question, elements) {
-        const deep = deepMode;                       // chốt giá trị lúc hỏi, bấm nút giữa chừng không ảnh hưởng
-        const live = render("bot", deep ? "🧠 Đang đọc mã nguồn và suy nghĩ kỹ (có thể mất 10-30 giây)..." : "Đang trả lời...");
+    async function answer(question, elements, opts) {
+        opts = opts || {};
+        const isFree = opts.freeChat !== undefined ? !!opts.freeChat : freeChat;
+        const aspects = Array.isArray(opts.aspects) && opts.aspects.length ? opts.aspects : [];
+        const qaHit = opts.qaHit !== undefined ? opts.qaHit : (isFree ? null : SourceReader.matchKnowledge(question, elements && elements[0]));
+        const qType = opts.qType || SourceReader.classifyQuestion(question);
+
+        const live = render("bot", "Đang trả lời...");
+        live.dataset.status = "Đang trả lời...";
         let reply, streamed = false, latest = "", timer = 0;
 
         const nearBottom = () => messages.scrollHeight - messages.scrollTop - messages.clientHeight < 80;
-        const paint = () => {                       // vẽ tối đa ~12 lần/giây cho nhẹ máy
+        const paint = () => {
             timer = 0;
-            const stick = nearBottom();             // đang đọc phía trên thì đừng giật xuống dưới
+            const stick = nearBottom();
             renderRich(live, latest);
             if (stick) messages.scrollTop = messages.scrollHeight;
         };
 
         try {
             const prepStart = Date.now();
-            const context = await SourceReader.buildContext(question, elements, { deep });   // thường: chỉ tóm tắt + mô tả vùng đang chỉ; sâu: kèm mã nguồn thật
+            const context = await SourceReader.buildContext(question, elements, { aspects, qaHit, qType, freeChat: isFree });
             lastPrepMs = Date.now() - prepStart;
-            const key = hash((deep ? "deep" : "fast") + "\u0001" + (history.length ? history[history.length - 2].text : "") + "\u0001" + question + "\u0001" + context);
+            const selSig = elements && elements[0] ? elements[0].localName + "#" + elements[0].id + "." + [...elements[0].classList].join(".") : "";
+            const key = hash("smart\u0001" + (isFree ? "free" : "web") + "\u0001" + aspects.join(",") + "\u0001" + selSig + "\u0001" + (history.length >= 2 ? history[history.length - 2].text : "") + "\u0001" + question + "\u0001" + context);
             const cached = cacheGet(key);
             if (cached) {
                 reply = { ok: true, text: cached.text, model: cached.model, cached: true };
@@ -938,10 +1129,20 @@
             } else {
                 lastWasCached = false;
                 reply = await AIClient.generate({
-                    system: deep ? DEEP_SYSTEM_PROMPT : SYSTEM_PROMPT,
-                    deep,
+                    system: isFree ? SYSTEM_PROMPT_FREE : SYSTEM_PROMPT_WEB,
                     history: history.slice(),
-                    prompt: context + "\n\n## CÂU HỎI CỦA NGƯỜI DÙNG\n" + question,
+                    prompt: context + "\n\n## CÂU HỎI / YÊU CẦU CỦA NGƯỜI DÙNG\n" + question,
+                    onStatus: (statusText) => {
+                        if (streamed) return;
+                        // Không bao giờ hiện tên model ra giao diện chat
+                        const msg = /tìm model|chuyển|quá tải|hết hạn mức|thử lại/i.test(statusText || "")
+                            ? "Đang tìm kết nối AI khác..."
+                            : "Đang trả lời...";
+                        if (live.dataset.status !== msg) {
+                            live.dataset.status = msg;
+                            renderRich(live, msg);
+                        }
+                    },
                     onText: (text) => { streamed = true; latest = text; if (!timer) timer = setTimeout(paint, 80); }
                 });
                 if (reply.ok) cacheSet(key, { text: reply.text, model: reply.model });
@@ -952,18 +1153,21 @@
         clearTimeout(timer);
 
         if (reply.ok) {
-            finishMessage(live, reply.text, deep ? "🧠 giải thích sâu" : "");
-            remember(question, reply.text, deep ? KEEP_DEEP : KEEP_ANSWER);
+            finishMessage(live, reply.text, "");
+            remember(opts.displayQuestion || question, reply.text, KEEP_ANSWER);
             updateModelLabel();
             return;
         }
         live.remove();
-        if (reply.needKey) toggleKeyBox(true);       // chưa có key hoặc key bị từ chối: mở ô nhập key
-        // AI không dùng được: nếu đang chọn thẻ thì vẫn đưa bản giải thích có sẵn (không cần AI)
+        if (reply.needKey) toggleKeyBox(true);
+        // Fallback cục bộ liền mạch nếu AI lỗi / hết lượt
         let local = "";
-        if (elements && elements.length) { try { local = await SourceReader.explainRegions(elements); } catch (e) {} }
-        addMessage("bot", "⚠️ AI chưa trả lời được: " + reply.error +
-            (local ? "\n\nTrong lúc chờ, đây là phần giải thích có sẵn cho vùng đang chọn:\n\n" + local : ""));
+        if (!isFree || (elements && elements.length) || qaHit) {
+            try { local = await SourceReader.composeAspectsOffline(elements && elements[0], aspects, question, qaHit); } catch (e) {}
+        }
+        addMessage("bot", local
+            ? "⚠️ AI tạm chưa kết nối được (" + reply.error + "). Dựa trên mã nguồn hiện tại:\n\n" + local
+            : "⚠️ AI chưa trả lời được: " + reply.error);
     }
 
     async function run(task) {
@@ -976,11 +1180,46 @@
         }
     }
 
-    // ---------- 10. TRẢ LỜI CÂU HỎI TỪ CÁC NÚT ----------
-    // Xem askQuestion() ở mục 3b: trả lời NGAY, không gọi AI, và ghi vào lịch sử để hỏi nối tiếp được.
+    // ---------- 10. CÁCH 1: GIẢI THÍCH VÙNG ĐÃ CHỌN TỪ DỮ LIỆU THẬT ----------
+    async function runExplain(displayLabel, promptText, aspects) {
+        const el = selected;
+        if (!el) return;
+        addMessage("user", displayLabel);
+        const text = await SourceReader.composeAspectsOffline(el, aspects, "", null);
+        addMessage("bot", text, "Chưa rõ chỗ nào? Cứ gõ hỏi lại ngay, AI sẽ giải thích dễ hiểu hơn.");
+        remember(displayLabel, text, KEEP_EXPLAIN);
+    }
 
-    // ---------- 11. CÂU HỎI TỰ DO ----------
-    function ask(question) {
+    function normalizeMatchText(s) {
+        return String(s || "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/[đĐ]/g, "d")
+            .toLowerCase()
+            .replace(/\s+/g, " ")
+            .trim()
+            .replace(/[?!.,;:\s]+$/g, "");
+    }
+
+    function findFixedAnswer(question) {
+        const ans = knowledge.answers || {};
+        if (Object.prototype.hasOwnProperty.call(ans, question)) return ans[question];
+        const normQ = normalizeMatchText(question);
+        if (!normQ) return null;
+        for (const key of Object.keys(ans)) {
+            if (normalizeMatchText(key) === normQ) return ans[key];
+        }
+        return null;
+    }
+
+    function isFollowUpQuestion(question) {
+        if (!history.length) return false;
+        const norm = normalizeMatchText(question);
+        return /(chua hieu|khong hieu|kho hieu|la sao|giai thich (lai|them|ro|ky|de hieu)|noi ro|ro hon|de hieu|vi du|cu the|tai sao (vay|the|lai vay|nhu vay)|cai do|no la|y nghia|phan tren|doan tren|doan ma|chi tiet hon)/.test(norm);
+    }
+
+    // ---------- 11. CÁCH 2 & 3: HỎI LẠI RÕ HƠN HOẶC CHAT TỰ DO ----------
+    async function ask(question) {
         question = question.trim();
         if (!question) return;
         if (question === "/model") { addMessage("user", question); showModelStatus(); return; }
@@ -992,30 +1231,56 @@
         }
         if (question === "/clear") { clearChat(); return; }
         if (question === "/speed") { addMessage("user", question); showSpeed(); return; }
-        const fixed = (knowledge.answers || {})[question];      // câu gợi ý có đáp án viết sẵn: trả lời ngay, không cần AI, không cần key
+
+        // Cách 1: khớp câu gợi ý có sẵn — luôn trả lời ngay lập tức, không gọi AI dù đang có lịch sử chat hay đang chọn thẻ
+        const fixed = findFixedAnswer(question);
         if (fixed) {
             addMessage("user", question);
             addMessage("bot", fixed);
             remember(question, fixed, KEEP_EXPLAIN);
             return;
         }
-        if (!AIClient.hasKey()) {      // chưa có key: mở ô nhập key, giữ câu hỏi lại trong ô chat để gửi sau khi nhập key
+
+        const aspects = (explainMode && confirmed && selected) ? [...selectedAspects] : [];
+        const sel = (explainMode && confirmed && selected) ? [selected] : [];
+        const followUp = isFollowUpQuestion(question);
+
+        const qaHit = (freeChat || followUp) ? null : SourceReader.matchKnowledge(question, sel[0] || null);
+        const qType = SourceReader.classifyQuestion(question);
+
+        // Chưa có API key: nếu đang tắt Chat tự do và có đáp án sẵn trong kho/phần tử thì trả lời cục bộ; còn lại mở màn hình nhập key
+        if (!AIClient.hasKey()) {
+            if (!freeChat && !followUp && (qaHit || sel.length)) {
+                addMessage("user", question);
+                const text = await SourceReader.composeAspectsOffline(sel[0] || null, aspects, question, qaHit);
+                addMessage("bot", text);
+                remember(question, text, KEEP_EXPLAIN);
+                return;
+            }
             toggleKeyBox(true);
-            addMessage("bot", "Bạn cần nhập API key Gemini của mình (nút 🔑) trước khi hỏi AI. Key miễn phí, lấy ở aistudio.google.com/apikey. Chế độ chọn thẻ và các nút câu hỏi vẫn dùng được không cần key.");
+            addMessage("bot", "Bạn cần nhập API key Gemini (nút 🔑) để dùng AI trả lời. Key miễn phí, lấy ở aistudio.google.com/apikey.");
             $("#bot-input").value = question;
             return;
         }
-        addMessage("user", question);
-        chat.pending = question;       // nếu người dùng chuyển trang khi chưa có câu trả lời, trang mới sẽ báo và cho hỏi lại
+
+        if (busy) return;
+        const userLabel = aspects.length && sel.length
+            ? `${question} [${sel[0].localName}: ${aspects.map((a) => ASPECT_NAMES[a]).join(", ")}]`
+            : question;
+        addMessage("user", userLabel);
+        chat.pending = question;
         chatSave();
-        run(() => answer(question, selectedList()));
+        run(() => answer(question, sel, { aspects, qaHit, qType, freeChat, displayQuestion: userLabel }));
     }
 
     function askFreely() {
         const input = $("#bot-input");
         const question = input.value;
+        const trimmed = question.trim();
+        if (!trimmed) return;
+        if (busy && !findFixedAnswer(trimmed) && !/^\/(model|reset|clear|speed)$/.test(trimmed)) return;
         input.value = "";
-        ask(question);
+        ask(trimmed);
     }
 
     // Trang vừa tải: dựng lại cuộc trò chuyện của trang trước (nếu có)

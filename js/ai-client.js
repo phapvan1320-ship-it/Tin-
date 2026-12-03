@@ -17,12 +17,12 @@ window.AIClient = (function () {
     const STATE_KEY = "bot-ai-state-v2";
     const SEC = 1000, MIN = 60 * SEC, HOUR = 60 * MIN;
 
-    const DEFAULT_MODELS = ["gemini-3.5-flash", "gemini-3.1-flash-lite", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
+    const DEFAULT_MODELS = ["gemini-3.5-pro", "gemini-2.5-pro", "gemini-3.5-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
 
     // ---------- Trạng thái lưu lại giữa các lần tải trang ----------
     let state = { cooldown: {}, badKeys: {}, discovered: null, lastGood: null, thinking: {} };
-    try { Object.assign(state, JSON.parse(localStorage.getItem(STATE_KEY)) || {}); } catch (e) {}
-    function saveState() { try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {} }
+    try { Object.assign(state, JSON.parse(localStorage.getItem(STATE_KEY)) || {}); } catch (e) { }
+    function saveState() { try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) { } }
 
     // cooldown có 2 loại khóa: "model" (model đã chết, mọi key đều vậy) và "model#số_key" (hết hạn mức của riêng key đó)
     function setCooldown(id, ms, kind, reason) { state.cooldown[id] = { until: Date.now() + ms, kind, reason }; saveState(); }
@@ -35,7 +35,7 @@ window.AIClient = (function () {
     // ---------- Key và model do NGƯỜI DÙNG nhập (lưu trong trình duyệt của họ, không nằm trong mã nguồn) ----------
     const USER_KEY = "bot-user-api-key", USER_MODEL = "bot-user-model";
     function lsGet(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
-    function lsSet(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
+    function lsSet(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { } }
 
     function getKeys() {
         const list = Array.isArray(cfg.GEMINI_API_KEYS) ? cfg.GEMINI_API_KEYS : [cfg.GEMINI_API_KEY];
@@ -140,7 +140,7 @@ window.AIClient = (function () {
             if (!cand) return;
             if (cand.finishReason) finish = cand.finishReason;
             const add = ((cand.content && cand.content.parts) || []).filter((p) => p.text && !p.thought).map((p) => p.text).join("");
-            if (add) { text += add; if (onText) { try { onText(text); } catch (e) {} } }
+            if (add) { text += add; if (onText) { try { onText(text); } catch (e) { } } }
         }
 
         // Định dạng SSE: các sự kiện cách nhau một dòng trống, mỗi dòng dữ liệu bắt đầu bằng "data:"
@@ -150,15 +150,15 @@ window.AIClient = (function () {
             const events = buffer.split("\n\n");
             buffer = last ? "" : events.pop();
             events.forEach((ev) => {
-                const data = ev.split("\n").filter((l) => l.startsWith("data:")).map((l) => l.slice(5).trim()).join("");
+                const data = ev.split("\n").filter((l) => l.startsWith("data:")).map((l) => l.slice(5).trim()).join("\n");
                 if (!data || data === "[DONE]") return;
-                try { handle(JSON.parse(data)); } catch (e) {}
+                try { handle(JSON.parse(data)); } catch (e) { }
             });
         }
 
         arm(FIRST);
         try {
-            const res = await fetch(`${API}/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${key}`, {
+            const res = await fetch(`${API}/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(key)}`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(body),
@@ -166,13 +166,13 @@ window.AIClient = (function () {
             });
             if (!res.ok) {
                 let data = null;
-                try { data = await res.json(); } catch (e) {}
+                try { data = await res.json(); } catch (e) { }
                 return Object.assign(classify(res.status, data), { ok: false, message: (data && data.error && data.error.message) || ("HTTP " + res.status) });
             }
             if (res.body && res.body.getReader) {
                 const reader = res.body.getReader();
                 const decoder = new TextDecoder();
-                for (;;) {
+                for (; ;) {
                     const { done, value } = await reader.read();
                     if (done) break;
                     feed(decoder.decode(value, { stream: true }), false);
@@ -198,6 +198,12 @@ window.AIClient = (function () {
         }
         if (!text) {
             if (blockReason) return { ok: false, kind: "blocked", wait: 0, reason: "câu hỏi bị chặn (" + blockReason + ")", message: blockReason };
+            if (finish === "SAFETY" || finish === "RECITATION" || finish === "PROHIBITED_CONTENT" || finish === "BLOCKLIST" || finish === "SPII") {
+                return { ok: false, kind: "blocked", wait: 0, reason: "câu trả lời bị chặn (" + finish + ")", message: finish };
+            }
+            if (finish === "MAX_TOKENS") {
+                return { ok: false, kind: "busy", wait: 30 * SEC, reason: "suy nghĩ hết hạn mức token", message: "finishReason=MAX_TOKENS" };
+            }
             return { ok: false, kind: "busy", wait: 2 * MIN, reason: "trả về rỗng", message: "finishReason=" + finish };
         }
         if (finish === "MAX_TOKENS") text += "\n\n(Câu trả lời dài nên bị cắt bớt. Hãy hỏi cụ thể hơn để xem tiếp.)";
@@ -231,15 +237,27 @@ window.AIClient = (function () {
     // ---------- Tự tìm model mới qua ListModels ----------
     function modelRank(id) {
         const m = /^gemini-(\d+(?:\.\d+)?)-(flash-lite|flash|pro)/.exec(id);
-        if (!m) return id.endsWith("-latest") ? 1000 : -1;
-        const tier = { flash: 0, "flash-lite": 300, pro: 600 }[m[2]];
-        return tier + (100 - parseFloat(m[1]) * 10);       // thấp hơn = ưu tiên hơn
+        if (m) {
+            const tier = { pro: 0, flash: 300, "flash-lite": 600 }[m[2]];
+            return tier + (100 - parseFloat(m[1]) * 10);       // thấp hơn = ưu tiên hơn (Pro mạnh nhất đứng đầu)
+        }
+        if (id === "gemini-pro-latest") return 200;
+        if (id === "gemini-flash-latest") return 500;
+        if (id === "gemini-flash-lite-latest") return 800;
+        return id.endsWith("-latest") ? 1000 : -1;
+    }
+
+    function fetchWithTimeout(url, options, timeoutMs) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+        return fetch(url, Object.assign({}, options || {}, { signal: ctrl.signal }))
+            .finally(() => clearTimeout(timer));
     }
 
     async function discover(key, force) {
         if (!force && state.discovered && Date.now() - state.discovered.at < 12 * HOUR) return state.discovered.models;
         try {
-            const res = await fetch(`${API}/models?pageSize=200&key=${key}`);
+            const res = await fetchWithTimeout(`${API}/models?pageSize=200&key=${encodeURIComponent(key)}`, null, 8 * SEC);
             if (!res.ok) return [];
             const data = await res.json();
             const bad = /tts|image|live|audio|embed|robotics|omni|computer|native|research|learnlm|gemma|exp|preview-\d/;
@@ -261,7 +279,7 @@ window.AIClient = (function () {
         if (!key) return { ok: false, error: "Chưa nhập key." };
         if (/\s/.test(key)) return { ok: false, error: "Key không được có dấu cách." };
         let res;
-        try { res = await fetch(`${API}/models?pageSize=200&key=${encodeURIComponent(key)}`); }
+        try { res = await fetchWithTimeout(`${API}/models?pageSize=200&key=${encodeURIComponent(key)}`, null, 10 * SEC); }
         catch (e) { return { ok: false, error: "Không kết nối được tới Google. Kiểm tra mạng rồi thử lại." }; }
         if (res.status === 400 || res.status === 401 || res.status === 403) {
             return { ok: false, error: "Key không đúng, đã hết hạn hoặc bị khóa. Hãy tạo key mới ở aistudio.google.com/apikey." };
@@ -283,7 +301,7 @@ window.AIClient = (function () {
     // Trả về { ok, text, model, attempts } hoặc { ok:false, error, attempts }
     async function generateImpl(opts, run) {
         const keys = getKeys();
-        const say = opts.onStatus || function () {};
+        const say = opts.onStatus || function () { };
         if (!keys.length) return { ok: false, needKey: true, error: "Bạn chưa nhập API key. Bấm nút 🔑 ở đầu khung chat để nhập key Gemini của bạn (miễn phí tại aistudio.google.com/apikey).", attempts: [] };
         if (typeof navigator !== "undefined" && navigator.onLine === false) {
             return { ok: false, error: "Máy đang mất kết nối mạng.", attempts: [] };
@@ -298,12 +316,16 @@ window.AIClient = (function () {
 
         const attempts = [];                       // ghi lại từng lần thử để báo lỗi dễ hiểu
         const tried = new Set();
+        const TOTAL_BUDGET = cfg.TOTAL_TIMEOUT_MS || 55 * SEC;
         let blockedMessage = null;
+        let timeouts = 0;
 
         async function runPass(models, force) {
             for (const model of models) {
+                if (Date.now() - run.start >= TOTAL_BUDGET || timeouts >= 2) return null;
                 if (cooling(model, force)) { run.attempts.push({ model, skipped: skipReason(model) }); continue; }
                 for (let ki = 0; ki < keys.length; ki++) {
+                    if (Date.now() - run.start >= TOTAL_BUDGET || timeouts >= 2) return null;
                     const id = model + "#" + ki;
                     if (!keyUsable(ki) || cooling(id, force)) { if (keyUsable(ki)) run.attempts.push({ model, skipped: skipReason(id) }); continue; }
                     tried.add(model + "|" + ki);
@@ -321,6 +343,7 @@ window.AIClient = (function () {
                         return { ok: true, text: r.text, model, attempts };
                     }
                     attempts.push({ model, kind: r.kind, reason: r.reason, message: r.message });
+                    if (r.message === "timeout") timeouts++;
                     if (r.kind === "blocked") { blockedMessage = r.reason; return { ok: false, error: r.reason, attempts }; }
                     if (r.kind === "key") { state.badKeys[ki] = Date.now() + r.wait; saveState(); say("Key " + (ki + 1) + " bị từ chối, thử key khác..."); continue; }
                     if (r.kind === "dead") { setCooldown(model, r.wait, "dead", r.reason); say(model + " " + r.reason + ", chuyển model khác..."); break; }
@@ -333,35 +356,42 @@ window.AIClient = (function () {
         }
 
         let configured = (cfg.MODELS && cfg.MODELS.length ? cfg.MODELS : DEFAULT_MODELS).slice();
-        // Chế độ sâu: model mạnh (bản Pro) đứng trước để hiểu và giải thích mã cho đúng; không có thì rơi xuống danh sách thường
-        if (opts.deep && cfg.DEEP_MODELS && cfg.DEEP_MODELS.length) {
-            configured = cfg.DEEP_MODELS.concat(configured.filter((m) => !cfg.DEEP_MODELS.includes(m)));
+        // Lọc trước theo danh sách model thật mà key đang có (tránh tốn thời gian gọi thử các model 404 ở câu đầu)
+        if (cfg.AUTO_DISCOVER_MODELS !== false) {
+            const firstKey = keys.find((_, i) => keyUsable(i));
+            if (firstKey) {
+                const avail = (await discover(firstKey, false)).slice().sort((a, b) => modelRank(a) - modelRank(b));
+                if (avail.length) {
+                    const known = configured.filter((m) => avail.includes(m));
+                    configured = known.concat(avail.filter((m) => !known.includes(m)));
+                }
+            }
         }
         // Model do người dùng chọn thì thử trước tiên (hỏng thì vẫn tự chuyển sang các model còn lại)
         const preferred = getPreferredModel();
         if (preferred) configured = [preferred].concat(configured.filter((m) => m !== preferred));
         // Model vừa trả lời thành công lần trước thì thử trước: khỏi mất thời gian gõ cửa các model hỏng hoặc chưa có
-        const goodKey = opts.deep ? "lastGoodDeep" : "lastGood";
-        if (!preferred && state[goodKey] && configured.includes(state[goodKey]) && !cooling(state[goodKey], false)) {
-            configured = [state[goodKey]].concat(configured.filter((m) => m !== state[goodKey]));
+        if (!preferred && state.lastGood && configured.includes(state.lastGood) && !cooling(state.lastGood, false)) {
+            configured = [state.lastGood].concat(configured.filter((m) => m !== state.lastGood));
         }
 
-        // Lượt 1: theo danh sách cấu hình, bỏ qua model đang nghỉ
+        // Lượt 1: theo danh sách model thật khả dụng, bỏ qua model đang nghỉ
         let result = await runPass(configured, false);
         if (result) return result;
 
-        // Lượt 2: hỏi Google xem còn model nào dùng được
-        if (cfg.AUTO_DISCOVER_MODELS !== false && !blockedMessage) {
+        // Lượt 2: làm mới danh sách từ Google phòng trường hợp cache đã cũ
+        if (cfg.AUTO_DISCOVER_MODELS !== false && !blockedMessage && timeouts < 2 && Date.now() - run.start < TOTAL_BUDGET) {
             const firstKey = keys.find((_, i) => keyUsable(i));
             if (firstKey) {
                 say("Đang tìm model khác còn hoạt động...");
-                const found = (await discover(firstKey)).filter((m) => !configured.includes(m)).slice(0, 6);
+                const found = (await discover(firstKey, true)).filter((m) => !configured.includes(m)).slice(0, 6);
                 if (found.length) { result = await runPass(found, false); if (result) return result; }
             }
         }
 
-        // Lượt 3: nếu chưa thử được lần nào vì tất cả đang "nghỉ", thử lại bất chấp (thời gian nghỉ chỉ là ước đoán)
-        if (!attempts.length) {
+        // Lượt 3: nếu các model cấu hình đều chưa được thử vì đang "nghỉ", thử lại bất chấp (thời gian nghỉ chỉ là ước đoán)
+        const configuredTried = configured.some((m) => keys.some((_, ki) => tried.has(m + "|" + ki)));
+        if (!configuredTried && !blockedMessage && timeouts < 2 && Date.now() - run.start < TOTAL_BUDGET) {
             result = await runPass(configured, true);
             if (result) return result;
         }
@@ -394,8 +424,11 @@ window.AIClient = (function () {
 
     // ---------- Thông tin cho giao diện ----------
     function status() {
-        const configured = (cfg.MODELS && cfg.MODELS.length ? cfg.MODELS : DEFAULT_MODELS);
-        const all = configured.concat(((state.discovered && state.discovered.models) || []).filter((m) => !configured.includes(m)));
+        const base = (cfg.MODELS && cfg.MODELS.length ? cfg.MODELS : DEFAULT_MODELS);
+        const avail = state.discovered && Array.isArray(state.discovered.models) ? state.discovered.models : null;
+        const all = avail && avail.length
+            ? base.filter((m) => avail.includes(m)).concat(avail.filter((m) => !base.includes(m)).sort((a, b) => modelRank(a) - modelRank(b)))
+            : base;
         return all.map((model) => {
             let c = state.cooldown[model];
             if (!c || c.until <= Date.now()) {
@@ -403,7 +436,14 @@ window.AIClient = (function () {
                 c = k ? state.cooldown[k] : null;
             }
             const active = c && c.until > Date.now();
-            return { model, ok: !active, reason: active ? c.reason : "", kind: active ? c.kind : "", seconds: active ? Math.ceil((c.until - Date.now()) / SEC) : 0, last: state.lastGood === model };
+            return {
+                model,
+                ok: !active,
+                reason: active ? c.reason : "",
+                kind: active ? c.kind : "",
+                seconds: active ? Math.ceil((c.until - Date.now()) / SEC) : 0,
+                last: state.lastGood === model
+            };
         });
     }
 

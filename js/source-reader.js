@@ -187,7 +187,8 @@ window.SourceReader = (function () {
     function sameNode(live, src) {
         if (live.localName !== src.localName) return false;
         if (src.id && live.id !== src.id) return false;
-        for (const c of src.classList) if (!live.classList.contains(c)) return false;   // JS chỉ THÊM class, không bớt
+        // Bỏ qua class trạng thái (is-paused, is-liked...) vì JS có thể bật/tắt chúng lúc chạy
+        for (const c of src.classList) if (!/^is-/.test(c) && !live.classList.contains(c)) return false;
         return true;
     }
 
@@ -816,25 +817,368 @@ window.SourceReader = (function () {
         return out.join("\n\n");
     }
 
+    // ---------- 10b. PHÂN LOẠI CÂU HỎI, KHỚP NGỮ NGHĨA QABANK & TỔNG HỢP 4 MỤC ----------
+    const ASPECT_LABEL = { what: "Là gì?", look: "Trông thế nào?", code: "Hiện mã nguồn", do: "Làm gì?" };
+
+    function expandWithSynonyms(text) {
+        let q = " " + normalize(text).replace(/[^a-z0-9]+/g, " ") + " ";
+        (knowledge.synonyms || []).forEach((group) => {
+            const normGroup = group.map((g) => normalize(g));
+            if (normGroup.some((phrase) => q.includes(" " + phrase + " "))) {
+                q += " " + normGroup.join(" ") + " ";
+            }
+        });
+        return q;
+    }
+
+    function contentTerms(text) {
+        const expanded = expandWithSynonyms(text);
+        const raw = expanded.match(/[a-z0-9-]+/g) || [];
+        return new Set(raw.filter((w) => w.length > 1 && !STOP.has(w)));
+    }
+
+    function classifyQuestion(question) {
+        const q = normalize(question || "");
+        if (!q) return "ui";
+        if (/(cai thien|nang cap|han che|nhuoc diem|con thieu|phat trien them|diem yeu)/.test(q)) return "review";
+        const hasWeb = /(web|trang|du an|nhom 5|html|css|js|javascript|the\b|thuoc tinh|class|id|menu|nav|header|button|nut|anh|img|video|reel|audio|theme|giao dien|co chu|bo goc|hover|sticky|localstorage|code|ma nguon|iframe|binh luan|comment|like|share|bai dang|ho so)/.test(q);
+        if (!hasWeb && /(co nen|theo ban|quan diem|tai sao nen|y kien|moi truong|du lich|xa hoi|hop ly khong)/.test(q)) return "opinion";
+        if (!hasWeb) return "general";
+        if (/(nguon|lay tu dau|luu o dau|nhung|tich hop|co so du lieu|database|server|localstorage|nghe duoc|audio|mp3|youtube)/.test(q)) return "data";
+        if (/(hoat dong|xu ly|chay nhu the nao|khi bam|khi gui|click|submit|su kien|logic|tai sao .* tang|tai sao .* doi)/.test(q)) return "logic";
+        return "ui";
+    }
+
+    function matchKnowledge(question, el) {
+        const bank = knowledge.qaBank || [];
+        if (!bank.length) return null;
+        const qNorm = normalize(question || "").trim();
+        if (!qNorm) return null;
+        const qType = classifyQuestion(question);
+        if (qType === "opinion" || qType === "general") return null;
+
+        const qTerms = contentTerms(question);
+        if (!qTerms.size) return null;
+
+        let best = null, bestScore = 0;
+        bank.forEach((entry) => {
+            let score = 0;
+            if (el && entry.selectors && entry.selectors.length) {
+                const elMatch = entry.selectors.some((sel) => {
+                    try { return el.matches(sel) || Boolean(el.closest(sel)); } catch (e) { return false; }
+                });
+                if (elMatch) score += 1.2;
+            }
+            let bestPat = 0;
+            (entry.patterns || []).forEach((pat) => {
+                const pNorm = normalize(pat).trim();
+                if (pNorm === qNorm) { bestPat = Math.max(bestPat, 10); return; }
+                const pTerms = contentTerms(pat);
+                if (!pTerms.size) return;
+                let hit = 0;
+                pTerms.forEach((t) => { if (qTerms.has(t)) hit++; });
+                const ratio = hit / Math.max(2, Math.min(pTerms.size, qTerms.size));
+                if (hit >= 2 && ratio >= 0.45) {
+                    bestPat = Math.max(bestPat, ratio * 5 + hit * 0.6);
+                }
+            });
+            score += bestPat;
+            if (entry.type === qType && bestPat > 0) score += 0.5;
+            if (bestPat >= 2.5 && score > bestScore) { bestScore = score; best = entry; }
+        });
+        return best;
+    }
+
+    function codeRefSnippets(refs, budget) {
+        if (!refs || !refs.length) return [];
+        const out = [];
+        let used = 0;
+        refs.forEach((ref) => {
+            const f = files[ref.file];
+            if (!f) return;
+            const idx = f.lines.findIndex((l) => l.includes(ref.pattern));
+            if (idx < 0) return;
+            let start = Math.max(1, idx + 1), end = Math.min(f.lines.length, start + 14);
+            if (/\.js$/.test(ref.file)) {
+                const b = jsBlock(f, idx);
+                start = b.start; end = Math.min(b.end, b.start + 18);
+            } else if (/\.css$/.test(ref.file)) {
+                while (start > 1 && !/\{/.test(f.lines[start - 1]) && idx + 1 - start < 4) start--;
+                end = start;
+                while (end < f.lines.length && end < start + 14 && !/\}/.test(f.lines[end - 1])) end++;
+            }
+            const block = `=== ${ref.file} (dòng ${start}-${end}) ===\n` + numbered(f, start, end, 18);
+            if (used + block.length <= budget) { out.push(block); used += block.length; }
+        });
+        return out;
+    }
+
+    function findProfile(el) {
+        if (!el || !el.matches) return null;
+        const list = knowledge.elementProfiles || [];
+        for (const p of list) {
+            try { if (el.matches(p.selector)) return p; } catch (e) {}
+        }
+        return null;
+    }
+
+    const BORING_CSS_VAL = new Set(["inherit", "initial", "unset", "none", "transparent", "pointer", "auto"]);
+    const KEY_CSS_ORDER = ["position", "display", "flex-direction", "justify-content", "scroll-snap-type",
+        "border-radius", "aspect-ratio", "object-fit", "max-height", "max-width", "width", "text-align",
+        "backdrop-filter", "box-shadow", "font-size", "background", "background-color", "color"];
+
+    function notableDecls(el) {
+        const dm = declaredOf(el);
+        const out = [];
+        KEY_CSS_ORDER.forEach((name) => {
+            const d = dm.get(name);
+            if (!d) return;
+            const v = d.value.trim();
+            if (BORING_CSS_VAL.has(v)) return;
+            if (name === "display" && v === "block" && /^(div|p|img|h[1-6]|ul|header|footer|section|main)$/.test(el.localName)) return;
+            if (name === "color" && /--surface-text|--text\b/.test(v)) return;
+            if (name === "width" && v === "100%") return;
+            if (name === "max-width" && v === "100%") return;
+            out.push(d);
+        });
+        return out.slice(0, 3);
+    }
+
+    function shortHtml(el) {
+        try {
+            const h = htmlOf(el);
+            if (h.lines.length <= 5) return h.lines.join("\n");
+            const first = h.lines[0].trim();
+            if (VOID.has(el.localName)) return first;
+            return `${first}\n    ...\n</${el.localName}>`;
+        } catch (e) {
+            return openTagText(el) + (VOID.has(el.localName) ? "" : `...</${el.localName}>`);
+        }
+    }
+
+    function shortCss(el) {
+        const decls = notableDecls(el);
+        if (!decls.length) return null;
+        const rules = mainRules(el, 1);
+        const sel = rules[0] ? rules[0].selector : (userClasses(el)[0] ? "." + userClasses(el)[0] : el.localName);
+        return `${sel} {\n${decls.map((d) => `    ${d.name}: ${d.value};`).join("\n")}\n}`;
+    }
+
+    function shortJs(el) {
+        if (!hasSource()) return null;
+        try {
+            const info = jsInfo(el);
+            const hit = info.find((r) => r.kind === "handler" || r.ev) || info[0];
+            if (!hit || !files[hit.file]) return null;
+            const f = files[hit.file];
+            const lines = dedent(blockAt(f, hit.line - 1, hit.kind === "handler" || !!hit.ev));
+            return (lines.length > 7 ? lines.slice(0, 7).concat(["..."]) : lines).join("\n");
+        } catch (e) { return null; }
+    }
+
+    function autoNotes(el, cssText, jsText) {
+        const notes = [];
+        if (el.hasAttribute("href")) notes.push("`href`: Đường dẫn đích khi bấm vào liên kết.");
+        if (el.hasAttribute("src")) notes.push("`src`: Đường dẫn tới file ảnh hoặc media.");
+        if (el.hasAttribute("controls")) notes.push("`controls`: Hiện thanh nút phát/dừng.");
+        if (cssText) {
+            notableDecls(el).slice(0, 2).forEach((d) => {
+                const mean = MEANING(d.name);
+                if (mean) notes.push(`\`${d.name}: ${clip(d.value, 28)}\`: ${mean.charAt(0).toUpperCase() + mean.slice(1)}.`);
+            });
+        }
+        if (jsText) {
+            if (/addEventListener\(\s*["']click["']/.test(jsText)) notes.push("`click`: Bắt sự kiện khi người dùng bấm.");
+            if (/addEventListener\(\s*["']submit["']/.test(jsText)) notes.push("`submit`: Bắt sự kiện khi gửi biểu mẫu.");
+            if (/U\.save|localStorage/.test(jsText)) notes.push("`localStorage`: Lưu dữ liệu ngay trên trình duyệt.");
+        }
+        return notes.slice(0, 3);
+    }
+
+    function focusedElementSummary(el) {
+        const prof = findProfile(el);
+        if (prof) {
+            let html = prof.html;
+            // Nếu là thẻ thật ngắn gọn (không phải container lớn), ưu tiên lấy đoạn HTML thật trên trang
+            if (el.children.length <= 2 && !el.closest(".site-toolbar")) {
+                const liveHtml = shortHtml(el);
+                if (liveHtml && liveHtml.length <= 160) html = liveHtml;
+            }
+            return {
+                what: prof.what,
+                look: prof.look || null,
+                do: prof.do || null,
+                html,
+                css: prof.css || null,
+                js: prof.js || null,
+                notes: prof.notes || []
+            };
+        }
+
+        const n = knowledge.nameOf ? knowledge.nameOf(el) : { tag: el.localName, name: "thẻ " + el.localName };
+        let place = "";
+        if (el.closest(".member-card")) place = " trong thẻ hồ sơ thành viên";
+        else if (el.closest(".info-table")) place = " trong bảng thông tin nhóm";
+        else if (el.closest(".page-home table")) place = " trong bài đăng";
+        else if (el.closest(".reel-feed")) place = " trong trang Reels";
+        const what = `\`<${n.tag}>\` là thẻ HTML tạo ${n.name}${place}.`;
+
+        const decls = notableDecls(el);
+        let look = null;
+        if (decls.length) {
+            const desc = decls.slice(0, 2).map((d) => {
+                const m = MEANING(d.name);
+                return `\`${d.name}: ${clip(d.value, 32)}\`` + (m ? ` (${m})` : "");
+            }).join(" và ");
+            look = `CSS sử dụng ${desc}.`;
+        }
+
+        let doText = null;
+        if (el.localName === "a") doText = linkAnswer(el);
+        else if (el.localName === "input" || el.localName === "textarea" || el.localName === "select") doText = inputAnswer(el);
+        else if (el.localName === "form") doText = formAnswer(el);
+        else if (el.localName === "video" || el.localName === "audio") doText = mediaTagAnswer(el);
+        else if (el.localName === "iframe") doText = iframeAnswer(el);
+        else {
+            const js = shortJs(el);
+            if (js) {
+                const spot = jsInfo(el)[0];
+                doText = `JavaScript xử lý tương tác cho phần tử này tại \`${spot.file}\`${spot.ev ? ` qua sự kiện \`${spot.ev}\`` : ""}.`;
+            }
+        }
+
+        const html = shortHtml(el);
+        const css = shortCss(el);
+        const js = shortJs(el);
+        return { what, look, do: doText, html, css, js, notes: autoNotes(el, css, js) };
+    }
+
+    function collectElementAspects(el, aspects) {
+        const want = new Set(aspects && aspects.length ? aspects : ["what", "look", "code", "do"]);
+        const s = focusedElementSummary(el);
+        const out = {};
+        if (want.has("what") && s.what) out.what = s.what;
+        if (want.has("look") && s.look) out.look = s.look;
+        if (want.has("do") && s.do) out.do = s.do;
+        if (want.has("code")) {
+            const blocks = [];
+            if (s.html) blocks.push(`**HTML:**\n\`\`\`html\n${s.html}\n\`\`\``);
+            if (s.css) blocks.push(`**CSS:**\n\`\`\`css\n${s.css}\n\`\`\``);
+            if (s.js) blocks.push(`**JavaScript:**\n\`\`\`javascript\n${s.js}\n\`\`\``);
+            if (s.notes && s.notes.length) blocks.push(s.notes.map((n) => `- ${n}`).join("\n"));
+            out.code = blocks.join("\n\n");
+        }
+        return out;
+    }
+
+    // Tổng hợp cục bộ gọn đúng trọng tâm theo các mục người dùng chọn
+    async function composeAspectsOffline(el, aspects, question, qaHit) {
+        await Promise.race([ready(), wait(2500)]);
+        if (!el && qaHit) return qaHit.answer;
+        if (!el) return offlineAnswer(question || "", []);
+
+        const want = new Set(aspects && aspects.length ? aspects : ["what", "look", "do"]);
+        const s = focusedElementSummary(el);
+        const n = knowledge.nameOf ? knowledge.nameOf(el) : { tag: el.localName, name: "thẻ " + el.localName };
+
+        // Nếu chỉ chọn mình "Làm gì?" mà phần tử không có chức năng tương tác nào
+        if (want.size === 1 && want.has("do") && !s.do && !(qaHit && qaHit.answer)) {
+            return `Thẻ \`<${n.tag}>\` (${n.name}) chỉ dùng để hiển thị nội dung lên trang, hiện chưa có chức năng tương tác nào.`;
+        }
+
+        const out = [];
+        if (qaHit && qaHit.answer) {
+            out.push(qaHit.answer);
+        } else if (want.has("what") || (want.has("look") && s.look) || (want.has("do") && s.do)) {
+            const top = [];
+            if (want.has("what") && s.what) top.push(s.what);
+            const bullets = [];
+            if (want.has("look") && s.look) bullets.push(`- **Giao diện:** ${s.look}`);
+            if (want.has("do") && s.do) bullets.push(`- **Logic:** ${s.do}`);
+            if (top.length && bullets.length) out.push(top.join("\n") + "\n\n" + bullets.join("\n"));
+            else if (top.length) out.push(top.join("\n"));
+            else if (bullets.length) out.push(bullets.join("\n"));
+        }
+
+        if (want.has("code")) {
+            const data = collectElementAspects(el, ["code"]);
+            if (data.code) out.push(data.code);
+        }
+
+        return out.filter(Boolean).join("\n\n") || `\`<${n.tag}>\` là thẻ HTML tạo ${n.name}.`;
+    }
+
     async function buildContext(question, elements, opts) {
-        const deep = !!(opts && opts.deep);
+        opts = opts || {};
+        await Promise.race([ready(), wait(2500)]);
         const p = knowledge.project || {};
         const pageNote = p.pages && p.pages[currentPage()] ? "\nTrang đang xem (" + currentPage() + "): " + p.pages[currentPage()] : "";
-        const parts = deep
-            ? [projectMap() + pageNote]
-            : ["## DỰ ÁN (chỉ là tóm tắt, bạn không có mã nguồn)\n" + (p.brief || p.summary || "") + pageNote];
         const sel = elements || [];
-        if (sel.length) parts.push("## NGƯỜI DÙNG ĐANG CHỈ VÀO (trang " + currentPage() + ")\n" + pointedAt(sel));
+        const aspects = Array.isArray(opts.aspects) && opts.aspects.length ? opts.aspects : null;
+        const isFreeChat = opts.freeChat === true;
+
+        // Chế độ Chat tự do: chỉ cần biết sơ về dự án và trả lời tự do như ChatGPT/Gemini (chỉ kèm thông tin thẻ nếu người dùng đang chọn thẻ)
+        if (isFreeChat) {
+            const parts = [
+                "## THÔNG TIN SƠ LƯỢC VỀ DỰ ÁN (chỉ dùng nếu người dùng hỏi tới)\n" + (p.brief || p.summary || "") + pageNote
+            ];
+            if (sel.length) {
+                const el = sel[0];
+                parts.push("## PHẦN TỬ ĐANG CHỌN (" + currentPage() + ")\n" + pointedAt(sel));
+                const aspectInfo = collectElementAspects(el, aspects || ["what", "look", "code", "do"]);
+                const lines = [];
+                Object.keys(aspectInfo).forEach((k) => {
+                    if (aspectInfo[k]) lines.push(`### ${ASPECT_LABEL[k]}\n${aspectInfo[k]}`);
+                });
+                if (lines.length) parts.push("## TRỌNG TÂM THỰC TẾ CỦA PHẦN TỬ\n" + lines.join("\n\n"));
+            }
+            return parts.join("\n\n");
+        }
+
+        // Chế độ giải thích web (tắt Chat tự do): cung cấp toàn bộ bản đồ dự án (100% hiểu web) + mã nguồn liên quan để giải thích
+        const qType = opts.qType || classifyQuestion(question || "");
+        const qaHit = opts.qaHit !== undefined ? opts.qaHit : matchKnowledge(question || "", sel[0] || null);
+        const parts = [projectMap() + pageNote];
+        parts.push("## LOẠI CÂU HỎI & MỤC ĐÃ CHỌN\nLoại: " + qType +
+            "\nMục người dùng chọn: " + (aspects ? aspects.map((a) => ASPECT_LABEL[a] || a).join(", ") : "Tự động theo câu hỏi"));
+
+        if (sel.length) {
+            const el = sel[0];
+            parts.push("## PHẦN TỬ ĐANG CHỌN (" + currentPage() + ")\n" + pointedAt(sel));
+            const targetAspects = aspects || (qType === "ui" ? ["what", "look", "code"] : qType === "logic" ? ["what", "do", "code"] : ["what", "look", "code", "do"]);
+            const aspectInfo = collectElementAspects(el, targetAspects);
+            const lines = [];
+            Object.keys(aspectInfo).forEach((k) => {
+                if (aspectInfo[k]) lines.push(`### ${ASPECT_LABEL[k]}\n${aspectInfo[k]}`);
+            });
+            if (lines.length) parts.push("## TRỌNG TÂM THỰC TẾ CỦA PHẦN TỬ\n" + lines.join("\n\n"));
+        }
+
+        if (qaHit) {
+            parts.push(`## KIẾN THỨC CÓ SẴN KHỚP CÂU HỎI (loại: ${qaHit.type})\nĐáp án chuẩn ngắn gọn: ${qaHit.answer}`);
+        }
+
+        if (qType !== "opinion" && qType !== "general") {
+            const codeBlocks = [];
+            if (qaHit && qaHit.codeRefs && qaHit.codeRefs.length) {
+                codeRefSnippets(qaHit.codeRefs, 3200).forEach((b) => codeBlocks.push(b));
+            }
+            if (!sel.length && question) {
+                try {
+                    const scored = search(question);
+                    pickChunks(scored, Math.max(1200, 4500 - codeBlocks.join("\n").length)).slice(0, 4).forEach((c) => codeBlocks.push(formatChunk(c)));
+                } catch (e) {}
+            }
+            if (codeBlocks.length) {
+                parts.push("## CODE THỰC TẾ TRONG DỰ ÁN (chỉ trích dẫn code có ở đây, ghi rõ file:dòng)\n" + codeBlocks.join("\n\n"));
+            }
+        }
+
         const explicit = [];
         sel.forEach((el) => { userClasses(el).forEach((c) => explicit.push(c)); if (el.id) explicit.push(el.id); });
-        const facts = factsForQuestion(question, explicit);
+        const facts = factsForQuestion(question || "", explicit);
         if (facts.length) parts.push("## GHI CHÚ CỦA NHÓM\n" + facts.map((f) => "- " + f).join("\n"));
-        if (deep) {
-            await ready();
-            const cfg = window.BOT_CONFIG || {};
-            const code = deepCode(question, sel, cfg.DEEP_CODE_CHARS || 16000);
-            if (code) parts.push("## MÃ NGUỒN THẬT CỦA DỰ ÁN (số đầu dòng là số dòng trong file)\n" + code);
-        }
+
         return parts.join("\n\n");
     }
 
@@ -1812,7 +2156,9 @@ window.SourceReader = (function () {
     }
 
     return {
-        questionsFor, ready, locate, describe, cssFor, jsRefs, search, buildContext, briefAnswer, explainRegions, offlineAnswer, projectMap, outline,
+        questionsFor, ready, locate, describe, cssFor, jsRefs, search, buildContext,
+        classifyQuestion, matchKnowledge, composeAspectsOffline,
+        briefAnswer, explainRegions, offlineAnswer, projectMap, outline,
         currentPage, files: () => files, mode: () => sourceMode
     };
 })();

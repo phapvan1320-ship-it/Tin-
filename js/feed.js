@@ -36,10 +36,12 @@
 
         // Comments the user wrote earlier: top-level first, then replies under their parent
         const saved = comments[postId] || [];
-        const topLevel = saved.filter((c) => !c.parentId || !saved.some((p) => p.id === c.parentId));
+        const hasStaticParent = (id) => [...list.children].some((li) => li.dataset.commentId === id);
+        const topLevel = saved.filter((c) => !c.parentId || (!saved.some((p) => p.id === c.parentId) && !hasStaticParent(c.parentId)));
         topLevel.forEach((c) => list.appendChild(buildComment(c)));
         saved.filter((c) => !topLevel.includes(c)).forEach((c) => {
-            const parent = list.querySelector(`[data-comment-id="${c.parentId}"] > .reply-list`);
+            const parentItem = [...list.children].find((li) => li.dataset.commentId === c.parentId);
+            const parent = parentItem && parentItem.querySelector(":scope > .reply-list");
             if (parent) parent.appendChild(buildComment(c));
         });
 
@@ -133,7 +135,8 @@
             if (e.target.closest(".comment-reply")) {
                 // Replies to a reply stay under the same top-level comment
                 const root = item.parentElement.closest(".comment-item") || item;
-                const name = item.querySelector(".comment-author").textContent.replace(/:\s*$/, "");
+                const authorEl = item.querySelector(".comment-author");
+                const name = authorEl ? authorEl.textContent.replace(/:\s*$/, "") : "Ẩn danh";
                 setReplyTarget({ id: root.dataset.commentId, name });
                 if (root !== item) textInput.value = "@" + name + " ";
                 return;
@@ -201,9 +204,13 @@
         return li;
     }
 
-    // Opened from a shared link (#post-3): scroll to that post
+    // Opened from a shared link (#post-3): scroll to that post after layout & images settle
     if (location.hash.startsWith("#post-")) {
-        const target = document.getElementById(location.hash.slice(1));
-        if (target) target.scrollIntoView();
+        const scrollTarget = () => {
+            const target = document.getElementById(location.hash.slice(1));
+            if (target) target.scrollIntoView();
+        };
+        if (document.readyState === "complete") scrollTarget();
+        else window.addEventListener("load", scrollTarget, { once: true });
     }
 })();
